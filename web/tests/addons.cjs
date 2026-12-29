@@ -37,6 +37,9 @@ async function run() {
   const portable = process.argv.includes('--standalone');
   const remote = deployedUrl(portable);
   const graphics = process.argv.includes('--gfx');
+  const seams = process.argv.includes('--seams');
+  const deflate = process.argv.includes('--deflate');
+  assert.ok(!deflate || seams, '--deflate requires --seams');
   const music = process.argv.includes('--music');
   const sfx = process.argv.includes('--sfx');
   const large = process.argv.includes('--large');
@@ -55,29 +58,29 @@ async function run() {
     'Use --display=1080 or --display=2160 with --travel --keyboard');
   assert.ok(quality === undefined || display && ['80','65'].includes(quality),
     'Use --quality=80 or --quality=65 with --display');
-  const desktop = keyboard || (browserName === 'firefox' && !gameplay);
+  const desktop = keyboard || seams || (browserName === 'firefox' && !gameplay);
   const forceTouch = !desktop && browserName === 'firefox';
-  const media = [graphics, music, sfx].filter(Boolean).length;
-  assert.ok(media <= 1, 'Choose one of --music, --sfx or --gfx');
+  const media = [graphics, music, sfx, seams].filter(Boolean).length;
+  assert.ok(media <= 1, 'Choose one of --music, --sfx, --gfx or --seams');
   assert.ok(!gameplay || !media, 'Gameplay probes require the add-on scenario');
   assert.ok([turns, travel, levels, mobileActions].filter(Boolean).length <= 1,
     'Choose one wait-button scenario, --turns, --travel, --levels or --mobile-actions');
   const server = portable || remote ? null : serve(process.env.WEB_SITE);
-  const scenario = graphics ? 'gfx' : music ? 'music' : sfx ? 'sfx' :
+  const scenario = seams ? 'seams' : graphics ? 'gfx' : music ? 'music' : sfx ? 'sfx' :
     turns ? 'turns' : travel ? 'travel' : levels ? 'levels' : 'addons';
   const out = path.join(root, 'build/web/tests', (remote ? 'deployed-' : '') +
     scenario + '-' + browserName + (forceTouch && !turns && !travel && !levels ? '-touch' : '') +
     (keyboard ? '-keyboard' : '') + (display ? '-' + display + 'p' : '') +
     (quality ? '-q' + quality : '') + (soak ? '-soak' : '') +
     (rate ? '-' + rate + 'hz' : '') + (fps === 30 ? '-30fps' : '') +
-    (portable ? '-file' : '') + (large ? '-large' : ''));
+    (portable ? '-file' : '') + (large ? '-large' : '') + (deflate ? '-deflate' : ''));
   fs.mkdirSync(out, {recursive:true});
   let browser, page;
   try {
     const url = portable ? pathToFileURL(path.join(root, 'build/web/ToME4-1.7.6-OpenArt.html')).href :
       remote || await server.url;
     browser = await launch(browserName, rate);
-    const viewport = desktop ? {width:1280, height:keyboard ? 848 : 720} : {width:884, height:430};
+    const viewport = desktop ? {width:1280, height:keyboard || seams ? 848 : 720} : {width:884, height:430};
     page = await browser.newPage(desktop ? {viewport, deviceScaleFactor:display === '2160' ? 2 : 1} :
       {isMobile:!forceTouch, hasTouch:true, viewport});
     page.setDefaultTimeout(remote || large ? 120000 : 30000);
@@ -184,8 +187,9 @@ async function run() {
     assert.equal(await rows(), 0);
     await checkLayout();
     if (media) {
-      const test = require(graphics ? './graphics.cjs' : music ? './music.cjs' : './sound-import.cjs');
-      await test({page, url, desktop, out, large, errors, lines, prompts,
+      const test = require(seams ? './seams.cjs' : graphics ? './graphics.cjs' :
+        music ? './music.cjs' : './sound-import.cjs');
+      await test({page, url, desktop, out, large, deflate, errors, lines, prompts,
         log, wait, snap, click, tap, ready, tool, result, stored, select, finish, apply, restart, checkLayout});
       assert.deepEqual(prompts, []);
       assert.deepEqual(errors, []);

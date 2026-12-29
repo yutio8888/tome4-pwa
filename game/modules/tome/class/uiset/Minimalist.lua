@@ -149,15 +149,14 @@ local tb_mainmenu = {imageLoader("hotkeys/mainmenu.png"):glTexture()}
 local tb_padlock_open = {imageLoader("padlock_open.png"):glTexture()}
 local tb_padlock_closed = {imageLoader("padlock_closed.png"):glTexture()}
 
-local hk1 = {imageLoader("hotkeys/hotkey_1.png"):glTexture()}
-local hk2 = {imageLoader("hotkeys/hotkey_2.png"):glTexture()}
-local hk3 = {imageLoader("hotkeys/hotkey_3.png"):glTexture()}
-local hk4 = {imageLoader("hotkeys/hotkey_4.png"):glTexture()}
-local hk5 = {imageLoader("hotkeys/hotkey_5.png"):glTexture()}
-local hk6 = {imageLoader("hotkeys/hotkey_6.png"):glTexture()}
-local hk7 = {imageLoader("hotkeys/hotkey_7.png"):glTexture()}
-local hk8 = {imageLoader("hotkeys/hotkey_8.png"):glTexture()}
-local hk9 = {imageLoader("hotkeys/hotkey_9.png"):glTexture()}
+-- Each frame slice is stretched once. Wrapping pulls the visible edge
+-- into the transparent far side of the strip on high-density displays.
+local function hotkeySlice(index)
+	return {imageLoader("hotkeys/hotkey_"..index..".png"):glTexture(false, core.browser ~= nil)}
+end
+local hk1, hk2, hk3 = hotkeySlice(1), hotkeySlice(2), hotkeySlice(3)
+local hk4, hk5, hk6 = hotkeySlice(4), hotkeySlice(5), hotkeySlice(6)
+local hk7, hk8, hk9 = hotkeySlice(7), hotkeySlice(8), hotkeySlice(9)
 
 _M:bindHook("UISet:Minimalist:Load", function(self, data)
 	if UI.ui ~= "dark" then return end

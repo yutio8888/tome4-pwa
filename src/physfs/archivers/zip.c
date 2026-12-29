@@ -317,17 +317,16 @@ static int ZIP_seek(fvoid *opaque, PHYSFS_uint64 offset)
          */
         if (offset < finfo->uncompressed_position)
         {
-            /* we do a copy so state is sane if inflateInit2() fails. */
-            z_stream str;
-            initializeZStream(&str);
-            if (zlib_err(inflateInit2(&str, -MAX_WBITS)) != Z_OK)
-                return(0);
-
             if (!__PHYSFS_platformSeek(in, entry->offset))
                 return(0);
 
-            inflateEnd(&finfo->stream);
-            memcpy(&finfo->stream, &str, sizeof (z_stream));
+            /* Image probes rewind before decoding. zlib keeps the address
+             * of the original stream, so reset it in place and discard the
+             * input still buffered at the previous file position. */
+            if (zlib_err(inflateReset(&finfo->stream)) != Z_OK)
+                return(0);
+            finfo->stream.next_in = Z_NULL;
+            finfo->stream.avail_in = 0;
             finfo->uncompressed_position = finfo->compressed_position = 0;
         } /* if */
 

@@ -66,6 +66,38 @@ static int show_display(lua_State *L)
     return 0;
 }
 
+/* Replicate the outside texels into one pixel of atlas padding. Linear
+ * filtering can then sample across a tile edge without darkening it.
+ * Work on the decoded surface once, before the first texture upload. */
+static int pad_tile(lua_State *L)
+{
+    SDL_Surface *s = *(SDL_Surface **)luaL_checkudata(L, 1, "sdl{surface}");
+    double x = luaL_checknumber(L, 2), y = luaL_checknumber(L, 3);
+    double w = luaL_checknumber(L, 4), h = luaL_checknumber(L, 5);
+    if (!s || !s->pixels || s->pitch / (int)sizeof(Uint32) < s->w ||
+        (s->format != SDL_PIXELFORMAT_RGBA32 && s->format != SDL_PIXELFORMAT_BGRA32) ||
+        !(x >= 0 && y >= 0 && w >= 1 && h >= 1 && x + w <= s->w && y + h <= s->h))
+        return 0;
+    const int left = (int)x, top = (int)y, right = left + (int)w, bottom = top + (int)h;
+    const bool lock = SDL_MUSTLOCK(s);
+    if (lock && !SDL_LockSurface(s)) return 0;
+    const size_t pitch = s->pitch;
+    Uint8 *pixels = s->pixels;
+    for (int row = top; row < bottom; ++row) {
+        Uint32 *p = (Uint32 *)(pixels + row * pitch);
+        if (left > 0) p[left - 1] = p[left];
+        if (right < s->w) p[right] = p[right - 1];
+    }
+    /* Copy the extended rows last to include all four corners. */
+    const int start = left - (left > 0);
+    const size_t bytes = (right + (right < s->w) - start) * sizeof(Uint32);
+    pixels += start * sizeof(Uint32);
+    if (top > 0) SDL_memcpy(pixels + (top - 1) * pitch, pixels + top * pitch, bytes);
+    if (bottom < s->h) SDL_memcpy(pixels + bottom * pitch, pixels + (bottom - 1) * pitch, bytes);
+    if (lock) SDL_UnlockSurface(s);
+    return 0;
+}
+
 static int text_focus(lua_State *L)
 {
     /* The identity is compared only during the life of this Lua state.
@@ -253,6 +285,7 @@ void te4_web_init(lua_State *L)
     static const luaL_Reg browser[] = {
         {"setScene", set_scene}, {"textFocus", text_focus},
         {"displaySize", display_size}, {"showDisplayOptions", show_display},
+        {"padTile", pad_tile},
         {"playEffect", play_effect}, {"setMusic", set_music}, {"showTools", show_tools},
         {"loadedAddons", loaded_addons}, {NULL, NULL}
     };

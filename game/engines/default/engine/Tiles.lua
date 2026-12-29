@@ -173,6 +173,28 @@ function _M:loadImage(image, usage)
 	return lookupImage(self.prefix, image, core.display.loadImage, true, usage)
 end
 
+-- The 1.7.6 packer places terrain on a 68-pixel grid with four pixels
+-- of empty space per 64-pixel cell. Preserve the exact UVs and scale.
+local function padTerrain(sets, name, surface, w, h)
+	local pad = core.browser and core.browser.padTile
+	if not pad or not name:match("^/data/gfx/ts%-gfx%-terrain%d+%.png$") then return false end
+	-- Validate the layout before touching any pixels. A densely packed
+	-- replacement sheet may use the same name but have no gutters.
+	local regions = {}
+	for _, tile in pairs(sets) do
+		if type(tile) == "table" and tile.set == name then
+			if type(tile.x) ~= "number" or type(tile.y) ~= "number" or
+				type(tile.w) ~= "number" or type(tile.h) ~= "number" then return false end
+			-- The atlas stores normalized coordinates with six decimals.
+			local x, y = math.floor(tile.x*w + 0.5), math.floor(tile.y*h + 0.5)
+			if x % 68 ~= 0 or y % 68 ~= 0 or tile.w % 68 == 0 or tile.h % 68 == 0 then return false end
+			regions[#regions + 1] = {x, y, tile.w, tile.h}
+		end
+	end
+	for _, region in ipairs(regions) do pad(surface, unpack(region)) end
+	return true
+end
+
 function _M:checkTileset(image, base)
 	-- A base atlas hit would bypass both the direct replacement and its aliases.
 	if self.prefix == OPEN_ART_PREFIX then
@@ -191,7 +213,10 @@ function _M:checkTileset(image, base)
 	local cache_key = d.set .. (self.sharp_scaling and ":sharp" or ":smooth")
 	local tex = self.tilesets_texs[cache_key]
 	if not tex then
-		tex = core.display.loadImage(d.set):glTexture(self.sharp_scaling)
+		local surface, w, h = core.display.loadImage(d.set)
+		if not surface then return end
+		local clamp = padTerrain(self.tilesets, d.set, surface, w, h)
+		tex = surface:glTexture(self.sharp_scaling, clamp)
 		self.tilesets_texs[cache_key] = tex
 		print("Loading tileset", d.set)
 	end

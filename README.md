@@ -59,6 +59,8 @@ env PATH="$PWD/build/venv/bin:$PATH" python3 -B web/public.py --pages
 env PATH="$PWD/build/venv/bin:$PATH" python3 -B -m unittest discover -s web/tests -p 'test_*.py'
 ```
 
+安装 Playwright 和对应浏览器后，可用 `node web/tests/addons.cjs firefox --seams` 检查放大后的地图接缝和技能栏上下边缘。将 `firefox` 换成 `chromium` 可在另一款浏览器复测。追加 `--deflate` 可验证压缩的 GFX 包。测试只用临时生成的色块，无需原版素材。
+
 [GitHub Actions](.github/workflows/pages.yml) 在 `main` 更新时执行检查和构建。首次建库后，先创建资源 Release，将 Pages 来源设为 GitHub Actions，再手动运行一次工作流。部署仅上传 `build/web/public/<版本号>/` 内的静态文件。可在构建日志中核对各文件的 SHA-256。更新资源时，请创建新版本 Release 并在同一源码变更中更新清单和校验值。
 
 ## 许可与署名
