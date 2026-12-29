@@ -38,6 +38,7 @@ async function run() {
   const remote = deployedUrl(portable);
   const graphics = process.argv.includes('--gfx');
   const music = process.argv.includes('--music');
+  const sfx = process.argv.includes('--sfx');
   const large = process.argv.includes('--large');
   assert.ok(!large || (graphics && !remote), '--large is for a local --gfx run');
   const browserName = process.argv.includes('firefox') ? 'firefox' : 'chromium';
@@ -56,12 +57,14 @@ async function run() {
     'Use --quality=80 or --quality=65 with --display');
   const desktop = keyboard || (browserName === 'firefox' && !gameplay);
   const forceTouch = !desktop && browserName === 'firefox';
-  assert.ok(!music || !graphics, 'Choose either --music or --gfx');
-  assert.ok(!gameplay || (!graphics && !music), 'Gameplay probes require the add-on scenario');
+  const media = [graphics, music, sfx].filter(Boolean).length;
+  assert.ok(media <= 1, 'Choose one of --music, --sfx or --gfx');
+  assert.ok(!gameplay || !media, 'Gameplay probes require the add-on scenario');
   assert.ok([turns, travel, levels, mobileActions].filter(Boolean).length <= 1,
     'Choose one wait-button scenario, --turns, --travel, --levels or --mobile-actions');
   const server = portable || remote ? null : serve(process.env.WEB_SITE);
-  const scenario = graphics ? 'gfx' : music ? 'music' : turns ? 'turns' : travel ? 'travel' : levels ? 'levels' : 'addons';
+  const scenario = graphics ? 'gfx' : music ? 'music' : sfx ? 'sfx' :
+    turns ? 'turns' : travel ? 'travel' : levels ? 'levels' : 'addons';
   const out = path.join(root, 'build/web/tests', (remote ? 'deployed-' : '') +
     scenario + '-' + browserName + (forceTouch && !turns && !travel && !levels ? '-touch' : '') +
     (keyboard ? '-keyboard' : '') + (display ? '-' + display + 'p' : '') +
@@ -95,7 +98,7 @@ async function run() {
     });
     page.context().on('request', req => {
       if (req.method() !== 'GET' || !(req.url().startsWith(url) || /^(data|blob):/.test(req.url())) ||
-          /\.(?:teaac?|team)($|[?#])/i.test(req.url())) errors.push([req.method(), req.url()]);
+          /\.(?:teaac?|team|teae|ogg)($|[?#])/i.test(req.url())) errors.push([req.method(), req.url()]);
     });
     page.on('dialog', async dialog => {
       const next = prompts.shift();
@@ -180,8 +183,9 @@ async function run() {
     await tool('#addons');
     assert.equal(await rows(), 0);
     await checkLayout();
-    if (graphics || music) {
-      await require(graphics ? './graphics.cjs' : './music.cjs')({page, url, desktop, out, large, errors, lines, prompts,
+    if (media) {
+      const test = require(graphics ? './graphics.cjs' : music ? './music.cjs' : './sound-import.cjs');
+      await test({page, url, desktop, out, large, errors, lines, prompts,
         log, wait, snap, click, tap, ready, tool, result, stored, select, finish, apply, restart, checkLayout});
       assert.deepEqual(prompts, []);
       assert.deepEqual(errors, []);

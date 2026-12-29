@@ -410,7 +410,9 @@ byId('type').onclick = () => {
 
 function soundState() {
   sound.disabled = !running || !soundSupported;
-  sound.title = !soundSupported ? '浏览器无法播放音效' : effects.enabled ? '关闭音效' : '开启音效';
+  sound.title = !soundSupported ? '浏览器无法播放音效' :
+    (effects.enabled ? '关闭音效' : '开启音效') +
+    (effects.local.size ? '（本地原版，缺失时使用合成音效）' : '（合成音效）');
   sound.setAttribute('aria-pressed', String(effects.enabled));
   musicButton.hidden = !music.archive;
   musicButton.disabled = !running || !globalThis.AudioContext;
@@ -809,6 +811,7 @@ async function start() {
   await addons.mount(Module.FS, item => { message.textContent = '正在加载扩展 · ' + item.name; });
   if (ended) return;
   music.archive = addons.music;
+  effects.local = addons.effects;
   message.textContent = '正在启动游戏';
   await new Promise(resolve => setTimeout(resolve, 40));
   desktop?.start(displayLimit);

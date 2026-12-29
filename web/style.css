@@ -335,6 +335,7 @@ body.touch #type { color: var(--gold); background: #3d3222; }
 .addon-type.dlc { color: var(--gold); background: #382d1d; }
 .addon-type.gfx { color: var(--jade); background: #183730; }
 .addon-type.music { color: #dcc0ff; background: #30243f; }
+.addon-type.sfx { color: #a4dcf9; background: #173343; }
 .addon-detail { margin-top: 3px; }
 .addon-enabled { color: var(--jade); }
 .addon-warning { color: var(--gold); font-size: 13px; }

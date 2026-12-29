@@ -5,6 +5,59 @@
 #include <string.h>
 #include <vorbis/vorbisfile.h>
 
+/* effects.js copies each contiguous channel to Web Audio and frees this
+ * block immediately. All pointers stay inside the synchronous call. */
+typedef struct {
+    uint32_t rate, channels, frames;
+    float samples[];
+} decoded_effect;
+
+EMSCRIPTEN_KEEPALIVE
+decoded_effect *te4_decode_effect(void *data, size_t size)
+{
+    if (!data || !size || size > 256 * 1024) return NULL;
+    FILE *file = fmemopen(data, size, "rb");
+    if (!file) return NULL;
+    OggVorbis_File stream;
+    if (ov_open(file, &stream, NULL, 0) != 0) {
+        fclose(file);
+        return NULL;
+    }
+
+    decoded_effect *out = NULL;
+    vorbis_info *info = ov_info(&stream, 0);
+    ogg_int64_t count = ov_pcm_total(&stream, -1);
+    /* The desert and rift effects use 96 kHz, and forest wind runs almost
+     * 20 seconds. Bound the output independently to 8 MiB per effect. */
+    if (!info || ov_streams(&stream) != 1 || info->channels < 1 || info->channels > 2 ||
+        info->rate < 8000 || info->rate > 96000 || count <= 0 || count > info->rate * 20 ||
+        count > 1024 * 1024)
+        goto done;
+
+    const int frames = (int)count;
+    const int channels = info->channels;
+    out = malloc(sizeof(*out) + channels * frames * sizeof(float));
+    if (!out) goto done;
+    out->rate = info->rate;
+    out->channels = channels;
+    out->frames = frames;
+    for (int offset = 0; offset < frames;) {
+        float **pcm;
+        long n = ov_read_float(&stream, &pcm, frames - offset, NULL);
+        if (n <= 0 || n > frames - offset) {
+            free(out);
+            out = NULL;
+            break;
+        }
+        for (int c = 0; c < channels; ++c)
+            memcpy(out->samples + c * frames + offset, pcm[c], n * sizeof(float));
+        offset += n;
+    }
+done:
+    ov_clear(&stream);
+    return out;
+}
+
 /* Optional, user-provided background music. Consume a ZIP entry as a stream:
  * neither the complete track nor its decoded PCM needs to fit in memory.
  * A pull returns 0 for more input, 1 for a PCM chunk, -1 for a clean end

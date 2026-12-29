@@ -55,8 +55,9 @@ tar and sha256sum, from the extracted source directory
 
 The first build downloads libraries, Open Art and a font. The exact URLs
 and SHA-256 hashes are in web/deps.sh and web/media.py. Emscripten provides
-libogg and libvorbis for optional local tracks. The source archive contains
-the editable scripts to generate the UI and effects. No Git checkout needed.
+libogg and libvorbis for optional local audio. Game and engine packages
+can supply individual effects through the local import dialog. This source
+archive includes the editable UI and effect generators. No Git checkout needed.
 
 Retain the notices in COPYING, COPYING-MEDIA, CREDITS, web/XIPH-LICENSE.txt,
 game/thirdparty, third-party and the source distributions. The Open Art license

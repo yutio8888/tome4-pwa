@@ -1,11 +1,14 @@
 'use strict';
 
-// Browser-only package store. Mount the original archive, never unpack user
-// paths into the game or save directories. IDBFS continues to own saves only.
+// Browser-only package store. Never unpack user paths into the game or save
+// directories. Main game and engine packages only supply selected sound bytes.
 const WebAddons = (() => {
   const MiB = 1024 * 1024;
   const GiB = 1024 * MiB, enabledLimit = 2 * GiB;
   const windowBytes = 4 * MiB;
+  const effectLimit = 256 * 1024, effectsLimit = 16 * MiB;
+  const gameSource = /^tome(?:-(\d+\.\d+\.\d+))?(?:-nomusic)?(?: \(\d+\))?\.team$/i;
+  const engineSource = /^te4(?:-(\d+\.\d+\.\d+))?(?: \(\d+\))?\.teae$/i;
   const size = bytes => bytes < 1024 ? bytes + ' B' : bytes < MiB ?
     (bytes / 1024).toFixed(1) + ' KiB' : bytes < GiB ?
       (bytes / MiB).toFixed(1) + ' MiB' : (bytes / GiB).toFixed(2) + ' GiB';
@@ -21,27 +24,34 @@ const WebAddons = (() => {
 
   // The end of a ZIP includes its central directory and entry checksums.
   // Remember a bounded sample to catch stale or truncated browser Blobs on
-  // restart without re-reading several GiB. Import still checks every entry.
+  // restart without re-reading several GiB. Import checks every retained entry.
   const tailBytes = 65557;
-  const tailCRC = bytes => ~updateCRC(-1, bytes) >>> 0;
+  const crc32 = bytes => ~updateCRC(-1, bytes) >>> 0;
 
   function check(value, message = '压缩包损坏或不完整，请重新下载。') {
     if (!value) throw new Error(message);
   }
 
   function kind(file) {
-    check(/\.(teaa|teaac|team)$/i.test(file.name), '请选择 .teaa 插件、.teaac DLC 或原版图形、音乐包的 .team 文件。');
+    check(/\.(teaa|teaac|team|teae)$/i.test(file.name), '请选择 .teaa 插件、.teaac DLC、.team 游戏包或 .teae 引擎包。');
     check(Number.isSafeInteger(file.size) && file.size >= 22);
     check(file.size <= enabledLimit, '单个文件不能超过 2 GiB。');
+    if (gameSource.test(file.name) || /\.teae$/i.test(file.name)) return 'sfx';
     if (/\.team$/i.test(file.name)) return /^tome-(?:\d+\.\d+\.\d+-)?music\b/i.test(file.name) ? 'music' : 'gfx';
     return /\.teaac$/i.test(file.name) ? 'dlc' : 'addon';
   }
 
   function checkSelection(files) {
     let total = 0;
+    const sources = new Set();
     for (const file of files) {
-      kind(file);
-      total += file.size;
+      // Game and engine archives are only sources. The final enabled size
+      // is checked again after extracting the clips and resolving replacements.
+      if (kind(file) === 'sfx') {
+        const source = /\.teae$/i.test(file.name) ? '引擎包' : '游戏本体';
+        check(!sources.has(source), '每次只能选择一份' + source + '来提取音效。');
+        sources.add(source);
+      } else total += file.size;
       check(total <= enabledLimit, '选择的文件超过 2 GiB，请减少数量。');
     }
   }
@@ -64,7 +74,7 @@ const WebAddons = (() => {
     for (const e of entries) {
       check(e.name === 'data/' || (e.name.startsWith('data/gfx/') &&
         !/^data\/gfx\/open_art(?:\/|$)/.test(e.name)),
-        '请选择原版 GFX 图形包或 tome-music.team 音乐包。请勿选择游戏本体。');
+        '请选择原版 GFX 图形包。若要导入音效，请选择游戏本体 tome.team 或 tome-1.7.6.team。');
       const group = /^data\/gfx\/shockbolt\/(npc|terrain|object)\/.+\.png$/i.exec(e.name) ||
         /^data\/gfx\/ts-gfx-(npc|terrain|object)\.lua$/i.exec(e.name);
       if (group && e.length) groups.add(group[1].toLowerCase());
@@ -97,11 +107,47 @@ const WebAddons = (() => {
       prefix[packet] === 1 && new TextDecoder().decode(prefix.subarray(packet + 1, packet + 7)) === 'vorbis' &&
       view.getUint32(packet + 7, true) === 0 && [1, 2].includes(prefix[packet + 11]) &&
       view.getUint32(packet + 12, true) >= 8000 && view.getUint32(packet + 12, true) <= 96000,
-      name + ' 不是支持的 Ogg Vorbis 曲目。');
+      name + ' 不是支持的 Ogg Vorbis 音频。');
+    return view.getUint32(packet + 12, true);
   }
 
-  // Retain only init.lua or the start of an Ogg header. Stop at the declared
-  // size even when a compressed entry is malformed. Check every entry before commit.
+  // Only exact, known Lua cue names can supply one-shot audio. Never trust a
+  // directory name alone, and keep the engine button in its own replaceable slot.
+  function knownEffect(cue, moduleName) {
+    const catalog = typeof module !== 'undefined' && module.exports ? require('./effects.js') : GameEffects;
+    return catalog.clips.has(cue) && cue.startsWith('ui/') === (moduleName === 'boot');
+  }
+
+  function checkEffect(bytes, name) {
+    const rate = checkTrack(bytes, name);
+    const error = name + ' 的音效格式或时长不受支持。';
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.length);
+    const serial = view.getUint32(14, true);
+    let offset = 0, page = 0;
+    // A short clip must contain a single complete, bounded Ogg stream.
+    while (offset < bytes.length) {
+      check(offset + 27 <= bytes.length && view.getUint32(offset) === 0x4f676753 &&
+        bytes[offset + 4] === 0 && view.getUint32(offset + 14, true) === serial &&
+        view.getUint32(offset + 18, true) === page, error);
+      page++;
+      const end = offset + 27 + bytes[offset + 26];
+      check(end <= bytes.length, error);
+      let next = end;
+      for (let i = offset + 27; i < end; i++) next += bytes[i];
+      check(next <= bytes.length, error);
+      if (bytes[offset + 5] & 4) {
+        const frames = view.getUint32(offset + 6, true);
+        check(next === bytes.length && !view.getUint32(offset + 10, true) &&
+          frames > 0 && frames <= Math.min(rate * 20, 1024 * 1024), error);
+        return;
+      }
+      offset = next;
+    }
+    throw new Error(error);
+  }
+
+  // Bound retained data even for malformed deflated entries. Only known short
+  // effects, manifest text and music identification headers need an output buffer.
   async function verify(data, entry, keep, progress) {
     let crc = -1, length = 0;
     const output = keep ? new Uint8Array(Math.min(keep, entry.length)) : null;
@@ -136,8 +182,14 @@ const WebAddons = (() => {
 
   // PhysFS consumes single-disk ZIP32 archives. Read the central directory
   // once and walk local records in disk order, including data descriptors.
-  async function inspect(file, manifest = readManifest, onProgress = () => {}) {
+  async function prepare(file, manifest = readManifest, onProgress = () => {}) {
     const type = kind(file);
+    const effects = type === 'sfx';
+    const engine = /\.teae$/i.test(file.name);
+    const scope = engine ? 'boot' : 'tome';
+    const sourceName = effects && (engine ? engineSource : gameSource).exec(file.name);
+    if (effects) check(sourceName && (!sourceName[1] || sourceName[1] === '1.7.6'),
+      '请选择 ToME 1.7.6 的游戏本体 tome.team 或引擎 te4.teae，可带 1.7.6 版本号。');
     const slice = async (start, end) => new Uint8Array(await file.slice(start, end).arrayBuffer());
     const view = bytes => new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
     const base = Math.max(0, file.size - tailBytes);
@@ -195,7 +247,8 @@ const WebAddons = (() => {
       }
       return chunk.subarray(start - at, start - at + n);
     }
-    const modules = [], tracks = [];
+    const modules = [], tracks = [], clips = [], parts = [];
+    let retained = 0;
     let last = 0, tick = Date.now();
     async function report(position) {
       if (Date.now() - tick > 60) {
@@ -206,7 +259,20 @@ const WebAddons = (() => {
     }
     for (const e of entries) {
       check(e.start >= last);
-      const header = view(await range(e.start, 30 + e.n));
+      let cue;
+      if (effects) {
+        const match = /^data\/sound\/(.+)\.ogg$/.exec(e.name);
+        if (!match || !knownEffect(match[1], scope)) {
+          // Skip unrelated payloads entirely, including mod/init.lua,
+          // data/sound/*.lua, artwork, music and any unknown Ogg files.
+          last = e.start + 30 + e.n + e.packed;
+          continue;
+        }
+        cue = match[1];
+        check(e.length >= 58 && e.length <= effectLimit && e.packed <= effectLimit + 1024 &&
+          retained + e.length <= effectsLimit, '音效文件为空、过大或不完整。');
+      }
+      const header = view(effects ? await slice(e.start, e.start + 30 + e.n) : await range(e.start, 30 + e.n));
       check(header.getUint32(0, true) === 0x04034b50 && header.getUint16(6, true) === e.flags &&
         header.getUint16(8, true) === e.method && header.getUint16(26, true) === e.n);
       for (let i = 0; i < e.n; ++i) check(header.getUint8(30 + i) === index[e.pos + 46 + i]);
@@ -217,6 +283,15 @@ const WebAddons = (() => {
       const data = e.start + 30 + e.n + header.getUint16(28, true);
       last = data + e.packed;
       check(last <= offset);
+      if (effects) {
+        const content = await verify(await slice(data, last), e, e.length);
+        checkEffect(content, cue);
+        clips.push({cue, start:retained, length:e.length, crc:e.crc});
+        parts.push(content);
+        retained += content.length;
+        await report(last);
+        continue;
+      }
       const init = type === 'addon' ? e.name === 'init.lua' : type === 'dlc' &&
         e.name !== 'boot-screen/init.lua' && /^[^/]*-[^/]+\/init\.lua$/.test(e.name);
       if (init) check(e.length > 0 && e.length <= 256 * 1024 && modules.length < 128, '扩展说明文件为空、过大或数量过多。');
@@ -243,17 +318,31 @@ const WebAddons = (() => {
       }
       await report(last);
     }
-    const meta = {type, modules, fileName:file.name, bytes:file.size, enabled:true,
-      installed:Date.now(), tailCRC:tailCRC(new Uint8Array(tail.buffer))};
-    if (type === 'gfx') return {...meta, key:'gfx:tome', module:'tome', id:'gfx',
-      name:'原版图形包', version:gfxVersion};
-    if (type === 'music') return {...meta, key:'music:tome', module:'tome', id:'music',
-      name:'原版音乐包', version:musicVersion, tracks};
+    const meta = {type, modules, fileName:file.name, enabled:true, installed:Date.now()};
+    if (effects) {
+      check(clips.length, engine ? '引擎包内没有原版按钮音效。' :
+        '游戏本体中没有找到支持的音效。请选择原版 tome.team 或 tome-1.7.6.team。');
+      // Rebuild from exact byte arrays. A slice alone can keep the entire
+      // original file alive in IndexedDB, including code we do not need.
+      return {item:{...meta, key:'sfx:' + scope, module:scope, id:'sfx',
+        name:engine ? '原版按钮音效' : '原版游戏音效', version:sourceName[1] || '',
+        bytes:retained, clips}, file:new Blob(parts)};
+    }
+    meta.bytes = file.size;
+    meta.tailCRC = crc32(new Uint8Array(tail.buffer));
+    if (type === 'gfx') return {file, item:{...meta, key:'gfx:tome', module:'tome', id:'gfx',
+      name:'原版图形包', version:gfxVersion}};
+    if (type === 'music') return {file, item:{...meta, key:'music:tome', module:'tome', id:'music',
+      name:'原版音乐包', version:musicVersion, tracks}};
     const primary = modules.find(m => m.module === 'tome') || modules[0];
     check(primary && (type !== 'dlc' || primary.module === 'tome'), type === 'dlc' ?
       '没有找到 DLC 的 ToME 子模块。请选择原始 .teaac 文件。' : '插件根目录缺少 init.lua。请选择原始 .teaa 文件。');
-    return {...meta, key:type + ':' + primary.module + ':' + primary.id, id:primary.id,
-      name:primary.name, version:primary.version, module:primary.module};
+    return {file, item:{...meta, key:type + ':' + primary.module + ':' + primary.id, id:primary.id,
+      name:primary.name, version:primary.version, module:primary.module}};
+  }
+
+  async function inspect(...args) {
+    return (await prepare(...args)).item;
   }
 
   function validId(id) {
@@ -263,8 +352,8 @@ const WebAddons = (() => {
 
   function mountPath(item) {
     check(validId(item.id) && ['boot','tome'].includes(item.module), '本地扩展记录无效。');
-    // Music is read as local Blob slices. It has no PhysFS mount or Lua modules.
-    if (item.type === 'music') return null;
+    // Local audio has no PhysFS mount or Lua modules.
+    if (item.type === 'music' || item.type === 'sfx') return null;
     if (item.type === 'gfx') return '/game/tome-gfx.team';
     if (item.type === 'dlc') return '/game/dlcs/' + item.id + '.teaac';
     check(item.type === 'addon', '扩展类型无效。');
@@ -288,12 +377,29 @@ const WebAddons = (() => {
     }
   }
 
+  function checkEffectIndex(item) {
+    const error = '音效目录无效，请重新导入。';
+    check(item.key === 'sfx:' + item.module && item.id === 'sfx' && !item.modules.length &&
+      Array.isArray(item.clips) && item.clips.length && item.bytes <= effectsLimit, error);
+    const seen = new Set();
+    let offset = 0;
+    for (const {cue, start, length, crc} of item.clips) {
+      check(knownEffect(cue, item.module) && !seen.has(cue) && start === offset &&
+        Number.isSafeInteger(length) && length >= 58 && length <= effectLimit &&
+        Number.isSafeInteger(crc) && (crc >>> 0) === crc, error);
+      seen.add(cue);
+      offset += length;
+    }
+    check(offset === item.bytes, error);
+  }
+
   function validate(items) {
     let bytes = 0;
     const ids = new Set(), paths = new Set();
     for (const item of items) {
-      const path = mountPath(item);
+      const path = mountPath(item) ?? item.key;
       if (item.type === 'music') checkTrackIndex(item);
+      if (item.type === 'sfx') checkEffectIndex(item);
       check(!paths.has(path), '文件名冲突，请先移除旧的扩展包。');
       paths.add(path);
       for (const m of item.modules) {
@@ -304,7 +410,7 @@ const WebAddons = (() => {
       check(Number.isSafeInteger(item.bytes) && item.bytes >= 22, '本地扩展大小无效。');
       if (item.enabled) bytes += item.bytes;
     }
-    check(bytes <= enabledLimit, '同时启用的插件、DLC、图形包和音乐包合计不能超过 2 GiB。请先停用部分扩展。');
+    check(bytes <= enabledLimit, '同时启用的扩展合计不能超过 2 GiB。请先停用部分扩展。');
   }
 
   function plan(current, incoming) {
@@ -465,7 +571,10 @@ const WebAddons = (() => {
                 next.delete(item.key);
               } else {
                 check(next.has(item.key) || file, '扩展包不存在。');
-                if (file) files.put(file.slice(0, file.size), item.key);
+                if (file) {
+                  check(file.size === item.bytes, '扩展文件大小与目录不符。');
+                  files.put(file.slice(0, file.size), item.key);
+                }
                 packages.put(item);
                 next.set(item.key, item);
               }
@@ -480,17 +589,32 @@ const WebAddons = (() => {
 
     async mount(fs, items, progress) {
       validate(items.filter(item => item.enabled));
-      const mounted = [], pages = new Map();
+      const mounted = [], pages = new Map(), effects = new Map();
       let direct = 16 * MiB, music = null;
       try {
         for (const item of items) {
           if (!item.enabled) continue;
           progress(item);
+          if (item.type === 'sfx') {
+            // Losing an optional clip must not unmount add-ons needed by a save.
+            const file = await this.read(item.key).catch(() => null);
+            if (file && file.size === item.bytes) {
+              for (const {cue, start, length, crc} of item.clips) {
+                effects.set(cue, async () => {
+                  const bytes = new Uint8Array(await file.slice(start, start + length).arrayBuffer());
+                  check(bytes.length === length && crc32(bytes) === crc, '本地音效校验失败。');
+                  checkEffect(bytes, cue);
+                  return bytes;
+                });
+              }
+            }
+            continue;
+          }
           const file = await this.read(item.key);
           check(file && file.size === item.bytes, '找不到完整的 ' + item.name + '，请重新导入。');
           if (item.tailCRC !== undefined) {
             const tail = new Uint8Array(await file.slice(-tailBytes).arrayBuffer());
-            check(tail.length === Math.min(tailBytes, item.bytes) && tailCRC(tail) === item.tailCRC,
+            check(tail.length === Math.min(tailBytes, item.bytes) && crc32(tail) === item.tailCRC,
               item.name + ' 与导入时的文件不符，请重新导入。');
           }
           if (item.type === 'music') {
@@ -509,7 +633,7 @@ const WebAddons = (() => {
             mountPaged(fs, file, path, pages);
           }
         }
-        return music;
+        return {music, effects};
       } catch (error) {
         for (const path of mounted) {
           if (fs.analyzePath(path).exists) fs.unlink(path);
@@ -519,7 +643,7 @@ const WebAddons = (() => {
     }
   }
 
-  return {Store, kind, checkSelection, inspect, plan, validate, mountPath, size};
+  return {Store, kind, checkSelection, inspect, prepare, plan, validate, mountPath, size};
 })();
 
 if (typeof module !== 'undefined') module.exports = WebAddons;

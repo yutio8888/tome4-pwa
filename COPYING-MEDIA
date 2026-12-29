@@ -4,8 +4,11 @@ The original game's restricted artwork, sound effects, fonts and music are
 excluded. Original game's media terms are at https://te4.org/license.
 No rights in optional files imported locally by a player are granted here.
 
-The interface is drawn by web/ui.py. The effects are generated on demand
-by web/effects.js. These programs are distributed under the GNU GPL v3.
+The interface is drawn by web/ui.py. The default effects are generated
+on demand by web/effects.js. Players may optionally import effects locally
+from their own game and engine packages. These audio files remain private
+to the browser profile and are excluded from this distribution.
+The interface and effects code is distributed under the GNU GPL v3.
 The independent Open Art pack has separate per-file licenses. Please see
 OPEN-ART-CREDITS.txt, OPEN-ART-LICENSE.txt, tools/open-art/asset_manifest.json
 and the independently distributed Open Art source files and notices at

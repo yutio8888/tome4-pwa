@@ -157,8 +157,8 @@
       </dl>
       <p>在主菜单点“网页工具”。建角或打开窗口时，点画面上沿的小箭头也能打开工具。选中姓名栏后，可以点工具里的“输入”唤起键盘。</p>
     </div>
-    <p>网页版自带 Open Art 图块，支持本地单机游玩。界面和音效由代码生成，不含原版图片、音频或字体。</p>
-    <p>在主菜单打开“扩展”，可导入本地 .teaa 插件、.teaac DLC、原版图形包或音乐包。导入音乐包后重启，点“音乐”开启背景音乐，音效可单独开关。</p>
+      <p>网页版自带 Open Art 图块，支持本地单机游玩。默认使用合成音效，不含原版图片、音频或字体。</p>
+      <p>在主菜单打开「扩展」，可导入本地插件、DLC、原版图形、音乐或音效。从 tome.team 提取音效，从 tome-music.team 导入背景音乐。重启后分别点「音效」和「音乐」开启。</p>
     <footer><a href="OPEN-ART-CREDITS.txt" target="_blank" rel="noopener">美术署名</a>
       <a href="OPEN-ART-LICENSE.txt" target="_blank" rel="noopener">图块许可</a>
       <a href="COPYING-MEDIA.txt" target="_blank" rel="noopener">界面与字体许可</a>
@@ -195,22 +195,25 @@
           <strong id="addon-count"></strong>
           <div id="addon-size"></div>
         </div>
-        <input id="addon-picker" type="file" accept=".teaa,.teaac,.team" multiple hidden>
+        <input id="addon-picker" type="file" accept=".teaa,.teaac,.team,.teae" multiple hidden>
         <button id="addon-select"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>导入本地文件</button>
       </div>
       <div id="addon-review" hidden>
         <ul id="addon-selection"></ul>
-        <p>部分扩展会执行 Lua 代码，可能影响存档。请先备份角色，只导入可信且有权使用的文件。</p>
+        <p id="addon-extract" hidden>只从游戏本体和引擎包中提取已识别的音效。原包不会上传或保存，包内脚本不会执行。请使用自己有权使用的文件。</p>
+        <p id="addon-trust">部分扩展会执行 Lua 代码，可能影响存档。请先备份角色，只导入可信且有权使用的文件。</p>
         <div class="addon-buttons">
           <button id="addon-cancel">取消</button>
           <button id="addon-confirm">导入并启用</button>
         </div>
       </div>
       <ul id="addon-list" aria-label="已安装的扩展"></ul>
-      <p id="addon-instructions">可多选 <b>.teaa</b> 插件、<b>.teaac</b> DLC 和原版 <b>.team</b> 图形包或音乐包，无需解压。启用上限共 2 GiB。</p>
-      <p>在原版安装目录的 <b>game/modules</b> 中选择文件，支持带 1.7.6 版本号的文件名。</p>
+      <p id="addon-instructions">可多选 <b>.teaa</b> 插件、<b>.teaac</b> DLC、<b>.team</b> 游戏包和 <b>.teae</b> 引擎包，无需解压。启用上限共 2 GiB。</p>
+      <p>从原版安装目录的 <b>game/modules</b> 选择文件，支持带 1.7.6 版本号的文件名。</p>
+      <p><b>tome.team</b> 或 <b>tome-1.7.6.team</b> 提供游戏音效。重启后点「音效」开启，缺少的声音自动用合成音效补齐。</p>
+      <p><b>tome-music.team</b> 只提供背景音乐。重启后点「音乐」开启。</p>
       <p><b>tome-gfx.team</b> 启用原版贴图，停用后恢复 Open Art。</p>
-      <p><b>tome-music.team</b> 提供背景音乐。重启后点“音乐”开启。游戏音效由程序合成。</p>
+      <p>如需原版按钮音效，可再从 <b>game/engines</b> 选择 <b>te4.teae</b> 或 <b>te4-1.7.6.teae</b>。</p>
       <p>只保存在当前浏览器，角色备份不含扩展。请保留原文件，大包需额外空间和内存。</p>
       <p id="addon-note">更改在重启后生效。已有角色需要保留存档依赖的插件和 DLC。</p>
       <button id="addon-disable" hidden>全部停用</button>

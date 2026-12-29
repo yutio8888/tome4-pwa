@@ -2,7 +2,8 @@
 
 // Original one-shot Web Audio effects. Names are the existing Lua cue API.
 // Each preset shapes a burst of filtered noise plus a damped resonator.
-// Effects never retrieve audio data or share the game's random state.
+// Optional local audio overrides individual cues. Neither playback mode
+// needs a URL or shares the game's random state.
 const effectGroups = {
   'actions':'achievement arrow coins coins_less death drop eagle_scream gem knife_throw levelup melee melee_hit_squish melee_miss melee_thud punch1 punch2 punch3 punch4 quaff read sling takeoff wear whip_hit whip_miss',
   'talents':'arcane breath brokenglass chant_one chant_three chant_two chop cloud devouringflame dispel distortion earth echo fire fireflash ghoul heal ice icestorm lightning lightning_loud reality_breach scream skeleton slime spell_generic spell_generic2 stardust sun_move sun_whoosh tearing teleport thunderstorm tidalwave warp water',
@@ -32,10 +33,14 @@ const effectGroups = {
 };
 
 class GameEffects {
+  static clips = new Set(Object.entries(effectGroups).flatMap(([group, names]) =>
+    names.split(' ').map(name => group + '/' + name)));
+
   constructor(debug) {
     this.debug = debug;
-    this.clips = new Set(Object.entries(effectGroups).flatMap(([group, names]) =>
-      names.split(' ').map(name => group + '/' + name)));
+    this.clips = GameEffects.clips;
+    this.local = new Map();
+    this.failed = new Set();
     this.cache = new Map();
     this.cacheBytes = 0;
     this.ambient = new Set();
@@ -59,7 +64,7 @@ class GameEffects {
     await this.context.resume();
     if (id !== this.generation) return;
     if (!await this.play('actions/coins') && id === this.generation)
-      throw new Error('无法播放合成音效');
+      throw new Error('无法播放游戏音效');
   }
 
   silence() {
@@ -85,8 +90,54 @@ class GameEffects {
     this.disable();
     if (this.context) this.context.close().catch(() => {});
     this.context = null;
+    this.local.clear();
+    this.failed.clear();
     this.cache.clear();
     this.cacheBytes = 0;
+  }
+
+  async decode(bytes, ctx) {
+    // Web Audio consumes its input. Keep the small original buffer intact
+    // for browsers without native Vorbis decoding.
+    if (!this.useVorbisFallback) {
+      try {
+        const audio = await ctx.decodeAudioData(bytes.slice().buffer);
+        if (audio.duration > 0 && audio.duration <= 20.1 && audio.numberOfChannels <= 2) return audio;
+      } catch { /* Try the bundled decoder below. */ }
+    }
+    if (ctx !== this.context || ctx.state === 'closed') throw new Error('Audio context closed');
+    if (!bytes.length || bytes.length > 256 * 1024) throw new Error('Invalid effect size');
+    const ptr = Module.ccall('te4_decode_effect', 'number', ['array','number'], [bytes, bytes.length]);
+    if (!ptr) throw new Error('Invalid Vorbis effect');
+    try {
+      const memory = Module.HEAPU8.buffer;
+      const [rate, channels, frames] = new Uint32Array(memory, ptr, 3);
+      const audio = ctx.createBuffer(channels, frames, rate);
+      for (let c = 0; c < channels; ++c)
+        audio.getChannelData(c).set(new Float32Array(memory, ptr + 12 + c * frames * 4, frames));
+      this.useVorbisFallback = true;
+      return audio;
+    } finally {
+      Module._free(ptr);
+    }
+  }
+
+  async load(cue) {
+    const read = this.local.get(cue), ctx = this.context;
+    if (read && !this.failed.has(cue)) {
+      try {
+        // Reading the Blob asynchronously also lets any Lua callback unwind
+        // before the optional Wasm decoder runs.
+        const bytes = await read();
+        if (ctx !== this.context) throw new Error('Audio context closed');
+        return await this.decode(bytes, ctx);
+      } catch (error) {
+        if (ctx !== this.context || ctx.state === 'closed') throw error;
+        this.failed.add(cue);
+        if (this.debug) console.warn('Using synthesized sound for', cue, error);
+      }
+    }
+    return this.synthesize(cue);
   }
 
   async synthesize(cue) {
@@ -142,7 +193,7 @@ class GameEffects {
     if (entry) this.cache.delete(cue);
     else {
       entry = {bytes:0};
-      entry.promise = this.synthesize(cue).then(buffer => {
+      entry.promise = this.load(cue).then(buffer => {
         if (this.cache.get(cue) === entry) {
           entry.bytes = buffer.numberOfChannels * buffer.length * 4;
           this.cacheBytes += entry.bytes;
@@ -218,3 +269,5 @@ GameEffects.levels = {
   'ambient/door_creaks/creak_3':0.35, 'ambient/door_creaks/creak_4':0.35,
   'ambient/door_creaks/icedoor-break':0.35
 };
+
+if (typeof module !== 'undefined') module.exports = GameEffects;

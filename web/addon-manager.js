@@ -6,6 +6,7 @@ class WebAddonManager {
     this.store = new WebAddons.Store();
     this.dialog = byId('addon-manager');
     this.installed = [];
+    this.effects = new Map();
     this.started = new Map();
     this.loaded = new Map();
     this.selected = [];
@@ -70,8 +71,13 @@ class WebAddonManager {
       this.installed = await this.store.list();
       if (!this.safe && this.installed.some(item => item.enabled)) {
         this.guard(true);
-        this.music = await this.store.mount(fs, this.installed, progress);
+        const media = await this.store.mount(fs, this.installed, progress);
+        this.music = media.music;
+        this.effects = media.effects;
         for (const item of this.installed) {
+          if (item.enabled && item.type === 'sfx' && !this.effects.has(item.clips[0].cue)) {
+            this.failure = item.name + '文件不可用，已使用合成音效。可重新导入。';
+          }
           if (item.enabled) this.started.set(item.key, item.installed);
         }
       }
@@ -176,23 +182,24 @@ class WebAddonManager {
       const progress = ratio => this.report('正在校验 ' + file.name + ' · ' + Math.floor(ratio * 100) + '%');
       progress(0);
       try {
-        const item = await WebAddons.inspect(file, undefined, progress);
-        batch.push({item, file});
+        batch.push(await WebAddons.prepare(file, undefined, progress));
       } catch (error) { throw new Error(file.name + ' · ' + error.message); }
     }
     const replace = WebAddons.plan(this.installed, batch.map(entry => entry.item));
     if (replace.length && !confirm('已安装以下扩展，替换后会启用新文件。确定继续吗？\n' +
         replace.map(item => item.name + ' ' + item.version).join('\n'))) return '已取消，原有扩展未改变。';
-    return this.commit(batch, '已导入 ' + batch.length + ' 个扩展。');
+    const count = batch.reduce((sum, {item}) => sum + (item.clips?.length || 0), 0);
+    return this.commit(batch, '已导入 ' + batch.length + ' 个扩展。' +
+      (count ? '已提取 ' + count + ' 个音效。' : ''), count ? '重启后点「音效」开启。' : undefined);
   }
 
-  async commit(batch, message) {
+  async commit(batch, message, restartHint = '重启游戏后生效。') {
     if (!this.editable) throw new Error('请先回到主菜单。');
     this.report('正在写入本地扩展…');
     await this.store.change(this.installed, batch);
     this.installed = await this.store.list();
     this.failure = null;
-    return message + (this.changed ? '重启游戏后生效。' : '');
+    return message + (this.changed ? restartHint : '');
   }
 
   render() {
@@ -227,6 +234,11 @@ class WebAddonManager {
     byId('addon-safe').hidden = !this.safe;
     byId('addon-actions').hidden = reviewing;
     byId('addon-review').hidden = !reviewing;
+    const sources = this.selected.filter(file => WebAddons.kind(file) === 'sfx');
+    const onlySounds = reviewing && sources.length === this.selected.length;
+    byId('addon-extract').hidden = !sources.length;
+    byId('addon-trust').hidden = onlySounds;
+    byId('addon-confirm').textContent = onlySounds ? '提取并启用音效' : '导入并启用';
     byId('addon-disable').hidden = reviewing || !enabled.length || !this.editable;
     byId('addon-selection').replaceChildren(...this.selected.map(file => {
       const li = make('li', file.name);
@@ -238,18 +250,20 @@ class WebAddonManager {
       const row = document.createElement('li');
       const info = make('div', '', 'addon-details');
       const primary = make('div', '');
-      const gfx = item.type === 'gfx', music = item.type === 'music';
-      primary.append(make('span', music ? '音乐' : gfx ? 'GFX' : item.type === 'dlc' ? 'DLC' : '插件',
+      const gfx = item.type === 'gfx', music = item.type === 'music', sfx = item.type === 'sfx';
+      primary.append(make('span', sfx ? '音效' : music ? '音乐' : gfx ? 'GFX' : item.type === 'dlc' ? 'DLC' : '插件',
         'addon-type ' + item.type), item.name);
       primary.title = item.fileName;
       const sub = make('div', '', 'addon-detail');
       const active = this.started.get(item.key) === item.installed;
       const loaded = this.loaded.get(item.module)?.has(item.id);
       const state = !item.enabled ? '已停用' : this.safe ? '已跳过' : !active ? '待重启' :
+        sfx && !this.effects.has(item.clips[0].cue) ? '已改用合成音效' :
         !menu && item.module === 'tome' && this.loaded.has('tome') ?
-          (music ? '已启用' : gfx ? '已挂载' : loaded ? '已加载' : '本局未加载') : '已启用';
+          (music || sfx ? '已启用' : gfx ? '已挂载' : loaded ? '已加载' : '本局未加载') : '已启用';
       sub.append(make('span', state, item.enabled && !this.safe ? 'addon-enabled' : ''),
         item.version ? ' · v' + item.version : '', music ? ' · ' + (item.tracks?.length || 0) + ' 首' : '',
+        sfx ? ' · ' + item.clips.length + ' 个音效' : '',
         ' · ' + WebAddons.size(item.bytes));
       info.append(primary, sub);
       if (item.enabled) {
@@ -264,7 +278,8 @@ class WebAddonManager {
       const remove = make('button', '移除', 'remove');
       remove.setAttribute('aria-label', '移除 ' + item.name);
       remove.onclick = () => {
-        if (confirm(music ? '移除本地音乐包？重启后不再播放背景音乐，音效和角色不受影响。' :
+        if (confirm(sfx ? '移除“' + item.name + '”？重启后对应声音恢复为合成音效，音乐和角色不受影响。' :
+            music ? '移除本地音乐包？重启后不再播放背景音乐，音效和角色不受影响。' :
             gfx ? '移除原版图形包？重启后将使用 Open Art，角色不受影响。' :
             '移除“' + item.name + '”的本地扩展文件？角色不会被删除，依赖它的存档需要重新导入扩展才能继续。'))
           this.run(() => this.commit([{item, remove:true}], '已移除本地扩展文件。'));
