@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="zh-Hans" data-build="site" data-revision="">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#12191e">
+  <title>ToME4 · Open Art</title>
+  <link rel="icon" href="crest.png" type="image/png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-title" content="ToME4">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div id="brand"><img src="crest.png" width="32" height="32" alt=""><strong>ToME4</strong><span>OPEN ART</span></div>
+    <div id="state" role="status">准备启动</div>
+    <button id="retry" hidden>重试</button>
+    <nav aria-label="游戏工具">
+      <button id="type" title="显示输入键盘" aria-label="显示输入键盘" hidden>
+        <svg viewBox="0 0 24 24"><path d="M5 20 4 16 16 4 20 8 8 20 Z M14 6 18 10 M12 20H21"/></svg><span>输入</span>
+      </button>
+      <button id="back" title="返回 (Esc)" aria-label="返回或关闭游戏窗口" hidden disabled>
+        <svg viewBox="0 0 24 24"><path d="M10 5 3 11 10 17 M4 11H15Q21 11 21 17V19"/></svg><span>返回</span>
+      </button>
+      <button id="save" title="保存游戏 (Ctrl+S)" aria-label="保存游戏" disabled>
+        <svg viewBox="0 0 24 24"><path d="M4 3h12l5 5v13H3V3h1m3 0v6h9V3M7 21v-8h10v8"/></svg><span>保存</span>
+      </button>
+      <button id="files" title="备份与恢复" aria-label="备份与恢复" disabled>
+        <svg viewBox="0 0 24 24"><path d="M2 4h20v5H2zM4 9v11h16V9m-11 4h6"/></svg><span>存档</span>
+      </button>
+      <button id="addons" title="插件、DLC、图形包与音乐包" aria-label="插件、DLC、图形包与音乐包" aria-controls="addon-manager" aria-haspopup="dialog" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h5a3 3 0 1 1 6 0h5v5a3 3 0 1 0 0 6v5h-5a3 3 0 1 0-6 0H4v-5a3 3 0 1 0 0-6z"/></svg><span>扩展</span>
+      </button>
+      <button id="sound" title="开启音效" aria-label="游戏音效" aria-pressed="false" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9H7L13 4V20L7 15H3Z"/><path class="off" d="M17 10L21 14M21 10L17 14"/><path class="on" d="M16 9Q19 12 16 15M19 6Q25 12 19 18"/></svg><span>音效</span>
+      </button>
+      <button id="music" title="开启音乐" aria-label="背景音乐" aria-pressed="false" hidden disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l12-3v13M9 10l12-3"/><ellipse cx="6" cy="18" rx="3" ry="2.5"/><ellipse cx="18" cy="16" rx="3" ry="2.5"/></svg><span>音乐</span>
+      </button>
+      <button id="install" title="安装到桌面或主屏幕" aria-label="安装到桌面或主屏幕" hidden>
+        <svg viewBox="0 0 24 24"><path d="M12 3v11m-5-5 5 5 5-5M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></svg><span>安装</span>
+      </button>
+      <button id="display-button" title="画面设置" aria-label="画面设置" aria-controls="display-options" aria-haspopup="dialog" hidden>
+        <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8m-4-4v4M6 8h4m-4 3h8"/></svg><span>画面</span>
+      </button>
+      <button id="help" title="操作指南" aria-label="操作指南">
+        <svg viewBox="0 0 24 24"><rect x="1.5" y="5" width="21" height="14" rx="2"/><path d="M5 9h.2m4.4 0h.2m4.4 0h.2m4.4 0h.2M5 12h.2m4.4 0h.2m4.4 0h.2m4.4 0h.2M8 15h8"/></svg><span>按键</span>
+      </button>
+      <button id="full" title="全屏" aria-label="全屏">
+        <svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg><span>全屏</span>
+      </button>
+    </nav>
+  </header>
+  <main>
+    <div id="rotate">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M17 3h-5q-6 0-6 5M14 1l3 2-3 3M18 16v.1"/></svg>
+      <span>横屏游玩更清晰</span>
+    </div>
+    <canvas id="canvas" width="1280" height="800" tabindex="0" aria-label="ToME4 游戏画面"></canvas>
+    <input id="ime" type="text" tabindex="-1" maxlength="1024" autocomplete="off" autocorrect="off"
+           spellcheck="false" autocapitalize="off" aria-label="游戏文字输入" hidden>
+    <div id="full-tools" role="group" aria-label="全屏工具" hidden>
+      <button id="full-menu" title="打开游戏菜单或返回 (F9)" disabled>
+        <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>菜单 <kbd>F9</kbd>
+      </button>
+      <button id="full-display" aria-label="画面设置" aria-controls="display-options" aria-haspopup="dialog">画面</button>
+      <button id="exit-full" title="退出全屏" aria-label="退出全屏">
+        <svg viewBox="0 0 24 24"><path d="M3 9h6V3m6 0v6h6m0 6h-6v6m-6 0v-6H3"/></svg>
+      </button>
+      <span id="exit-hint"><kbd>F11</kbd> 退出</span>
+    </div>
+    <dialog id="display-options" aria-labelledby="display-title">
+      <form method="dialog"><button aria-label="关闭" class="close">×</button></form>
+      <h2 id="display-title">画面设置</h2>
+      <p class="display-summary">当前渲染 <strong id="render-size"></strong><span id="display-status" role="status"></span></p>
+      <fieldset id="render-quality">
+        <legend>分辨率</legend>
+        <div class="choices">
+          <label><input type="radio" name="quality" value="100"><span>原生<small></small></span></label>
+          <label><input type="radio" name="quality" value="80"><span>均衡<small></small></span></label>
+          <label><input type="radio" name="quality" value="65"><span>流畅<small></small></span></label>
+        </div>
+        <p id="quality-note"></p>
+      </fieldset>
+      <fieldset id="display-zoom">
+        <legend>界面与地图大小</legend>
+        <div class="choices">
+          <label><input type="radio" name="zoom" value="100"><span>100%</span></label>
+          <label><input type="radio" name="zoom" value="125"><span>125%</span></label>
+          <label><input type="radio" name="zoom" value="150"><span>150%</span></label>
+          <label><input type="radio" name="zoom" value="175"><span>175%</span></label>
+          <label><input type="radio" name="zoom" value="200"><span>200%</span></label>
+        </div>
+        <p id="zoom-note"></p>
+      </fieldset>
+      <p class="display-keys"><kbd>F11</kbd> 切换全屏，<kbd>Esc</kbd> 或 <kbd>F9</kbd> 打开菜单或返回。</p>
+      <div class="display-actions">
+        <button id="display-reset">恢复默认</button>
+        <form method="dialog"><button>完成</button></form>
+      </div>
+    </dialog>
+    <section id="panel" aria-live="polite">
+      <img class="dragon" src="wyrm.png" alt="">
+      <h1>马基埃亚尔的传说</h1>
+      <div class="edition">TALES OF MAJ’EYAL &nbsp; · &nbsp; 1.7.6</div>
+      <progress max="100" value="0" aria-label="加载进度"></progress>
+      <p id="message">正在加载引擎</p>
+      <div class="start-actions">
+        <button id="restart" hidden>重新启动</button>
+        <button id="safe-start" hidden>不加载扩展启动</button>
+        <button id="rescue" hidden>备份本地存档</button>
+      </div>
+    </section>
+    <button id="tool-open" aria-label="网页工具" aria-haspopup="dialog" aria-controls="tools" hidden>
+      <span>网页工具</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg>
+    </button>
+    <div id="notice" role="status" hidden></div>
+  </main>
+
+  <dialog id="tools" aria-labelledby="tools-title">
+    <form method="dialog"><button aria-label="关闭" class="close">×</button></form>
+    <h2 id="tools-title">网页工具</h2>
+  </dialog>
+
+  <dialog id="guide" aria-labelledby="guide-title">
+    <form method="dialog"><button aria-label="关闭" class="close">×</button></form>
+    <h2 id="guide-title">操作指南</h2>
+    <p class="keyboard-guide">第一次游玩可以选择科纳克人和狂战士。进入地图后，按 Esc 关闭加点窗口，按 Enter 关闭介绍。</p>
+    <dl class="keyboard-guide">
+      <div><dt>移动与近战</dt><dd>方向键 / 小键盘</dd></div>
+      <div><dt>前往目标</dt><dd>鼠标左键</dd></div>
+      <div><dt>使用出口 / 楼梯</dt><dd><kbd>&lt;</kbd> / <kbd>&gt;</kbd></dd></div>
+      <div><dt>查看交互选项</dt><dd>鼠标右键</dd></div>
+      <div><dt>自动探索</dt><dd><kbd>Z</kbd></dd></div>
+      <div><dt>物品栏</dt><dd><kbd>I</kbd></dd></div>
+      <div><dt>角色信息</dt><dd><kbd>C</kbd></dd></div>
+      <div><dt>使用技能</dt><dd><kbd>1</kbd> – <kbd>0</kbd></dd></div>
+      <div><dt>确认</dt><dd><kbd>Enter</kbd></dd></div>
+      <div><dt>菜单 / 返回</dt><dd><kbd>Esc</kbd> 或 <kbd>F9</kbd></dd></div>
+      <div><dt>切换浏览器全屏</dt><dd><kbd>F11</kbd></dd></div>
+      <div><dt>分辨率与界面大小</dt><dd>顶部工具栏的“画面”</dd></div>
+      <div><dt>保存游戏</dt><dd><kbd>Ctrl</kbd> + <kbd>S</kbd></dd></div>
+    </dl>
+    <div class="touch-guide">
+      <p>建议横屏游玩。种族、职业、战役和难度默认解锁，首次游玩推荐科纳克人和狂战士。点击姓名栏输入，或选择“随机姓名”。</p>
+      <dl>
+        <div><dt>移动和近战</dt><dd>左下方向键，可在菜单中开关</dd></div>
+        <div><dt>前往目标</dt><dd>点地图，遇敌时再点确认</dd></div>
+        <div><dt>查看详情</dt><dd>长按目标</dd></div>
+        <div><dt>缩放地图</dt><dd>在地图内双指张开或捏合</dd></div>
+        <div><dt>探索和休息</dt><dd>底部“探索”“休息”</dd></div>
+        <div><dt>使用技能</dt><dd>点技能，选目标后点“施放”</dd></div>
+        <div><dt>背包和技能</dt><dd>右上“包”“技”</dd></div>
+        <div><dt>网页工具</dt><dd>右上“菜单” → “网页工具”</dd></div>
+        <div><dt>关闭窗口</dt><dd>点“关闭”或用网页工具里的“返回”</dd></div>
+      </dl>
+      <p>在主菜单点“网页工具”。建角或打开窗口时，点画面上沿的小箭头也能打开工具。选中姓名栏后，可以点工具里的“输入”唤起键盘。</p>
+    </div>
+    <p>网页版自带 Open Art 图块，支持本地单机游玩。界面和音效由代码生成，不含原版图片、音频或字体。</p>
+    <p>在主菜单打开“扩展”，可导入本地 .teaa 插件、.teaac DLC、原版图形包或音乐包。导入音乐包后重启，点“音乐”开启背景音乐，音效可单独开关。</p>
+    <footer><a href="OPEN-ART-CREDITS.txt" target="_blank" rel="noopener">美术署名</a>
+      <a href="OPEN-ART-LICENSE.txt" target="_blank" rel="noopener">图块许可</a>
+      <a href="COPYING-MEDIA.txt" target="_blank" rel="noopener">界面与字体许可</a>
+      <a href="XIPH-LICENSE.txt" target="_blank" rel="noopener">音乐解码器许可</a>
+      <a href="COPYING.txt" target="_blank" rel="noopener">引擎许可</a></footer>
+  </dialog>
+
+  <dialog id="install-dialog" aria-labelledby="install-title">
+    <form method="dialog"><button aria-label="关闭" class="close">×</button></form>
+    <div class="app-title">
+      <img id="app-symbol" alt="" width="58" height="58">
+      <div><h2 id="install-title">添加到主屏幕</h2><span>ToME4 · Open Art</span></div>
+    </div>
+    <p id="install-steps" role="status"></p>
+    <button id="install-now" hidden>安装 ToME4</button>
+    <section>
+      <h3>离线游玩</h3>
+      <p>从桌面图标打开游戏，在“存档”中选择“下载离线包”。显示“离线包已就绪”后即可断网重开。</p>
+      <p id="install-backup">已有角色请先下载备份。若新窗口中没有原进度，可以在主菜单导入备份。</p>
+    </section>
+  </dialog>
+
+  <dialog id="addon-manager" aria-labelledby="addon-title">
+    <form method="dialog">
+      <h2 id="addon-title">游戏扩展</h2>
+      <button aria-label="关闭" class="close">×</button>
+    </form>
+    <div id="addon-body">
+      <p id="addon-safe" hidden>安全模式下未加载扩展。可以停用有问题的文件，再正常启动。</p>
+      <p id="addon-locked" hidden>当前只能查看。请先保存游戏，回到主菜单后再更改扩展。</p>
+      <p id="addon-required" hidden></p>
+      <div id="addon-actions">
+        <div>
+          <strong id="addon-count"></strong>
+          <div id="addon-size"></div>
+        </div>
+        <input id="addon-picker" type="file" accept=".teaa,.teaac,.team" multiple hidden>
+        <button id="addon-select"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>导入本地文件</button>
+      </div>
+      <div id="addon-review" hidden>
+        <ul id="addon-selection"></ul>
+        <p>部分扩展会执行 Lua 代码，可能影响存档。请先备份角色，只导入可信且有权使用的文件。</p>
+        <div class="addon-buttons">
+          <button id="addon-cancel">取消</button>
+          <button id="addon-confirm">导入并启用</button>
+        </div>
+      </div>
+      <ul id="addon-list" aria-label="已安装的扩展"></ul>
+      <p id="addon-instructions">可多选 <b>.teaa</b> 插件、<b>.teaac</b> DLC 和原版 <b>.team</b> 图形包或音乐包，无需解压。启用上限共 2 GiB。</p>
+      <p>在原版安装目录的 <b>game/modules</b> 中选择文件，支持带 1.7.6 版本号的文件名。</p>
+      <p><b>tome-gfx.team</b> 启用原版贴图，停用后恢复 Open Art。</p>
+      <p><b>tome-music.team</b> 提供背景音乐。重启后点“音乐”开启。游戏音效由程序合成。</p>
+      <p>只保存在当前浏览器，角色备份不含扩展。请保留原文件，大包需额外空间和内存。</p>
+      <p id="addon-note">更改在重启后生效。已有角色需要保留存档依赖的插件和 DLC。</p>
+      <button id="addon-disable" hidden>全部停用</button>
+    </div>
+    <div id="addon-bottom" hidden>
+      <div id="addon-result" role="status"></div>
+      <button id="addon-restart" hidden>重启游戏</button>
+    </div>
+  </dialog>
+
+  <dialog id="archive" aria-labelledby="archive-title">
+    <form method="dialog"><h2 id="archive-title">本地存档</h2><button aria-label="关闭" class="close">×</button></form>
+    <p>角色保存在当前浏览器。清除站点数据会删除存档和自动备份。</p>
+    <div class="protection">
+      <span id="protection-state" role="status">正在检查存储保护…</span>
+      <button id="protect" hidden>申请持久存储</button>
+    </div>
+    <p id="storage-warning" role="alert" hidden>存档还没有写入浏览器。请先下载备份，检查可用空间后关闭此窗口并点击“重试”。</p>
+    <div class="archive-actions">
+      <section>
+        <h3 id="characters"></h3>
+        <p>备份包含角色和地图，不含设置与账号资料。<span id="save-note">新进度请先在地图上保存。</span></p>
+        <button id="export">下载角色备份</button>
+      </section>
+      <section>
+        <h3>恢复备份</h3>
+        <p>只导入自己从此版本导出的 .te4web 文件。同名角色会保留本地进度。<span id="restore-note">请先返回游戏主菜单。</span></p>
+        <input id="upload" hidden type="file" accept=".te4web">
+        <button id="import">选择备份文件</button>
+      </section>
+    </div>
+    <section>
+      <div class="archive-line">
+        <h3>自动备份</h3>
+        <button id="clear-history" hidden>清除自动备份</button>
+      </div>
+      <p id="history-state" role="status"></p>
+      <div id="history-list"></div>
+    </section>
+    <section id="updates" class="archive-line" hidden>
+      <div>
+        <h3>网页版本 <span id="revision"></span></h3>
+        <p id="update-state" role="status"></p>
+      </div>
+      <button id="check-update" disabled>检查更新</button>
+    </section>
+    <section id="offline" class="archive-line" hidden>
+      <div>
+        <h3>离线游玩</h3>
+        <p id="offline-state" role="status"></p>
+      </div>
+      <button id="cache-game" disabled>下载离线包</button>
+    </section>
+    <div class="archive-line archive-result">
+      <p id="result" role="status"></p>
+      <button id="refresh" hidden>刷新并查看存档</button>
+    </div>
+  </dialog>
+  <noscript>请开启 JavaScript 后刷新网页。</noscript>
+  <script>
+    // Keep the recovery panel independent of external scripts. A partial
+    // static deployment can otherwise leave the page waiting indefinitely.
+    var Module = {noInitialRun:true};
+    function bootFailure(reason) {
+      const panel = document.getElementById('panel');
+      if (panel.hidden || panel.dataset.failed) return;
+      panel.dataset.failed = '1';
+      const state = document.getElementById('state');
+      state.className = 'failure';
+      state.textContent = '无法运行';
+      document.getElementById('message').textContent = reason;
+      document.querySelector('progress').hidden = true;
+      const restart = document.getElementById('restart');
+      restart.hidden = false;
+      restart.onclick = () => location.reload();
+    }
+    window.addEventListener('error', event => {
+      if (event.target instanceof HTMLScriptElement) {
+        const name = event.target.getAttribute('src');
+        bootFailure('未能加载 ' + name + '。请检查站点文件是否齐全，然后重试。');
+      } else if (event.target === window) {
+        bootFailure('引擎启动失败。请使用支持 WebAssembly 和 WebGL 2 的新版浏览器，然后重试。');
+      }
+    }, true);
+    if (location.protocol === 'file:' && document.documentElement.dataset.build === 'site') {
+      bootFailure('这是静态站点入口。请运行 python3 -B serve.py 后打开本机网址，或双击独立的 ToME4-1.7.6-OpenArt.html 文件。');
+    } else if (!window.WebAssembly || !window.DecompressionStream) {
+      bootFailure('当前浏览器缺少 WebAssembly 或资源解压功能，请升级浏览器。');
+    }
+  </script>
+  <script src="install.js"></script>
+  <script src="storage.js"></script>
+  <script src="characters.js"></script>
+  <script src="recovery.js"></script>
+  <script src="addons.js"></script>
+  <script src="addon-manager.js"></script>
+  <script src="effects.js"></script>
+  <script src="music.js"></script>
+  <script src="asset-cache.js"></script>
+  <script src="offline.js"></script>
+  <script src="display.js"></script>
+  <script src="app.js"></script>
+  <script src="tome.js"></script>
+</body>
+</html>

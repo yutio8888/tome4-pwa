@@ -1,0 +1,11 @@
+source=https://luajit.org/git/luajit.git
+mirror=https://github.com/LuaJIT/LuaJIT.git
+branch=v2.1
+commit=1edc3e52b67eaf6ce5f809be8e17d6862594b8bc
+commit_date=2026-08-03
+upstream_tree=6cc04bd578b4e1154d071737d2988c69569e5007
+archive_tree=64c574bf526be1270683a620e0a82d70620d8c48
+archive_sha256=555d6dc3382759243f4aa426c09d6facc64bdb6331d565c492b8308fa4e9e61e
+
+The src/luajit2 directory is an unmodified git archive of this commit.
+T-Engine integration belongs in src/lua_runtime.c, not in the vendored tree.

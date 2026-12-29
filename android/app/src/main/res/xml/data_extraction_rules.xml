@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<data-extraction-rules>
+    <cloud-backup>
+        <include domain="file" path=".t-engine/4.0/" />
+        <exclude domain="file" path=".t-engine/4.0/tmp/" />
+        <exclude domain="file" path=".t-engine/4.0/tome/tmp/" />
+        <exclude domain="file" path=".t-engine/4.0/cache/" />
+        <exclude domain="file" path=".t-engine/4.0/log/" />
+        <exclude domain="file" path=".t-engine/4.0/te4_log.txt" />
+        <!-- game/ and bootstrap/ are outside .t-engine/4.0/ and excluded automatically. -->
+    </cloud-backup>
+    <device-transfer>
+        <include domain="file" path=".t-engine/4.0/" />
+        <exclude domain="file" path=".t-engine/4.0/tmp/" />
+        <exclude domain="file" path=".t-engine/4.0/tome/tmp/" />
+        <exclude domain="file" path=".t-engine/4.0/cache/" />
+        <exclude domain="file" path=".t-engine/4.0/log/" />
+        <exclude domain="file" path=".t-engine/4.0/te4_log.txt" />
+        <!-- game/ and bootstrap/ are outside .t-engine/4.0/ and excluded automatically. -->
+    </device-transfer>
+</data-extraction-rules>

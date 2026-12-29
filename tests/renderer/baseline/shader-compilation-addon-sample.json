@@ -1,0 +1,187 @@
+{
+  "files": [
+    {
+      "content_scope": "addon_sample",
+      "path": "tests/renderer/shader-corpus/addon/legacy-basic.frag",
+      "result": {
+        "code": "ok",
+        "manifest_abi_hash": "52858ac17b188677",
+        "normalized_artifact_hash": "73bc596b47a3af13",
+        "phase": "compiler",
+        "preprocessor_hash": "a8c7f832281a39c5",
+        "stages": [
+          {
+            "declared_resources": {
+              "samplers": 0,
+              "storage_buffers": 0,
+              "storage_textures": 0,
+              "uniform_buffers": 1
+            },
+            "reflection": {
+              "inputs": [
+                {
+                  "location": 0,
+                  "name": "_tome_vertexPosition",
+                  "type": "float4"
+                },
+                {
+                  "location": 1,
+                  "name": "_tome_vertexTexCoord0",
+                  "type": "float4"
+                },
+                {
+                  "location": 2,
+                  "name": "_tome_vertexColor",
+                  "type": "float4"
+                }
+              ],
+              "outputs": [
+                {
+                  "location": 0,
+                  "name": "_tome_texCoord0",
+                  "type": "float4"
+                },
+                {
+                  "location": 1,
+                  "name": "_tome_color",
+                  "type": "float4"
+                }
+              ],
+              "samplers": 0,
+              "storage_buffers": 0,
+              "storage_textures": 0,
+              "uniform_buffers": 1
+            },
+            "source_sha256": "5a37853d2a3b572a1e48df203dbb91a0191c0e0f336d9b06579f7d42db679f6f",
+            "spirv_sha256": "800da6f6b0bcfc4dcccd635a8afb7f1e828d57f07c20c74289657055e28dd2c0",
+            "stage": "vertex",
+            "target_entrypoint": "main0",
+            "target_sha256": "477e55403f0189e2e6afdb276602df311ff3eecdcbea059ae7e3772e316c607b"
+          },
+          {
+            "declared_resources": {
+              "samplers": 1,
+              "storage_buffers": 0,
+              "storage_textures": 0,
+              "uniform_buffers": 1
+            },
+            "reflection": {
+              "inputs": [
+                {
+                  "location": 0,
+                  "name": "_tome_texCoord0",
+                  "type": "float4"
+                },
+                {
+                  "location": 1,
+                  "name": "_tome_color",
+                  "type": "float4"
+                }
+              ],
+              "outputs": [
+                {
+                  "location": 0,
+                  "name": "_tome_fragColor",
+                  "type": "float4"
+                }
+              ],
+              "samplers": 1,
+              "storage_buffers": 0,
+              "storage_textures": 0,
+              "uniform_buffers": 1
+            },
+            "source_sha256": "0c473e211d2502af95531e01b97da62bf3594724e390a5ae297cfad46def8e64",
+            "spirv_sha256": "52b1c68287bf93815050e7ba4a78142846c0a0dcfbb92d4942b9cf0a5ee00ac0",
+            "stage": "fragment",
+            "target_entrypoint": "main0",
+            "target_sha256": "94368fd174ef3c00ff3add785a46b44e54bdbf0dbc9706bf3738092b52fd768a"
+          }
+        ],
+        "status": "compiled",
+        "target_environment": "vulkan1.0",
+        "target_format": "msl"
+      },
+      "sha256": "742a376b86ece5d4607adee457b8d0e8fd3c3a286de00e08dcaf866bb85eed62",
+      "size_bytes": 182,
+      "stage": "frag"
+    }
+  ],
+  "report": {
+    "artifact_reproducibility": "two-clean-output-bundles-byte-identical",
+    "compiler_contract": {
+      "glslang_arguments": [
+        "-V",
+        "--target-env",
+        "vulkan1.0",
+        "-e",
+        "main"
+      ],
+      "msl_version": "2.0.0",
+      "shadercross_cull_unused_bindings": false,
+      "spirv_validation_arguments": [
+        "--target-env",
+        "vulkan1.0"
+      ],
+      "target_environment": "vulkan1.0"
+    },
+    "compiler_validation": "glslang-to-spirv-val-to-sdl-shadercross",
+    "components": {
+      "glslang": {
+        "archive_sha256": "c167b2474af06cbab93abae8249efaf88fb79a09f30488e2a24d399e4258ce7a",
+        "revision": "168d452a4f460d24b588fed08477a81c44ee27a1",
+        "version": "16.4.0"
+      },
+      "sdl": {
+        "archive_sha256": "44b617821ea70cb6515a05f962d4133a5e32c1011c98a2f1daea01a187279a43",
+        "revision": "d9d5536704d585616d4db3c8ba3c4ff6fc2757e1",
+        "version": "3.4.8"
+      },
+      "sdl-shadercross": {
+        "archive_sha256": "342bb6a8e734745eb5951f25c87fa7aad62f46b3736def8681d9fa7ad046887f",
+        "revision": "e55cf5e31ced6f3d1be5cc6d0c50e99384f9f4ba",
+        "version": "3.0.0+e55cf5e"
+      },
+      "spirv-cross": {
+        "archive_sha256": "0f295b214b164e42a1d21537c8da7b44569806c16220dda9798558edfaacd11e",
+        "revision": "1a6169566c73d3da552748fc372fe2bbb856e46e",
+        "version": "vulkan-sdk-1.4.350.0"
+      },
+      "spirv-headers": {
+        "archive_sha256": "b5b7eba62453eb8c6f6a5fbf7155b71cde693bafe9cd5f03b79ed8c714816afe",
+        "revision": "ad9184e76a66b1001c29db9b0a3e87f646c64de0",
+        "version": "vulkan-sdk-1.4.350.0"
+      },
+      "spirv-tools": {
+        "archive_sha256": "fb48ad981129d939863d5d46c8a5b3b70577bc95665b4c1afb0f14a090b50d53",
+        "revision": "0539c81f69a3daeb706fd3477dca61435b475156",
+        "version": "v2026.2"
+      }
+    },
+    "input_provenance": "git-index:test-addon-sample",
+    "profile": "legacy-glsl-v1",
+    "schema_version": 1,
+    "scope": "addon-sample",
+    "target_format": "msl",
+    "tool_version": "0.1.0",
+    "toolchain_id": "te4-r12d-2026-08-12",
+    "toolchain_lock_sha256": "4fb85f2a0392435dd1a60f7a03bb9e2a7dfcec663c591401dced7031e2c37ada"
+  },
+  "summary": {
+    "files_by_content_scope": {
+      "addon_sample": 1
+    },
+    "files_by_stage": {
+      "frag": 1
+    },
+    "files_total": 1,
+    "results_by_code": {
+      "ok": 1
+    },
+    "results_by_phase": {
+      "compiler": 1
+    },
+    "results_by_status": {
+      "compiled": 1
+    }
+  }
+}

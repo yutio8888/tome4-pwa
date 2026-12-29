@@ -1,0 +1,55 @@
+{
+  "files": [
+    {
+      "content_scope": "addon_sample",
+      "path": "tests/renderer/shader-corpus/addon/legacy-basic.frag",
+      "result": {
+        "artifact_hash": "73bc596b47a3af13",
+        "builtin_targets": 1,
+        "code": "ok",
+        "fragment_bytes": 684,
+        "fragment_source_map_entries": 13,
+        "interface_targets": 8,
+        "phase": "normalizer",
+        "sampler_targets": 1,
+        "status": "normalized",
+        "synthesized_fragment": false,
+        "synthesized_vertex": true,
+        "vertex_bytes": 694,
+        "vertex_source_map_entries": 1
+      },
+      "sha256": "742a376b86ece5d4607adee457b8d0e8fd3c3a286de00e08dcaf866bb85eed62",
+      "size_bytes": 182,
+      "stage": "frag"
+    }
+  ],
+  "report": {
+    "binding_layout_version": 2,
+    "compiler_validation": "pending-r12d",
+    "coordinate_semantics_version": 2,
+    "input_provenance": "git-index:test-addon-sample",
+    "normalizer_version": 5,
+    "profile": "legacy-glsl-v1",
+    "schema_version": 1,
+    "scope": "addon-sample",
+    "tool_version": "0.1.0"
+  },
+  "summary": {
+    "files_by_content_scope": {
+      "addon_sample": 1
+    },
+    "files_by_stage": {
+      "frag": 1
+    },
+    "files_total": 1,
+    "results_by_code": {
+      "ok": 1
+    },
+    "results_by_phase": {
+      "normalizer": 1
+    },
+    "results_by_status": {
+      "normalized": 1
+    }
+  }
+}

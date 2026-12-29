@@ -1,0 +1,278 @@
+'use strict';
+
+class WebAddonManager {
+  constructor(state) {
+    this.state = state;
+    this.store = new WebAddons.Store();
+    this.dialog = byId('addon-manager');
+    this.installed = [];
+    this.started = new Map();
+    this.loaded = new Map();
+    this.selected = [];
+    this.bootKey = 'te4-1.7.6-loading-addons';
+    this.safe = params.get('safe') === '1';
+    this.ready = this.busy = this.marked = false;
+
+    byId('addons').onclick = () => this.open();
+    // Mobile file providers can hide unknown extensions when asked to filter
+    // by MIME type. The same name, size and archive checks run on all devices.
+    if (touch) byId('addon-picker').removeAttribute('accept');
+    byId('addon-select').onclick = () => byId('addon-picker').click();
+    byId('addon-picker').onchange = event => {
+      const files = Array.from(event.target.files);
+      event.target.value = '';
+      if (files.length && this.editable && !this.busy) this.select(files);
+    };
+    byId('addon-cancel').onclick = () => this.select([]);
+    byId('addon-confirm').onclick = () => this.run(() => this.install());
+    byId('addon-disable').onclick = () => {
+      if (confirm('停用全部扩展？文件会保留，依赖它们的角色暂时不能继续。')) {
+        this.run(() => this.commit(this.installed.filter(item => item.enabled)
+          .map(item => ({item:{...item, enabled:false}})), '已全部停用。'));
+      }
+    };
+    byId('addon-restart').onclick = () => this.restart(this.marked);
+    byId('safe-start').onclick = () => this.restart(true);
+    this.dialog.addEventListener('cancel', e => { if (this.busy) e.preventDefault(); });
+    this.dialog.addEventListener('close', () => { this.selected = []; });
+    window.addEventListener('beforeunload', event => {
+      if (this.busy) { event.preventDefault(); event.returnValue = ''; }
+    });
+  }
+
+  get editable() {
+    const {menu, recovery, transfer} = this.state();
+    return this.ready && (menu || recovery) && !transfer;
+  }
+
+  restart(safe) {
+    if (this.busy || this.state().pending) return;
+    const url = new URL(location.href);
+    if (safe) url.searchParams.set('safe', '1');
+    else url.searchParams.delete('safe');
+    if (location.href === url.href) location.reload();
+    else location.replace(url);
+  }
+
+  // Only set the marker when a package will actually be loaded. If startup
+  // cannot reach the menu, the next launch can still open the manager.
+  guard(value) {
+    try {
+      if (value) localStorage.setItem(this.bootKey, '1');
+      else localStorage.removeItem(this.bootKey);
+    } catch { /* ?safe=1 also works when localStorage is unavailable. */ }
+    this.marked = value;
+  }
+
+  async mount(fs, progress) {
+    try { this.safe ||= localStorage.getItem(this.bootKey) === '1'; } catch {}
+    try {
+      this.installed = await this.store.list();
+      if (!this.safe && this.installed.some(item => item.enabled)) {
+        this.guard(true);
+        this.music = await this.store.mount(fs, this.installed, progress);
+        for (const item of this.installed) {
+          if (item.enabled) this.started.set(item.key, item.installed);
+        }
+      }
+    } catch (error) {
+      console.warn('Local add-ons unavailable', error);
+      this.failure = '无法读取本地扩展。' + error.message;
+      // The base game can still start when optional storage is unavailable.
+      if (this.marked) this.safe = true;
+    }
+    this.ready = true;
+  }
+
+  get changed() {
+    const enabled = this.installed.filter(item => item.enabled);
+    return this.started.size !== enabled.length ||
+      enabled.some(item => this.started.get(item.key) !== item.installed);
+  }
+
+  controls() {
+    const {menu, pending, recovery, transfer} = this.state();
+    if (this.ready && menu && !this.reachedMenu && this.loaded.has('boot')) {
+      this.reachedMenu = true;
+      if (this.marked || this.safe) this.guard(false);
+      if (this.safe) queueMicrotask(() => {
+        if (!document.querySelector('dialog[open]')) this.open();
+      });
+    }
+    byId('safe-start').hidden = !recovery || !(this.marked || this.started.size);
+    byId('safe-start').disabled = pending;
+    byId('addons').disabled = !this.ready || transfer;
+    if (!this.dialog.open) return;
+    const locked = !this.editable;
+    byId('addon-locked').hidden = !locked;
+    byId('addon-select').disabled = locked || this.busy;
+    byId('addon-confirm').disabled = locked || this.busy;
+    byId('addon-disable').disabled = locked || this.busy;
+    byId('addon-restart').disabled = locked || pending || this.busy;
+    byId('addon-cancel').disabled = this.busy;
+    this.dialog.querySelector('.close').disabled = this.busy;
+    for (const button of byId('addon-list').querySelectorAll('button')) button.disabled = locked || this.busy;
+  }
+
+  open() {
+    if (!this.ready || this.dialog.open) return;
+    this.selected = [];
+    try { this.required = Characters.addonIds(Module.FS); }
+    catch { this.required = new Set(); }
+    this.dialog.showModal();
+    this.render();
+    const warning = this.failure || (this.marked ? '启动未完成。可以先跳过所有扩展，再停用有问题的包。' : '');
+    this.report(warning, !!warning);
+    byId('addon-body').scrollTop = 0;
+  }
+
+  report(text, error = false) {
+    const changed = this.changed;
+    const restart = this.safe || changed || this.marked;
+    byId('addons').classList.toggle('changed', restart);
+    byId('addon-restart').hidden = !restart || this.busy || !!this.selected.length;
+    byId('addon-restart').textContent = this.safe ? '正常启动' : this.marked ? '跳过扩展启动' : '重启游戏';
+    const result = byId('addon-result');
+    result.classList.toggle('error', error);
+    result.textContent = text || (changed && !this.safe ? '更改已保存，重启游戏后生效。' : '');
+    byId('addon-bottom').hidden = !result.textContent && byId('addon-restart').hidden;
+  }
+
+  select(files) {
+    try {
+      WebAddons.checkSelection(files);
+      this.selected = files;
+      this.render();
+      this.report('');
+      byId('addon-body').scrollTop = 0;
+      if (files.length) byId('addon-confirm').focus({preventScroll:true});
+    } catch (error) { this.report(error.message, true); }
+  }
+
+  async run(action) {
+    if (!this.editable || this.busy) return;
+    this.busy = true;
+    this.controls();
+    let text, failed = false;
+    try {
+      text = await action();
+    } catch (error) {
+      failed = true;
+      text = error.name === 'QuotaExceededError' ? '空间不足，原有扩展未改变。请释放空间后再试。' :
+        '操作失败。' + error.message;
+    } finally {
+      this.busy = false;
+      this.selected = [];
+      this.render();
+      this.report(text, failed);
+    }
+  }
+
+  async install() {
+    this.report('正在检查本地存储…');
+    await this.store.checkFiles();
+    const batch = [];
+    for (const file of this.selected) {
+      const progress = ratio => this.report('正在校验 ' + file.name + ' · ' + Math.floor(ratio * 100) + '%');
+      progress(0);
+      try {
+        const item = await WebAddons.inspect(file, undefined, progress);
+        batch.push({item, file});
+      } catch (error) { throw new Error(file.name + ' · ' + error.message); }
+    }
+    const replace = WebAddons.plan(this.installed, batch.map(entry => entry.item));
+    if (replace.length && !confirm('已安装以下扩展，替换后会启用新文件。确定继续吗？\n' +
+        replace.map(item => item.name + ' ' + item.version).join('\n'))) return '已取消，原有扩展未改变。';
+    return this.commit(batch, '已导入 ' + batch.length + ' 个扩展。');
+  }
+
+  async commit(batch, message) {
+    if (!this.editable) throw new Error('请先回到主菜单。');
+    this.report('正在写入本地扩展…');
+    await this.store.change(this.installed, batch);
+    this.installed = await this.store.list();
+    this.failure = null;
+    return message + (this.changed ? '重启游戏后生效。' : '');
+  }
+
+  render() {
+    const make = (tag, text, className = '') => {
+      const node = document.createElement(tag);
+      node.textContent = text;
+      node.className = className;
+      return node;
+    };
+    const rows = this.installed;
+    const enabled = rows.filter(item => item.enabled);
+    const ids = new Set(enabled.flatMap(item => item.modules.map(m => m.module + ':' + m.id)));
+    const total = rows.reduce((n, item) => n + item.bytes, 0);
+    const used = enabled.reduce((n, item) => n + item.bytes, 0);
+    const reviewing = this.selected.length > 0;
+    const {menu} = this.state();
+    const missing = [], disabled = new Set();
+    for (const id of this.required) {
+      if (ids.has('tome:' + id)) continue;
+      const item = rows.find(row => row.modules.some(m => m.module === 'tome' && m.id === id));
+      if (item) disabled.add(item.name);
+      else missing.push(id);
+    }
+    const message = byId('addon-required');
+    message.hidden = reviewing || !(disabled.size || missing.length);
+    message.textContent = '部分角色需要以下扩展才能继续。' +
+      (disabled.size ? '请启用 ' + [...disabled].join('、') + '。' : '') +
+      (missing.length ? '请重新导入 ' + missing.join('、') + '。' : '');
+    byId('addon-count').textContent = rows.length ? '已启用 ' + enabled.length + ' / ' + rows.length : '尚未安装扩展';
+    byId('addon-size').textContent = WebAddons.size(used) + ' / 2 GiB' +
+      (used < total ? ' · 本地共 ' + WebAddons.size(total) : '');
+    byId('addon-safe').hidden = !this.safe;
+    byId('addon-actions').hidden = reviewing;
+    byId('addon-review').hidden = !reviewing;
+    byId('addon-disable').hidden = reviewing || !enabled.length || !this.editable;
+    byId('addon-selection').replaceChildren(...this.selected.map(file => {
+      const li = make('li', file.name);
+      li.append(make('small', WebAddons.size(file.size)));
+      return li;
+    }));
+    byId('addon-list').hidden = reviewing;
+    byId('addon-list').replaceChildren(...rows.map(item => {
+      const row = document.createElement('li');
+      const info = make('div', '', 'addon-details');
+      const primary = make('div', '');
+      const gfx = item.type === 'gfx', music = item.type === 'music';
+      primary.append(make('span', music ? '音乐' : gfx ? 'GFX' : item.type === 'dlc' ? 'DLC' : '插件',
+        'addon-type ' + item.type), item.name);
+      primary.title = item.fileName;
+      const sub = make('div', '', 'addon-detail');
+      const active = this.started.get(item.key) === item.installed;
+      const loaded = this.loaded.get(item.module)?.has(item.id);
+      const state = !item.enabled ? '已停用' : this.safe ? '已跳过' : !active ? '待重启' :
+        !menu && item.module === 'tome' && this.loaded.has('tome') ?
+          (music ? '已启用' : gfx ? '已挂载' : loaded ? '已加载' : '本局未加载') : '已启用';
+      sub.append(make('span', state, item.enabled && !this.safe ? 'addon-enabled' : ''),
+        item.version ? ' · v' + item.version : '', music ? ' · ' + (item.tracks?.length || 0) + ' 首' : '',
+        ' · ' + WebAddons.size(item.bytes));
+      info.append(primary, sub);
+      if (item.enabled) {
+        const missing = item.modules.flatMap(m => m.requires.filter(id => !ids.has(m.module + ':' + id)));
+        if (missing.length) info.append(make('div', '缺少依赖 ' + missing.join('、'), 'addon-warning'));
+      }
+      const buttons = make('div', '', 'addon-buttons');
+      const toggle = make('button', item.enabled ? '停用' : '启用', item.enabled ? 'secondary' : '');
+      toggle.setAttribute('aria-label', toggle.textContent + ' ' + item.name);
+      toggle.onclick = () => this.run(() => this.commit([{item:{...item, enabled:!item.enabled}}],
+        item.enabled ? '已停用。' : '已启用。'));
+      const remove = make('button', '移除', 'remove');
+      remove.setAttribute('aria-label', '移除 ' + item.name);
+      remove.onclick = () => {
+        if (confirm(music ? '移除本地音乐包？重启后不再播放背景音乐，音效和角色不受影响。' :
+            gfx ? '移除原版图形包？重启后将使用 Open Art，角色不受影响。' :
+            '移除“' + item.name + '”的本地扩展文件？角色不会被删除，依赖它的存档需要重新导入扩展才能继续。'))
+          this.run(() => this.commit([{item, remove:true}], '已移除本地扩展文件。'));
+      };
+      buttons.append(toggle, remove);
+      row.append(info, buttons);
+      return row;
+    }));
+    this.controls();
+  }
+}

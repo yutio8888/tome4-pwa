@@ -1,0 +1,1775 @@
+{
+  "schema_version": 1,
+  "generator": "tools/open-art/mod_classes_humanoids.py",
+  "player_class_sprites": [
+    "player/class_bulwark.png",
+    "player/class_berserker.png",
+    "player/class_archer.png",
+    "player/class_arcane_blade.png",
+    "player/class_brawler.png",
+    "player/class_rogue.png",
+    "player/class_shadowblade.png",
+    "player/class_marauder.png",
+    "player/class_skirmisher.png",
+    "player/class_archmage.png",
+    "player/class_alchemist.png",
+    "player/class_necromancer.png",
+    "player/class_paladin.png",
+    "player/class_anorithil.png",
+    "player/class_wilder.png",
+    "player/class_wyrmic.png",
+    "player/class_oozemancer.png",
+    "player/class_stone_warden.png",
+    "player/class_reaver.png",
+    "player/class_cursed.png",
+    "player/class_chrono.png",
+    "player/class_psionic.png",
+    "player/class_adventurer.png",
+    "player/class_dwarf_warrior.png",
+    "player/class_dwarf_caster.png",
+    "player/class_elf_archer.png",
+    "player/class_elf_caster.png",
+    "player/class_skeleton_caster.png",
+    "player/class_yeek.png"
+  ],
+  "humanoid_npc_sprites": [
+    "npc/humanoid_human_thief.png",
+    "npc/humanoid_human_bandit.png",
+    "npc/humanoid_human_rogue.png",
+    "npc/humanoid_human_assassin.png",
+    "npc/humanoid_human_cutpurse.png",
+    "npc/humanoid_human_bandit_lord.png",
+    "npc/humanoid_human_archer.png",
+    "npc/humanoid_human_slinger.png",
+    "npc/humanoid_human_warrior.png",
+    "npc/humanoid_human_guard.png",
+    "npc/humanoid_human_paladin.png",
+    "npc/humanoid_human_berserker.png",
+    "npc/humanoid_human_pyromancer.png",
+    "npc/humanoid_human_cryomancer.png",
+    "npc/humanoid_human_anorithil.png",
+    "npc/humanoid_human_geomancer.png",
+    "npc/humanoid_human_cultist.png",
+    "npc/humanoid_elf_warrior.png",
+    "npc/humanoid_elf_archer.png",
+    "npc/humanoid_elf_caster.png",
+    "npc/humanoid_elf_dark_mage.png",
+    "npc/humanoid_orc_grunt.png",
+    "npc/humanoid_orc_warrior.png",
+    "npc/humanoid_orc_archer.png",
+    "npc/humanoid_orc_assassin.png",
+    "npc/humanoid_orc_caster.png",
+    "npc/humanoid_orc_warlord.png",
+    "npc/humanoid_dwarf_fighter.png",
+    "npc/humanoid_dwarf_thunderer.png",
+    "npc/humanoid_halfling_slinger.png",
+    "npc/humanoid_naga_myrmidon.png",
+    "npc/humanoid_naga_caster.png",
+    "npc/humanoid_yeek_wayist.png",
+    "npc/humanoid_yeek_mindslayer.png"
+  ],
+  "humanoid_npc_count": 189,
+  "entries": {
+    "npc/humanoid_bloated_horror_lost_wife.png": {
+      "type": "humanoid",
+      "subtype": "bloated horror",
+      "name": "lost wife",
+      "autolevel": "warrior",
+      "auto_equip_filter": "",
+      "source": "zones/dreams/npcs.lua",
+      "target": "npc/humanoid_orc_orc_mother.png"
+    },
+    "npc/humanoid_dwarf_dwarf.png": {
+      "type": "humanoid",
+      "subtype": "dwarf",
+      "name": "dwarf",
+      "autolevel": "",
+      "auto_equip_filter": "",
+      "source": "general/npcs/humanoid_random_boss.lua",
+      "target": "npc/humanoid_dwarf_dwarf.png"
+    },
+    "npc/humanoid_dwarf_dwarven_earthwarden.png": {
+      "type": "humanoid",
+      "subtype": "dwarf",
+      "name": "dwarven earthwarden",
+      "autolevel": "caster",
+      "auto_equip_filter": "",
+      "source": "zones/town-iron-council/npcs.lua",
+      "target": "npc/humanoid_dwarf_dwarven_earthwarden.png"
+    },
+    "npc/humanoid_dwarf_dwarven_guard.png": {
+      "type": "humanoid",
+      "subtype": "dwarf",
+      "name": "dwarven guard",
+      "autolevel": "warrior",
+      "auto_equip_filter": "",
+      "source": "zones/town-iron-council/npcs.lua",
+      "target": "npc/humanoid_dwarf_dwarven_guard.png"
+    },
+    "npc/humanoid_dwarf_lumberjack.png": {
+      "type": "humanoid",
+      "subtype": "",
+      "name": "",
+      "autolevel": "",
+      "auto_equip_filter": "",
+      "source": "talents/chronomancy/anomalies.lua",
+      "target": "npc/humanoid_dwarf_lumberjack.png"
+    },
+    "npc/humanoid_dwarf_norgan.png": {
+      "type": "humanoid",
+      "subtype": "dwarf",
+      "name": "Norgan",
+      "autolevel": "zerker",
+      "auto_equip_filter": "",
+      "source": "zones/reknor-escape/npcs.lua",
+      "target": "npc/humanoid_dwarf_norgan.png"
+    },
+    "npc/humanoid_dwarf_ziguranth_warrior.png": {
+      "type": "humanoid",
+      "subtype": "dwarf",
+      "name": "ziguranth warrior",
+      "autolevel": "warrior",
+      "auto_equip_filter": "",
+      "source": "general/npcs/ziguranth.lua",
+      "target": "npc/humanoid_dwarf_ziguranth_warrior.png"
+    },
+    "npc/humanoid_elenulach_thief.png": {
+      "type": "humanoid",
+      "subtype": "thalore",
+      "name": "Companion Warrior",
+      "autolevel": "warrior",
+      "auto_equip_filter": "",
+      "source": "zones/keepsake-meadow/npcs.lua",
+      "target": "npc/humanoid_elenulach_thief.png"
+    },
+    "npc/humanoid_elf_anorithil.png": {
+      "type": "humanoid",
+      "subtype": "elf",
+      "name": "anorithil",
+      "autolevel": "caster",
+      "auto_equip_filter": "",
+      "source": "zones/arena/npcs.lua",
+      "target": "npc/humanoid_elf_anorithil.png"
+    },
+    "npc/humanoid_elf_elven_archer.png": {
+      "type": "humanoid",
+      "subtype": "thalore",
+      "name": "Companion Archer",
+      "autolevel": "archer",
+      "auto_equip_filter": "",
+      "source": "zones/keepsake-meadow/npcs.lua",
+      "target": "npc/humanoid_elf_elven_archer.png"
+    },
+    "npc/humanoid_elf_elven_sun_mage.png": {
+      "type": "humanoid",
+      "subtype": "elf",
+      "name": "elven sun-mage",
+      "autolevel": "warrior",
+      "auto_equip_filter": "",
+      "source": "general/npcs/sunwall-town.lua",
+      "target": "npc/humanoid_elf_elven_sun_mage.png"
+    },
+    "npc/humanoid_elf_fillarel_aldaren.png": {
+      "type": "humanoid",
+      "subtype": "elf",
+      "name": "Fillarel Aldaren",
+      "autolevel": "caster",
+      "auto_equip_filter": "",
+      "source": "zones/unremarkable-cave/npcs.lua",
+      "target": "npc/humanoid_elf_fillarel_aldaren.png"
+    },
+    "npc/humanoid_elf_high_chronomancer_zemekkys.png": {
+      "type": "humanoid",
+      "subtype": "shalore",
+      "name": "Zemekkys, Grand Keeper of Reality",
+      "autolevel": "caster",
+      "auto_equip_filter": "",
+      "source": "zones/town-point-zero/npcs.lua",
+      "target": "npc/humanoid_elf_high_chronomancer_zemekkys.png"
+    },
+    "npc/humanoid_elf_limmir_the_jeweler.png": {
+      "type": "humanoid",
+      "subtype": "elf",
+      "name": "Limmir the Jeweler",
+      "autolevel": "caster",
+      "auto_equip_filter": "",
+      "source": "zones/valley-moon/npcs.lua",
+      "target": "npc/humanoid_elf_limmir_the_jeweler.png"
+    },
+    "npc/humanoid_elf_star_crusader.png": {
+      "type": "humanoid",
+      "subtype": "elf",
+      "name": "star crusader",
+      "autolevel": "warriormage",
+      "auto_equip_filter": "",
+      "source": "zones/arena/npcs.lua",
+      "target": "npc/humanoid_elf_star_crusader.png"
+    },
+    "npc/humanoid_female_sluttymaid.png": {
+      "type": "humanoid",
+      "subtype": "",
+      "name": "",
+      "autolevel": "",
+      "auto_equip_filter": "",
+      "source": "chats/shertul-fortress-butler.lua",
+      "target": "npc/humanoid_female_sluttymaid.png"
+    },
+    "npc/humanoid_halfling_agrimley_the_hermit.png": {
+      "type": "humanoid",
+      "subtype": "",
+      "name": "",
+      "autolevel": "",
+      "auto_equip_filter": "",
+      "source": "general/encounters/maj-eyal.lua",
+      "target": "npc/humanoid_halfling_agrimley_the_hermit.png"
+    },
+    "npc/humanoid_halfling_halfling.png": {
+      "type": "humanoid",
+      "subtype": "halfling",
+      "name": "halfling",
+      "autolevel": "",
+      "auto_equip_filter": "",
+      "source": "general/npcs/humanoid_random_boss.lua",
+      "target": "npc/humanoid_halfling_halfling.png"
+    },
+    "npc/humanoid_halfling_halfling_citizen.png": {
+      "type": "humanoid",
+      "subtype": "halfling",
+      "name": "halfling citizen",
+      "autolevel": "warrior",
+      "auto_equip_filter": "",
+      "source": "zones/town-last-hope/npcs.lua",
+      "target": "npc/humanoid_halfling_halfling_citizen.png"
+    },
+    "npc/humanoid_halfling_halfling_gardener.png": {
+      "type": "humanoid",
+      "subtype": "halfling",
+      "name": "halfling gardener",
+      "autolevel": "warrior",
+      "auto_equip_filter": "",
+      "source": "zones/town-derth/npcs.lua",
+      "target": "npc/humanoid_halfling_halfling_gardener.png"
+    },
+    "npc/humanoid_halfling_halfling_guard.png": {
+      "type": "humanoid",
+      "subtype": "halfling",
+      "name": "halfling guard",
+      "autolevel": "slinger",
+      "auto_equip_filter": "",
+      "source": "zones/town-last-hope/npcs.lua",
+      "target": "npc/humanoid_halfling_halfling_guard.png"
+    },
+    "npc/humanoid_halfling_halfling_slinger.png": {
+      "type": "humanoid",
+      "subtype": "halfling",
+      "name": "halfling slinger",
+      "autolevel": "slinger",
+      "auto_equip_filter": "",
+      "source": "zones/town-derth/npcs.lua",
+      "target": "npc/humanoid_halfling_halfling_slinger.png"
+    },
+    "npc/humanoid_halfling_master_slinger.png": {
+      "type": "humanoid",
+      "subtype": "halfling",
+      "name": "master slinger",
+      "autolevel": "slinger",
+      "auto_equip_filter": "",
+      "source": "zones/arena/npcs.lua",
+      "target": "npc/humanoid_halfling_master_slinger.png"
+    },
+    "npc/humanoid_halfling_protector_myssil.png": {
+      "type": "humanoid",
+      "subtype": "halfling",
+      "name": "Protector Myssil",
+      "autolevel": "warrior",
+      "auto_equip_filter": "",
+      "source": "zones/town-zigur/npcs.lua",
+      "target": "npc/humanoid_halfling_protector_myssil.png"
+    },
+    "npc/humanoid_human_alchemist.png": {
+      "type": "humanoid",
+      "subtype": "human",
+      "name": "alchemist",
+      "autolevel": "dexmage",
+      "auto_equip_filter": "",
+      "source": "zones/arena/npcs.lua",
+      "target": "npc/humanoid_human_alchemist.png"
+    },
+    "npc/humanoid_human_aluin_the_fallen.png": {
+      "type": "humanoid",
+      "subtype": "human",
+      "name": "Aluin the Fallen",
+      "autolevel": "warriormage",
+      "auto_equip_filter": "Sun Paladin",
+      "source": "zones/trollmire/npcs.lua",
+      "target": "npc/humanoid_human_aluin_the_fallen.png"
+    },
+    "npc/humanoid_human_apprentice_mage.png": {
+      "type": "humanoid",
+      "subtype": "human",
+      "name": "apprentice mage",
+      "autolevel": "caster",
+      "auto_equip_filter": "",
+      "source": "zones/town-angolwen/npcs.lua",
+      "target": "npc/humanoid_human_apprentice_mage.png"
+    },
+    "npc/humanoid_human_arcane_blade.png": {
+      "type": "humanoid",
+      "subtype": "human",
+      "name": "arcane blade",
+      "autolevel": "warrior",
+      "auto_equip_filter": "",
+      "source": "zones/arena-unlock/npcs.lua",
+      "target": "npc/humanoid_human_arcane_blade.png"
+    },
+    "npc/humanoid_human_argoniel.png": {
+      "type": "humanoid",
+      "subtype": "human",
+      "name": "Argoniel",
+      "autolevel": "warriormage",
+      "auto_equip_filter": "Reaver",
+      "source": "zones/high-peak/npcs.lua",
+      "target": "npc/humanoid_human_argoniel.png"
+    },
+    "npc/humanoid_human_assassin.png": {
+      "type": "humanoid",
+      "subtype": "human",
+      "name": "rogue sapper",
+      "autolevel": "rogue",
+      "auto_equip_filter": "Rogue",
+      "source": "general/npcs/thieve.lua",
+      "target": "npc/humanoid_human_assassin.png"
+    },
+    "npc/humanoid_human_assassin_lord.png": {
+      "type": "humanoid",
+      "subtype": "human",
+      "name": "Assassin Lord",
+      "autolevel": "roguemage",
+      "auto_equip_filter": "Shadowblade",
+      "source": "zones/thieves-tunnels/npcs.lua",
+      "target": "npc/humanoid_human_assassin_lord.png"
+    },
+    "npc/humanoid_human_bandit.png": {
+      "type": "humanoid",
+      "subtype": "human",
+      "name": "bandit",
+      "autolevel": "rogue",
+      "auto_equip_filter": "Rogue",
+      "source": "general/npcs/thieve.lua",
+      "target": "npc/humanoid_human_bandit.png"
+    },
+    "npc/humanoid_human_bandit_lord.png": {
+      "type": "humanoid",
+      "subtype": "human",
+      "name": "bandit lord",
+      "autolevel": "rogue",
+      "auto_equip_filter": "Rogue",
+      "source": "general/npcs/thieve.lua",
+      "target": "npc/humanoid_human_bandit_lord.png"
+    },
+    "npc/humanoid_human_ben_cruthdar__the_cursed.png": {
+      "type": "humanoid",
+      "subtype": "human",
+      "name": "Ben Cruthdar, the Cursed",
+      "autolevel": "warriorwill",
+      "auto_equip_filter": "",
+      "source": "zones/town-lumberjack-village/npcs.lua",
+      "target": "npc/humanoid_human_ben_cruthdar__the_cursed.png"
+    },
+    "npc/humanoid_human_blood_mage.png": {
+      "type": "humanoid",
+      "subtype": "human",
+      "name": "blood mage",
+      "autolevel": "caster",
+      "auto_equip_filter": "",
+      "source": "zones/arena/npcs.lua",
+      "target": "npc/humanoid_human_blood_mage.png"
+    },
+    "npc/humanoid_human_celia.png": {
+      "type": "humanoid",
+      "subtype": "human",
+      "name": "Celia",
+      "autolevel": "caster",
+      "auto_equip_filter": "",
+      "source": "zones/last-hope-graveyard/npcs.lua",
+      "target": "npc/humanoid_human_celia.png"
+    },
+    "npc/humanoid_human_cryomancer.png": {
+      "type": "humanoid",
+      "subtype": "human",
+      "name": "cryomancer",
+      "autolevel": "caster",
+      "auto_equip_filter": "",
+      "source": "zones/town-angolwen/npcs.lua",
+      "target": "npc/humanoid_human_cryomancer.png"
+    },
+    "npc/humanoid_human_cutpurse.png": {
+      "type": "humanoid",
+      "subtype": "human",
+      "name": "cutpurse",
+      "autolevel": "rogue",
+      "auto_equip_filter": "Rogue",
+      "source": "general/npcs/thieve.lua",
+      "target": "npc/humanoid_human_cutpurse.png"
+    },
+    "npc/humanoid_human_derth_guard.png": {
+      "type": "humanoid",
+      "subtype": "human",
+      "name": "derth guard",
+      "autolevel": "warrior",
+      "auto_equip_filter": "",
+      "source": "zones/town-derth/npcs.lua",
+      "target": "npc/humanoid_human_derth_guard.png"
+    },
+    "npc/humanoid_human_enthralled_slave.png": {
+      "type": "humanoid",
+      "subtype": "human",
+      "name": "enthralled slave",
+      "autolevel": "warrior",
+      "auto_equip_filter": "",
+      "source": "zones/ring-of-blood/npcs.lua",
+      "target": "npc/humanoid_human_enthralled_slave.png"
+    },
+    "npc/humanoid_human_fallen_sun_paladin_aeryn.png": {
+      "type": "humanoid",
+      "subtype": "human",
+      "name": "Fallen Sun Paladin Aeryn",
+      "autolevel": "warriormage",
+      "auto_equip_filter": "Sun Paladin",
+      "source": "zones/high-peak/npcs.lua",
+      "target": "npc/humanoid_human_fallen_sun_paladin_aeryn.png"
+    },
+    "npc/humanoid_human_fire_wyrmic.png": {
+      "type": "humanoid",
+      "subtype": "human",
+      "name": "fire wyrmic",
+      "autolevel": "wyrmic",
+      "auto_equip_filter": "",
+      "source": "zones/arena/npcs.lua",
+      "target": "npc/humanoid_human_fire_wyrmic.png"
+    },
+    "npc/humanoid_human_fryjia_loren.png": {
+      "type": "humanoid",
+      "subtype": "human",
+      "name": "Fryjia Loren",
+      "autolevel": "dexmage",
+      "auto_equip_filter": "",
+      "source": "zones/arena/npcs.lua",
+      "target": "npc/humanoid_human_fryjia_loren.png"
+    },
+    "npc/humanoid_human_geomancer.png": {
+      "type": "humanoid",
+      "subtype": "human",
+      "name": "geomancer",
+      "autolevel": "caster",
+      "auto_equip_filter": "",
+      "source": "zones/town-angolwen/npcs.lua",
+      "target": "npc/humanoid_human_geomancer.png"
+    },
+    "npc/humanoid_human_gladiator.png": {
+      "type": "humanoid",
+      "subtype": "human",
+      "name": "gladiator",
+      "autolevel": "warrior",
+      "auto_equip_filter": "",
+      "source": "zones/arena-unlock/npcs.lua",
+      "target": "npc/humanoid_human_gladiator.png"
+    },
+    "npc/humanoid_human_great_gladiator.png": {
+      "type": "humanoid",
+      "subtype": "human",
+      "name": "great gladiator",
+      "autolevel": "warrior",
+      "auto_equip_filter": "",
+      "source": "zones/arena/npcs.lua",
+      "target": "npc/humanoid_human_great_gladiator.png"
+    },
+    "npc/humanoid_human_guardian_of_reality.png": {
+      "type": "humanoid",
+      "subtype": "human",
+      "name": "guardian of reality",
+      "autolevel": "caster",
+      "auto_equip_filter": "",
+      "source": "zones/town-point-zero/npcs.lua",
+      "target": "npc/humanoid_elf_star_crusader.png"
+    },
+    "npc/humanoid_human_harno__herald_of_last_hope.png": {
+      "type": "humanoid",
+      "subtype": "human",
+      "name": "Harno, Herald of Last Hope",
+      "autolevel": "warrior",
+      "auto_equip_filter": "",
+      "source": "zones/reknor/npcs.lua",
+      "target": "npc/humanoid_human_harno__herald_of_last_hope.png"
+    },
+    "npc/humanoid_human_hexer.png": {
+      "type": "humanoid",
+      "subtype": "human",
+      "name": "hexer",
+      "autolevel": "caster",
+      "auto_equip_filter": "",
+      "source": "zones/arena/npcs.lua",
+      "target": "npc/humanoid_human_hexer.png"
+    },
+    "npc/humanoid_human_high_gladiator.png": {
+      "type": "humanoid",
+      "subtype": "human",
+      "name": "high gladiator",
+      "autolevel": "warrior",
+      "auto_equip_filter": "",
+      "source": "zones/arena/npcs.lua",
+      "target": "npc/humanoid_human_high_gladiator.png"
+    },
+    "npc/humanoid_human_high_slinger.png": {
+      "type": "humanoid",
+      "subtype": "human",
+      "name": "high slinger",
+      "autolevel": "slinger",
+      "auto_equip_filter": "",
+      "source": "zones/arena/npcs.lua",
+      "target": "npc/humanoid_human_high_slinger.png"
+    },
+    "npc/humanoid_human_high_sun_paladin_aeryn.png": {
+      "type": "humanoid",
+      "subtype": "human",
+      "name": "High Sun Paladin Aeryn",
+      "autolevel": "warriormage",
+      "auto_equip_filter": "",
+      "source": "zones/town-gates-of-morning/npcs.lua",
+      "target": "npc/humanoid_human_high_sun_paladin_aeryn.png"
+    },
+    "npc/humanoid_human_high_sun_paladin_rodmour.png": {
+      "type": "humanoid",
+      "subtype": "human",
+      "name": "High Sun-Paladin Rodmour",
+      "autolevel": "warriormage",
+      "auto_equip_filter": "Sun Paladin",
+      "source": "zones/charred-scar/npcs.lua",
+      "target": "npc/humanoid_human_high_sun_paladin_rodmour.png"
+    },
+    "npc/humanoid_human_homeless_fighter.png": {
+      "type": "humanoid",
+      "subtype": "human",
+      "name": "homeless fighter",
+      "autolevel": "warrior",
+      "auto_equip_filter": "",
+      "source": "zones/arena/npcs.lua",
+      "target": "npc/humanoid_human_homeless_fighter.png"
+    },
+    "npc/humanoid_human_human.png": {
+      "type": "humanoid",
+      "subtype": "human",
+      "name": "human",
+      "autolevel": "",
+      "auto_equip_filter": "",
+      "source": "general/npcs/humanoid_random_boss.lua",
+      "target": "npc/humanoid_human_human.png"
+    },
+    "npc/humanoid_human_human_citizen.png": {
+      "type": "humanoid",
+      "subtype": "human",
+      "name": "human citizen",
+      "autolevel": "warrior",
+      "auto_equip_filter": "",
+      "source": "zones/town-last-hope/npcs.lua",
+      "target": "npc/humanoid_human_human_citizen.png"
+    },
+    "npc/humanoid_human_human_farmer.png": {
+      "type": "humanoid",
+      "subtype": "human",
+      "name": "Nain the Guide",
+      "autolevel": "caster",
+      "auto_equip_filter": "",
+      "source": "zones/tutorial-combat-stats/npcs.lua",
+      "target": "npc/humanoid_human_human_farmer.png"
+    },
+    "npc/humanoid_human_human_guard.png": {
+      "type": "humanoid",
+      "subtype": "human",
+      "name": "human guard",
+      "autolevel": "warrior",
+      "auto_equip_filter": "",
+      "source": "general/npcs/sunwall-town.lua",
+      "target": "npc/humanoid_human_human_guard.png"
+    },
+    "npc/humanoid_human_human_sun_paladin.png": {
+      "type": "humanoid",
+      "subtype": "human",
+      "name": "human sun-paladin",
+      "autolevel": "warriormage",
+      "auto_equip_filter": "Sun Paladin",
+      "source": "zones/charred-scar/npcs.lua",
+      "target": "npc/humanoid_human_human_sun_paladin.png"
+    },
+    "npc/humanoid_human_ice_wyrmic.png": {
+      "type": "humanoid",
+      "subtype": "human",
+      "name": "ice wyrmic",
+      "autolevel": "wyrmic",
+      "auto_equip_filter": "",
+      "source": "zones/arena/npcs.lua",
+      "target": "npc/humanoid_human_ice_wyrmic.png"
+    },
+    "npc/humanoid_human_kyless.png": {
+      "type": "humanoid",
+      "subtype": "human",
+      "name": "Kyless",
+      "autolevel": "wildcaster",
+      "auto_equip_filter": "",
+      "source": "zones/keepsake-meadow/npcs.lua",
+      "target": "npc/humanoid_human_kyless.png"
+    },
+    "npc/humanoid_human_last_hope_guard.png": {
+      "type": "humanoid",
+      "subtype": "human",
+      "name": "last hope guard",
+      "autolevel": "warrior",
+      "auto_equip_filter": "",
+      "source": "zones/town-last-hope/npcs.lua",
+      "target": "npc/humanoid_human_last_hope_guard.png"
+    },
+    "npc/humanoid_human_linaniil__supreme_archmage_of_angolwen.png": {
+      "type": "humanoid",
+      "subtype": "human",
+      "name": "Linaniil, Supreme Archmage of Angolwen",
+      "autolevel": "caster",
+      "auto_equip_filter": "",
+      "source": "zones/town-angolwen/npcs.lua",
+      "target": "npc/humanoid_human_linaniil_supreme_archmage.png"
+    },
+    "npc/humanoid_human_linaniil_supreme_archmage.png": {
+      "type": "humanoid",
+      "subtype": "human",
+      "name": "Linaniil, Supreme Archmage of Angolwen",
+      "autolevel": "caster",
+      "auto_equip_filter": "",
+      "source": "zones/town-angolwen/npcs.lua",
+      "target": "npc/humanoid_human_linaniil_supreme_archmage.png"
+    },
+    "npc/humanoid_human_lost_merchant.png": {
+      "type": "humanoid",
+      "subtype": "human",
+      "name": "Lost Merchant",
+      "autolevel": "",
+      "auto_equip_filter": "",
+      "source": "zones/thieves-tunnels/npcs.lua",
+      "target": "npc/humanoid_human_lost_merchant.png"
+    },
+    "npc/humanoid_human_lumberjack.png": {
+      "type": "humanoid",
+      "subtype": "human",
+      "name": "lumberjack",
+      "autolevel": "warrior",
+      "auto_equip_filter": "",
+      "source": "zones/town-lumberjack-village/npcs.lua",
+      "target": "npc/humanoid_human_lumberjack.png"
+    },
+    "npc/humanoid_human_martyr.png": {
+      "type": "humanoid",
+      "subtype": "human",
+      "name": "martyr",
+      "autolevel": "caster",
+      "auto_equip_filter": "",
+      "source": "zones/arena/npcs.lua",
+      "target": "npc/humanoid_human_martyr.png"
+    },
+    "npc/humanoid_human_master_alchemist.png": {
+      "type": "humanoid",
+      "subtype": "human",
+      "name": "master alchemist",
+      "autolevel": "dexmage",
+      "auto_equip_filter": "",
+      "source": "zones/arena/npcs.lua",
+      "target": "npc/humanoid_human_master_alchemist.png"
+    },
+    "npc/humanoid_human_melnela.png": {
+      "type": "humanoid",
+      "subtype": "",
+      "name": "",
+      "autolevel": "",
+      "auto_equip_filter": "",
+      "source": "maps/towns/gates-of-morning.lua",
+      "target": "npc/humanoid_human_melnela.png"
+    },
+    "npc/humanoid_human_meranas__herald_of_angolwen.png": {
+      "type": "humanoid",
+      "subtype": "",
+      "name": "",
+      "autolevel": "",
+      "auto_equip_filter": "",
+      "source": "quests/east-portal.lua",
+      "target": "npc/humanoid_human_meranas__herald_of_angolwen.png"
+    },
+    "npc/humanoid_human_multihued_wyrmic.png": {
+      "type": "humanoid",
+      "subtype": "human",
+      "name": "multihued wyrmic",
+      "autolevel": "warrior",
+      "auto_equip_filter": "",
+      "source": "zones/arena/npcs.lua",
+      "target": "npc/humanoid_human_multihued_wyrmic.png"
+    },
+    "npc/humanoid_human_necromancer.png": {
+      "type": "humanoid",
+      "subtype": "human",
+      "name": "Necromancer",
+      "autolevel": "caster",
+      "auto_equip_filter": "",
+      "source": "zones/blighted-ruins/npcs.lua",
+      "target": "npc/humanoid_human_necromancer.png"
+    },
+    "npc/humanoid_human_pyromancer.png": {
+      "type": "humanoid",
+      "subtype": "human",
+      "name": "pyromancer",
+      "autolevel": "caster",
+      "auto_equip_filter": "",
+      "source": "zones/town-angolwen/npcs.lua",
+      "target": "npc/humanoid_human_pyromancer.png"
+    },
+    "npc/humanoid_human_reaver.png": {
+      "type": "humanoid",
+      "subtype": "human",
+      "name": "reaver",
+      "autolevel": "warriormage",
+      "auto_equip_filter": "",
+      "source": "zones/arena/npcs.lua",
+      "target": "npc/humanoid_human_reaver.png"
+    },
+    "npc/humanoid_human_rej_arkatis.png": {
+      "type": "humanoid",
+      "subtype": "human",
+      "name": "Rej Arkatis",
+      "autolevel": "rogue",
+      "auto_equip_filter": "",
+      "source": "zones/arena/npcs.lua",
+      "target": "npc/humanoid_human_rej_arkatis.png"
+    },
+    "npc/humanoid_human_riala_shalarak.png": {
+      "type": "humanoid",
+      "subtype": "human",
+      "name": "Riala Shalarak",
+      "autolevel": "caster",
+      "auto_equip_filter": "",
+      "source": "zones/arena/npcs.lua",
+      "target": "npc/humanoid_human_riala_shalarak.png"
+    },
+    "npc/humanoid_human_rogue.png": {
+      "type": "humanoid",
+      "subtype": "human",
+      "name": "rogue",
+      "autolevel": "rogue",
+      "auto_equip_filter": "",
+      "source": "zones/arena/npcs.lua",
+      "target": "npc/humanoid_human_rogue.png"
+    },
+    "npc/humanoid_human_sand_wyrmic.png": {
+      "type": "humanoid",
+      "subtype": "human",
+      "name": "sand wyrmic",
+      "autolevel": "wyrmic",
+      "auto_equip_filter": "",
+      "source": "zones/arena/npcs.lua",
+      "target": "npc/humanoid_human_sand_wyrmic.png"
+    },
+    "npc/humanoid_human_shadowblade.png": {
+      "type": "humanoid",
+      "subtype": "human",
+      "name": "shadowblade",
+      "autolevel": "rogue",
+      "auto_equip_filter": "",
+      "source": "zones/arena/npcs.lua",
+      "target": "npc/humanoid_human_shadowblade.png"
+    },
+    "npc/humanoid_human_shady_cornac_man.png": {
+      "type": "humanoid",
+      "subtype": "human",
+      "name": "Shady cornac man",
+      "autolevel": "warrior",
+      "auto_equip_filter": "",
+      "source": "zones/town-derth/npcs.lua",
+      "target": "npc/humanoid_human_shady_cornac_man.png"
+    },
+    "npc/humanoid_human_slave_combatant.png": {
+      "type": "humanoid",
+      "subtype": "human",
+      "name": "slave combatant",
+      "autolevel": "warrior",
+      "auto_equip_filter": "",
+      "source": "zones/ring-of-blood/npcs.lua",
+      "target": "npc/humanoid_human_slave_combatant.png"
+    },
+    "npc/humanoid_human_slinger.png": {
+      "type": "humanoid",
+      "subtype": "human",
+      "name": "slinger",
+      "autolevel": "slinger",
+      "auto_equip_filter": "",
+      "source": "zones/arena/npcs.lua",
+      "target": "npc/humanoid_human_slinger.png"
+    },
+    "npc/humanoid_human_spectator.png": {
+      "type": "humanoid",
+      "subtype": "human",
+      "name": "caravan guard",
+      "autolevel": "warrior",
+      "auto_equip_filter": "",
+      "source": "zones/keepsake-meadow/npcs.lua",
+      "target": "npc/humanoid_human_spectator.png"
+    },
+    "npc/humanoid_human_spectator02.png": {
+      "type": "undead",
+      "subtype": "shadow",
+      "name": "",
+      "autolevel": "warrior",
+      "auto_equip_filter": "",
+      "source": "zones/keepsake-meadow/npcs.lua",
+      "target": "npc/humanoid_human_spectator02.png"
+    },
+    "npc/humanoid_human_spectator03.png": {
+      "type": "humanoid",
+      "subtype": "human",
+      "name": "caravan porter",
+      "autolevel": "warrior",
+      "auto_equip_filter": "",
+      "source": "zones/keepsake-meadow/npcs.lua",
+      "target": "npc/humanoid_human_spectator03.png"
+    },
+    "npc/humanoid_human_storm_wyrmic.png": {
+      "type": "humanoid",
+      "subtype": "human",
+      "name": "storm wyrmic",
+      "autolevel": "wyrmic",
+      "auto_equip_filter": "",
+      "source": "zones/arena/npcs.lua",
+      "target": "npc/humanoid_human_storm_wyrmic.png"
+    },
+    "npc/humanoid_human_subject_z.png": {
+      "type": "humanoid",
+      "subtype": "human",
+      "name": "Subject Z",
+      "autolevel": "roguemage",
+      "auto_equip_filter": "Shadowblade",
+      "source": "zones/halfling-ruins/npcs.lua",
+      "target": "npc/humanoid_human_subject_z.png"
+    },
+    "npc/humanoid_human_sun_paladin_guren.png": {
+      "type": "humanoid",
+      "subtype": "human",
+      "name": "Sun Paladin Guren",
+      "autolevel": "warriormage",
+      "auto_equip_filter": "",
+      "source": "zones/eruan/npcs.lua",
+      "target": "npc/humanoid_human_sun_paladin_guren.png"
+    },
+    "npc/humanoid_human_tannen.png": {
+      "type": "humanoid",
+      "subtype": "human",
+      "name": "Tannen",
+      "autolevel": "dexmage",
+      "auto_equip_filter": "Alchemist",
+      "source": "zones/tannen-tower/npcs.lua",
+      "target": "npc/humanoid_human_tannen.png"
+    },
+    "npc/humanoid_human_tempest.png": {
+      "type": "humanoid",
+      "subtype": "human",
+      "name": "tempest",
+      "autolevel": "caster",
+      "auto_equip_filter": "",
+      "source": "zones/town-angolwen/npcs.lua",
+      "target": "npc/humanoid_human_tempest.png"
+    },
+    "npc/humanoid_human_the_possessed.png": {
+      "type": "humanoid",
+      "subtype": "human",
+      "name": "The Possessed",
+      "autolevel": "rogue",
+      "auto_equip_filter": "Rogue",
+      "source": "zones/ruins-kor-pul/npcs.lua",
+      "target": "npc/humanoid_human_the_possessed.png"
+    },
+    "npc/humanoid_human_thief.png": {
+      "type": "humanoid",
+      "subtype": "human",
+      "name": "thief",
+      "autolevel": "rogue",
+      "auto_equip_filter": "Rogue",
+      "source": "general/npcs/thieve.lua",
+      "target": "npc/humanoid_human_thief.png"
+    },
+    "npc/humanoid_human_townsfolk_meanlooking_mercenary01_64.png": {
+      "type": "humanoid",
+      "subtype": "",
+      "name": "",
+      "autolevel": "",
+      "auto_equip_filter": "",
+      "source": "zones/dreams/zone.lua",
+      "target": "npc/humanoid_human_townsfolk_meanlooking_mercenary01_64.png"
+    },
+    "npc/humanoid_human_trickster.png": {
+      "type": "humanoid",
+      "subtype": "human",
+      "name": "trickster",
+      "autolevel": "rogue",
+      "auto_equip_filter": "",
+      "source": "zones/arena/npcs.lua",
+      "target": "npc/humanoid_human_trickster.png"
+    },
+    "npc/humanoid_human_urkis__the_high_tempest.png": {
+      "type": "humanoid",
+      "subtype": "human",
+      "name": "Urkis, the High Tempest",
+      "autolevel": "caster",
+      "auto_equip_filter": "",
+      "source": "zones/tempest-peak/npcs.lua",
+      "target": "npc/humanoid_human_urkis__the_high_tempest.png"
+    },
+    "npc/humanoid_human_valfred_loren.png": {
+      "type": "humanoid",
+      "subtype": "human",
+      "name": "Valfren Loren",
+      "autolevel": "warrior",
+      "auto_equip_filter": "",
+      "source": "zones/arena/npcs.lua",
+      "target": "npc/humanoid_human_valfred_loren.png"
+    },
+    "npc/humanoid_human_valfren_loren.png": {
+      "type": "humanoid",
+      "subtype": "human",
+      "name": "Valfren Loren",
+      "autolevel": "warrior",
+      "auto_equip_filter": "",
+      "source": "zones/arena/npcs.lua",
+      "target": "npc/humanoid_human_valfred_loren.png"
+    },
+    "npc/humanoid_human_ziguranth_wyrmic.png": {
+      "type": "humanoid",
+      "subtype": "human",
+      "name": "ziguranth wyrmic",
+      "autolevel": "warriorwill",
+      "auto_equip_filter": "",
+      "source": "general/npcs/ziguranth.lua",
+      "target": "npc/humanoid_human_ziguranth_wyrmic.png"
+    },
+    "npc/humanoid_male_sluttymaid.png": {
+      "type": "humanoid",
+      "subtype": "",
+      "name": "",
+      "autolevel": "",
+      "auto_equip_filter": "",
+      "source": "chats/shertul-fortress-butler.lua",
+      "target": "npc/humanoid_male_sluttymaid.png"
+    },
+    "npc/humanoid_naga_lady_nashva_the_streambender.png": {
+      "type": "humanoid",
+      "subtype": "naga",
+      "name": "Lady Nashva the Streambender",
+      "autolevel": "warriormage",
+      "auto_equip_filter": "Mindslayer",
+      "source": "zones/murgol-lair/npcs.lua",
+      "target": "npc/humanoid_naga_lady_nashva_the_streambender.png"
+    },
+    "npc/humanoid_naga_lady_zoisla_the_tidebringer.png": {
+      "type": "humanoid",
+      "subtype": "naga",
+      "name": "Lady Zoisla the Tidebringer",
+      "autolevel": "warriormage",
+      "auto_equip_filter": "",
+      "source": "zones/slazish-fen/npcs.lua",
+      "target": "npc/humanoid_naga_lady_zoisla_the_tidebringer.png"
+    },
+    "npc/humanoid_naga_naga_nereid.png": {
+      "type": "humanoid",
+      "subtype": "naga",
+      "name": "naga nereid",
+      "autolevel": "caster",
+      "auto_equip_filter": "Archmage",
+      "source": "zones/slazish-fen/npcs.lua",
+      "target": "npc/humanoid_naga_naga_nereid.png"
+    },
+    "npc/humanoid_naga_naga_tidecaller.png": {
+      "type": "humanoid",
+      "subtype": "naga",
+      "name": "naga tidecaller",
+      "autolevel": "caster",
+      "auto_equip_filter": "Archmage",
+      "source": "zones/slazish-fen/npcs.lua",
+      "target": "npc/humanoid_naga_naga_tidecaller.png"
+    },
+    "npc/humanoid_naga_naga_tidewarden.png": {
+      "type": "humanoid",
+      "subtype": "naga",
+      "name": "naga tidewarden",
+      "autolevel": "warrior",
+      "auto_equip_filter": "",
+      "source": "zones/slazish-fen/npcs.lua",
+      "target": "npc/humanoid_naga_naga_tidewarden.png"
+    },
+    "npc/humanoid_naga_slasul.png": {
+      "type": "humanoid",
+      "subtype": "naga",
+      "name": "Slasul",
+      "autolevel": "warrior",
+      "auto_equip_filter": "Sun Paladin",
+      "source": "zones/temple-of-creation/npcs.lua",
+      "target": "npc/humanoid_naga_slasul.png"
+    },
+    "npc/humanoid_ogre_giant.png": {
+      "type": "humanoid",
+      "subtype": "ogre",
+      "name": "giant",
+      "autolevel": "",
+      "auto_equip_filter": "",
+      "source": "general/npcs/humanoid_random_boss.lua",
+      "target": "npc/humanoid_ogre_giant.png"
+    },
+    "npc/humanoid_orc_brotoq_the_reaver.png": {
+      "type": "humanoid",
+      "subtype": "orc",
+      "name": "Brotoq the Reaver",
+      "autolevel": "warriormage",
+      "auto_equip_filter": "Reaver",
+      "source": "zones/reknor-escape/npcs.lua",
+      "target": "npc/humanoid_orc_brotoq_the_reaver.png"
+    },
+    "npc/humanoid_orc_fiery_orc_wyrmic.png": {
+      "type": "humanoid",
+      "subtype": "orc",
+      "name": "fiery orc wyrmic",
+      "autolevel": "warrior",
+      "auto_equip_filter": "",
+      "source": "general/npcs/orc.lua",
+      "target": "npc/humanoid_orc_fiery_orc_wyrmic.png"
+    },
+    "npc/humanoid_orc_golbug_the_destroyer.png": {
+      "type": "humanoid",
+      "subtype": "orc",
+      "name": "Golbug the Destroyer",
+      "autolevel": "warrior",
+      "auto_equip_filter": "Bulwark",
+      "source": "zones/reknor/npcs.lua",
+      "target": "npc/humanoid_orc_golbug_the_destroyer.png"
+    },
+    "npc/humanoid_orc_gorbat__supreme_wyrmic_of_the_pride.png": {
+      "type": "humanoid",
+      "subtype": "orc",
+      "name": "Gorbat, Supreme Wyrmic of the Pride",
+      "autolevel": "wyrmic",
+      "auto_equip_filter": "",
+      "source": "zones/gorbat-pride/npcs.lua",
+      "target": "npc/humanoid_orc_gorbat__supreme_wyrmic_of_the_pride.png"
+    },
+    "npc/humanoid_orc_grushnak__battlemaster_of_the_pride.png": {
+      "type": "humanoid",
+      "subtype": "orc",
+      "name": "Grushnak, Battlemaster of the Pride",
+      "autolevel": "warrior",
+      "auto_equip_filter": "Bulwark",
+      "source": "zones/grushnak-pride/npcs.lua",
+      "target": "npc/humanoid_orc_grushnak__battlemaster_of_the_pride.png"
+    },
+    "npc/humanoid_orc_icy_orc_wyrmic.png": {
+      "type": "humanoid",
+      "subtype": "orc",
+      "name": "icy orc wyrmic",
+      "autolevel": "warrior",
+      "auto_equip_filter": "",
+      "source": "general/npcs/orc.lua",
+      "target": "npc/humanoid_orc_icy_orc_wyrmic.png"
+    },
+    "npc/humanoid_orc_kra_tor_the_gluttonous.png": {
+      "type": "humanoid",
+      "subtype": "orc",
+      "name": "Kra'Tor the Gluttonous",
+      "autolevel": "wyrmic",
+      "auto_equip_filter": "Berserker",
+      "source": "general/npcs/orc.lua",
+      "target": "npc/humanoid_orc_kra_tor_the_gluttonous.png"
+    },
+    "npc/humanoid_orc_krogar.png": {
+      "type": "humanoid",
+      "subtype": "orc",
+      "name": "Krogar",
+      "autolevel": "caster",
+      "auto_equip_filter": "",
+      "source": "zones/unremarkable-cave/npcs.lua",
+      "target": "npc/humanoid_orc_krogar.png"
+    },
+    "npc/humanoid_orc_massok_the_dragonslayer.png": {
+      "type": "humanoid",
+      "subtype": "orc",
+      "name": "Massok the Dragonslayer",
+      "autolevel": "warrior",
+      "auto_equip_filter": "Berserker",
+      "source": "zones/daikara/npcs.lua",
+      "target": "npc/humanoid_orc_massok_the_dragonslayer.png"
+    },
+    "npc/humanoid_orc_orc_archer.png": {
+      "type": "humanoid",
+      "subtype": "orc",
+      "name": "orc archer",
+      "autolevel": "archer",
+      "auto_equip_filter": "Archer",
+      "source": "general/npcs/orc.lua",
+      "target": "npc/humanoid_orc_orc_archer.png"
+    },
+    "npc/humanoid_orc_orc_assassin.png": {
+      "type": "humanoid",
+      "subtype": "orc",
+      "name": "orc assassin",
+      "autolevel": "rogue",
+      "auto_equip_filter": "Rogue",
+      "source": "general/npcs/orc.lua",
+      "target": "npc/humanoid_orc_orc_assassin.png"
+    },
+    "npc/humanoid_orc_orc_baby.png": {
+      "type": "humanoid",
+      "subtype": "orc",
+      "name": "orc baby",
+      "autolevel": "warrior",
+      "auto_equip_filter": "",
+      "source": "zones/orc-breeding-pit/npcs.lua",
+      "target": "npc/humanoid_orc_orc_baby.png"
+    },
+    "npc/humanoid_orc_orc_berserker.png": {
+      "type": "humanoid",
+      "subtype": "orc",
+      "name": "orc berserker",
+      "autolevel": "warrior",
+      "auto_equip_filter": "Berserker",
+      "source": "general/npcs/orc-grushnak.lua",
+      "target": "npc/humanoid_orc_orc_berserker.png"
+    },
+    "npc/humanoid_orc_orc_blood_mage.png": {
+      "type": "humanoid",
+      "subtype": "orc",
+      "name": "orc blood mage",
+      "autolevel": "caster",
+      "auto_equip_filter": "Necromancer",
+      "source": "general/npcs/orc-rak-shor.lua",
+      "target": "npc/humanoid_orc_orc_blood_mage.png"
+    },
+    "npc/humanoid_orc_orc_child.png": {
+      "type": "humanoid",
+      "subtype": "orc",
+      "name": "Keen-eyed orc",
+      "autolevel": "warrior",
+      "auto_equip_filter": "",
+      "source": "zones/tutorial-combat-stats/npcs.lua",
+      "target": "npc/humanoid_orc_orc_child.png"
+    },
+    "npc/humanoid_orc_orc_corruptor.png": {
+      "type": "humanoid",
+      "subtype": "orc",
+      "name": "orc corruptor",
+      "autolevel": "caster",
+      "auto_equip_filter": "Necromancer",
+      "source": "general/npcs/orc-rak-shor.lua",
+      "target": "npc/humanoid_orc_orc_corruptor.png"
+    },
+    "npc/humanoid_orc_orc_cryomancer.png": {
+      "type": "humanoid",
+      "subtype": "orc",
+      "name": "orc cryomancer",
+      "autolevel": "caster",
+      "auto_equip_filter": "Archmage",
+      "source": "general/npcs/orc-vor.lua",
+      "target": "npc/humanoid_orc_orc_cryomancer.png"
+    },
+    "npc/humanoid_orc_orc_elite_berserker.png": {
+      "type": "humanoid",
+      "subtype": "orc",
+      "name": "orc elite berserker",
+      "autolevel": "warrior",
+      "auto_equip_filter": "Berserker",
+      "source": "general/npcs/orc-grushnak.lua",
+      "target": "npc/humanoid_orc_orc_elite_berserker.png"
+    },
+    "npc/humanoid_orc_orc_elite_fighter.png": {
+      "type": "humanoid",
+      "subtype": "orc",
+      "name": "orc elite fighter",
+      "autolevel": "warrior",
+      "auto_equip_filter": "Bulwark",
+      "source": "general/npcs/orc-grushnak.lua",
+      "target": "npc/humanoid_orc_orc_elite_fighter.png"
+    },
+    "npc/humanoid_orc_orc_fighter.png": {
+      "type": "humanoid",
+      "subtype": "orc",
+      "name": "orc fighter",
+      "autolevel": "warrior",
+      "auto_equip_filter": "Bulwark",
+      "source": "general/npcs/orc-grushnak.lua",
+      "target": "npc/humanoid_orc_orc_fighter.png"
+    },
+    "npc/humanoid_orc_orc_grand_master_assassin.png": {
+      "type": "humanoid",
+      "subtype": "orc",
+      "name": "orc grand master assassin",
+      "autolevel": "rogue",
+      "auto_equip_filter": "Rogue",
+      "source": "general/npcs/orc.lua",
+      "target": "npc/humanoid_orc_orc_grand_master_assassin.png"
+    },
+    "npc/humanoid_orc_orc_grand_summoner.png": {
+      "type": "humanoid",
+      "subtype": "orc",
+      "name": "orc grand summoner",
+      "autolevel": "summoner",
+      "auto_equip_filter": "",
+      "source": "general/npcs/orc-gorbat.lua",
+      "target": "npc/humanoid_orc_orc_grand_summoner.png"
+    },
+    "npc/humanoid_orc_orc_greatmother.png": {
+      "type": "humanoid",
+      "subtype": "orc",
+      "name": "Orc Greatmother",
+      "autolevel": "warrior",
+      "auto_equip_filter": "",
+      "source": "zones/orc-breeding-pit/npcs.lua",
+      "target": "npc/humanoid_orc_orc_greatmother.png"
+    },
+    "npc/humanoid_orc_orc_high_cryomancer.png": {
+      "type": "humanoid",
+      "subtype": "orc",
+      "name": "orc high cryomancer",
+      "autolevel": "caster",
+      "auto_equip_filter": "Archmage",
+      "source": "general/npcs/orc-vor.lua",
+      "target": "npc/humanoid_orc_orc_high_cryomancer.png"
+    },
+    "npc/humanoid_orc_orc_high_pyromancer.png": {
+      "type": "humanoid",
+      "subtype": "orc",
+      "name": "orc high pyromancer",
+      "autolevel": "caster",
+      "auto_equip_filter": "Archmage",
+      "source": "general/npcs/orc-vor.lua",
+      "target": "npc/humanoid_orc_orc_high_pyromancer.png"
+    },
+    "npc/humanoid_orc_orc_mage_hunter.png": {
+      "type": "humanoid",
+      "subtype": "orc",
+      "name": "orc mage-hunter",
+      "autolevel": "warriorwill",
+      "auto_equip_filter": "Bulwark",
+      "source": "general/npcs/orc-gorbat.lua",
+      "target": "npc/humanoid_orc_orc_mage_hunter.png"
+    },
+    "npc/humanoid_orc_orc_master_assassin.png": {
+      "type": "humanoid",
+      "subtype": "orc",
+      "name": "orc master assassin",
+      "autolevel": "rogue",
+      "auto_equip_filter": "Rogue",
+      "source": "general/npcs/orc.lua",
+      "target": "npc/humanoid_orc_orc_master_assassin.png"
+    },
+    "npc/humanoid_orc_orc_master_wyrmic.png": {
+      "type": "humanoid",
+      "subtype": "orc",
+      "name": "orc master wyrmic",
+      "autolevel": "warriorwill",
+      "auto_equip_filter": "",
+      "source": "general/npcs/orc-gorbat.lua",
+      "target": "npc/humanoid_orc_orc_master_wyrmic.png"
+    },
+    "npc/humanoid_orc_orc_mother.png": {
+      "type": "humanoid",
+      "subtype": "orc",
+      "name": "orc mother",
+      "autolevel": "warrior",
+      "auto_equip_filter": "",
+      "source": "zones/orc-breeding-pit/npcs.lua",
+      "target": "npc/humanoid_orc_orc_mother.png"
+    },
+    "npc/humanoid_orc_orc_necromancer.png": {
+      "type": "humanoid",
+      "subtype": "orc",
+      "name": "orc necromancer",
+      "autolevel": "caster",
+      "auto_equip_filter": "Necromancer",
+      "source": "general/npcs/orc-rak-shor.lua",
+      "target": "npc/humanoid_orc_orc_necromancer.png"
+    },
+    "npc/humanoid_orc_orc_pyromancer.png": {
+      "type": "humanoid",
+      "subtype": "orc",
+      "name": "orc pyromancer",
+      "autolevel": "caster",
+      "auto_equip_filter": "Archmage",
+      "source": "general/npcs/orc-vor.lua",
+      "target": "npc/humanoid_orc_orc_pyromancer.png"
+    },
+    "npc/humanoid_orc_orc_soldier.png": {
+      "type": "weapon",
+      "subtype": "waraxe",
+      "name": "Orc",
+      "autolevel": "warrior",
+      "auto_equip_filter": "",
+      "source": "zones/tutorial-combat-stats/npcs.lua",
+      "target": "npc/humanoid_orc_orc_soldier.png"
+    },
+    "npc/humanoid_orc_orc_summoner.png": {
+      "type": "humanoid",
+      "subtype": "orc",
+      "name": "orc summoner",
+      "autolevel": "summoner",
+      "auto_equip_filter": "",
+      "source": "general/npcs/orc-gorbat.lua",
+      "target": "npc/humanoid_orc_orc_summoner.png"
+    },
+    "npc/humanoid_orc_orc_warrior.png": {
+      "type": "humanoid",
+      "subtype": "orc",
+      "name": "orc warrior",
+      "autolevel": "warrior",
+      "auto_equip_filter": "",
+      "source": "zones/charred-scar/npcs.lua",
+      "target": "npc/humanoid_orc_orc_warrior.png"
+    },
+    "npc/humanoid_orc_rak_shor__grand_necromancer_of_the_pride.png": {
+      "type": "humanoid",
+      "subtype": "orc",
+      "name": "Rak'shor, Grand Necromancer of the Pride",
+      "autolevel": "caster",
+      "auto_equip_filter": "Necromancer",
+      "source": "zones/rak-shor-pride/npcs.lua",
+      "target": "npc/humanoid_orc_rak_shor__grand_necromancer_of_the_pride.png"
+    },
+    "npc/humanoid_orc_rak_shor_cultist.png": {
+      "type": "humanoid",
+      "subtype": "orc",
+      "name": "Rak'Shor Cultist",
+      "autolevel": "caster",
+      "auto_equip_filter": "Necromancer",
+      "source": "zones/shadow-crypt/npcs.lua",
+      "target": "npc/humanoid_orc_rak_shor_cultist.png"
+    },
+    "npc/humanoid_orc_ukruk_the_fierce.png": {
+      "type": "humanoid",
+      "subtype": "orc",
+      "name": "Ukruk the Fierce",
+      "autolevel": "warrior",
+      "auto_equip_filter": "",
+      "source": "zones/dreadfell-ambush/npcs.lua",
+      "target": "npc/humanoid_orc_ukruk_the_fierce.png"
+    },
+    "npc/humanoid_orc_vor__grand_geomancer_of_the_pride.png": {
+      "type": "humanoid",
+      "subtype": "orc",
+      "name": "Vor, Grand Geomancer of the Pride",
+      "autolevel": "caster",
+      "auto_equip_filter": "Archmage",
+      "source": "zones/vor-pride/npcs.lua",
+      "target": "npc/humanoid_orc_vor__grand_geomancer_of_the_pride.png"
+    },
+    "npc/humanoid_orc_warmaster_gnarg.png": {
+      "type": "humanoid",
+      "subtype": "orc",
+      "name": "Warmaster Gnarg",
+      "autolevel": "warrior",
+      "auto_equip_filter": "Berserker",
+      "source": "zones/vor-armoury/npcs.lua",
+      "target": "npc/humanoid_orc_warmaster_gnarg.png"
+    },
+    "npc/humanoid_orc_young_orc.png": {
+      "type": "humanoid",
+      "subtype": "orc",
+      "name": "young orc",
+      "autolevel": "warrior",
+      "auto_equip_filter": "",
+      "source": "zones/orc-breeding-pit/npcs.lua",
+      "target": "npc/humanoid_orc_young_orc.png"
+    },
+    "npc/humanoid_shalore_archmage_tarelion.png": {
+      "type": "humanoid",
+      "subtype": "shalore",
+      "name": "Archmage Tarelion",
+      "autolevel": "caster",
+      "auto_equip_filter": "",
+      "source": "zones/town-angolwen/npcs.lua",
+      "target": "npc/humanoid_shalore_archmage_tarelion.png"
+    },
+    "npc/humanoid_shalore_elandar.png": {
+      "type": "humanoid",
+      "subtype": "shalore",
+      "name": "Elandar",
+      "autolevel": "caster",
+      "auto_equip_filter": "Archmage",
+      "source": "zones/high-peak/npcs.lua",
+      "target": "npc/humanoid_shalore_elandar.png"
+    },
+    "npc/humanoid_shalore_elvala_guard.png": {
+      "type": "humanoid",
+      "subtype": "shalore",
+      "name": "elvala guard",
+      "autolevel": "warrior",
+      "auto_equip_filter": "",
+      "source": "zones/town-elvala/npcs.lua",
+      "target": "npc/humanoid_shalore_elvala_guard.png"
+    },
+    "npc/humanoid_shalore_elven_blood_mage.png": {
+      "type": "humanoid",
+      "subtype": "shalore",
+      "name": "Loitering elf",
+      "autolevel": "caster",
+      "auto_equip_filter": "Archmage",
+      "source": "zones/tutorial-combat-stats/npcs.lua",
+      "target": "npc/humanoid_shalore_elven_blood_mage.png"
+    },
+    "npc/humanoid_shalore_elven_corruptor.png": {
+      "type": "humanoid",
+      "subtype": "elf",
+      "name": "Acolyte of the Sect of Kryl-Feijan",
+      "autolevel": "caster",
+      "auto_equip_filter": "",
+      "source": "zones/crypt-kryl-feijan/npcs.lua",
+      "target": "npc/humanoid_shalore_elven_corruptor.png"
+    },
+    "npc/humanoid_shalore_elven_cultist.png": {
+      "type": "humanoid",
+      "subtype": "shalore",
+      "name": "Bored elf",
+      "autolevel": "caster",
+      "auto_equip_filter": "Archmage",
+      "source": "zones/tutorial-combat-stats/npcs.lua",
+      "target": "npc/humanoid_shalore_elven_cultist.png"
+    },
+    "npc/humanoid_shalore_elven_elite_warrior.png": {
+      "type": "humanoid",
+      "subtype": "shalore",
+      "name": "elven elite warrior",
+      "autolevel": "warrior",
+      "auto_equip_filter": "",
+      "source": "general/npcs/elven-warrior.lua",
+      "target": "npc/humanoid_shalore_elven_elite_warrior.png"
+    },
+    "npc/humanoid_shalore_elven_guard.png": {
+      "type": "humanoid",
+      "subtype": "shalore",
+      "name": "elven guard",
+      "autolevel": "warrior",
+      "auto_equip_filter": "",
+      "source": "general/npcs/elven-warrior.lua",
+      "target": "npc/humanoid_shalore_elven_guard.png"
+    },
+    "npc/humanoid_shalore_elven_mage.png": {
+      "type": "humanoid",
+      "subtype": "shalore",
+      "name": "Idle elf",
+      "autolevel": "caster",
+      "auto_equip_filter": "Archmage",
+      "source": "zones/tutorial-combat-stats/npcs.lua",
+      "target": "npc/humanoid_shalore_elven_mage.png"
+    },
+    "npc/humanoid_shalore_elven_tempest.png": {
+      "type": "humanoid",
+      "subtype": "shalore",
+      "name": "elven tempest",
+      "autolevel": "caster",
+      "auto_equip_filter": "Archmage",
+      "source": "general/npcs/elven-caster.lua",
+      "target": "npc/humanoid_shalore_elven_tempest.png"
+    },
+    "npc/humanoid_shalore_elven_warrior.png": {
+      "type": "humanoid",
+      "subtype": "shalore",
+      "name": "elven warrior",
+      "autolevel": "warrior",
+      "auto_equip_filter": "",
+      "source": "general/npcs/elven-warrior.lua",
+      "target": "npc/humanoid_shalore_elven_warrior.png"
+    },
+    "npc/humanoid_shalore_grand_corruptor.png": {
+      "type": "humanoid",
+      "subtype": "shalore",
+      "name": "Grand Corruptor",
+      "autolevel": "caster",
+      "auto_equip_filter": "Archmage",
+      "source": "zones/town-zigur/npcs.lua",
+      "target": "npc/humanoid_shalore_grand_corruptor.png"
+    },
+    "npc/humanoid_shalore_mean_looking_elven_guard.png": {
+      "type": "humanoid",
+      "subtype": "shalore",
+      "name": "mean looking elven guard",
+      "autolevel": "warrior",
+      "auto_equip_filter": "",
+      "source": "general/npcs/elven-warrior.lua",
+      "target": "npc/humanoid_shalore_mean_looking_elven_guard.png"
+    },
+    "npc/humanoid_shalore_rhaloren_inquisitor.png": {
+      "type": "humanoid",
+      "subtype": "shalore",
+      "name": "Rhaloren Inquisitor",
+      "autolevel": "warriormage",
+      "auto_equip_filter": "",
+      "source": "zones/rhaloren-camp/npcs.lua",
+      "target": "npc/humanoid_shalore_rhaloren_inquisitor.png"
+    },
+    "npc/humanoid_shalore_shalore.png": {
+      "type": "humanoid",
+      "subtype": "shalore",
+      "name": "shalore",
+      "autolevel": "",
+      "auto_equip_filter": "",
+      "source": "general/npcs/humanoid_random_boss.lua",
+      "target": "npc/humanoid_shalore_shalore.png"
+    },
+    "npc/humanoid_shalore_shalore_rune_master.png": {
+      "type": "humanoid",
+      "subtype": "shalore",
+      "name": "shalore rune master",
+      "autolevel": "caster",
+      "auto_equip_filter": "",
+      "source": "zones/town-elvala/npcs.lua",
+      "target": "npc/humanoid_shalore_shalore_rune_master.png"
+    },
+    "npc/humanoid_thalore_berethh.png": {
+      "type": "humanoid",
+      "subtype": "thalore",
+      "name": "Berethh",
+      "autolevel": "archer",
+      "auto_equip_filter": "",
+      "source": "zones/keepsake-meadow/npcs.lua",
+      "target": "npc/humanoid_thalore_berethh.png"
+    },
+    "npc/humanoid_thalore_mindworm.png": {
+      "type": "humanoid",
+      "subtype": "thalore",
+      "name": "Mindworm",
+      "autolevel": "wildcaster",
+      "auto_equip_filter": "",
+      "source": "zones/noxious-caldera/npcs.lua",
+      "target": "npc/humanoid_thalore_mindworm.png"
+    },
+    "npc/humanoid_thalore_thalore.png": {
+      "type": "humanoid",
+      "subtype": "thalore",
+      "name": "thalore",
+      "autolevel": "",
+      "auto_equip_filter": "",
+      "source": "general/npcs/humanoid_random_boss.lua",
+      "target": "npc/humanoid_thalore_thalore.png"
+    },
+    "npc/humanoid_thalore_thalore_hunter.png": {
+      "type": "humanoid",
+      "subtype": "thalore",
+      "name": "thalore hunter",
+      "autolevel": "archer",
+      "auto_equip_filter": "",
+      "source": "zones/town-shatur/npcs.lua",
+      "target": "npc/humanoid_thalore_thalore_hunter.png"
+    },
+    "npc/humanoid_thalore_thalore_wilder.png": {
+      "type": "humanoid",
+      "subtype": "thalore",
+      "name": "thalore wilder",
+      "autolevel": "wildcaster",
+      "auto_equip_filter": "",
+      "source": "zones/town-shatur/npcs.lua",
+      "target": "npc/humanoid_thalore_thalore_wilder.png"
+    },
+    "npc/humanoid_thalore_ziguranth_summoner.png": {
+      "type": "humanoid",
+      "subtype": "thalore",
+      "name": "ziguranth summoner",
+      "autolevel": "wildcaster",
+      "auto_equip_filter": "",
+      "source": "general/npcs/ziguranth.lua",
+      "target": "npc/humanoid_thalore_ziguranth_summoner.png"
+    },
+    "npc/humanoid_unknown_spectator.png": {
+      "type": "humanoid",
+      "subtype": "",
+      "name": "spectator",
+      "autolevel": "",
+      "auto_equip_filter": "",
+      "source": "zones/ring-of-blood/npcs.lua",
+      "target": "npc/humanoid_human_spectator.png"
+    },
+    "npc/humanoid_yaech_blood_master.png": {
+      "type": "humanoid",
+      "subtype": "yaech",
+      "name": "Blood Master",
+      "autolevel": "warriorwill",
+      "auto_equip_filter": "",
+      "source": "zones/ring-of-blood/npcs.lua",
+      "target": "npc/humanoid_yaech_blood_master.png"
+    },
+    "npc/humanoid_yaech_murgol__the_yaech_lord.png": {
+      "type": "humanoid",
+      "subtype": "yaech",
+      "name": "Murgol, the Yaech Lord",
+      "autolevel": "wildcaster",
+      "auto_equip_filter": "Mindslayer",
+      "source": "zones/murgol-lair/npcs.lua",
+      "target": "npc/humanoid_yaech_murgol__the_yaech_lord.png"
+    },
+    "npc/humanoid_yaech_slaver.png": {
+      "type": "humanoid",
+      "subtype": "yaech",
+      "name": "slaver",
+      "autolevel": "warrior",
+      "auto_equip_filter": "",
+      "source": "zones/ring-of-blood/npcs.lua",
+      "target": "npc/humanoid_yaech_slaver.png"
+    },
+    "npc/humanoid_yaech_yaech_diver.png": {
+      "type": "humanoid",
+      "subtype": "yaech",
+      "name": "yaech diver",
+      "autolevel": "wildcaster",
+      "auto_equip_filter": "",
+      "source": "general/npcs/yaech.lua",
+      "target": "npc/humanoid_yaech_yaech_diver.png"
+    },
+    "npc/humanoid_yaech_yaech_hunter.png": {
+      "type": "humanoid",
+      "subtype": "yaech",
+      "name": "yaech hunter",
+      "autolevel": "wildcaster",
+      "auto_equip_filter": "",
+      "source": "general/npcs/yaech.lua",
+      "target": "npc/humanoid_yaech_yaech_hunter.png"
+    },
+    "npc/humanoid_yaech_yaech_mindslayer.png": {
+      "type": "humanoid",
+      "subtype": "yaech",
+      "name": "yaech mindslayer",
+      "autolevel": "wildcaster",
+      "auto_equip_filter": "",
+      "source": "general/npcs/yaech.lua",
+      "target": "npc/humanoid_yaech_yaech_mindslayer.png"
+    },
+    "npc/humanoid_yaech_yaech_psion.png": {
+      "type": "humanoid",
+      "subtype": "yaech",
+      "name": "yaech psion",
+      "autolevel": "wildcaster",
+      "auto_equip_filter": "",
+      "source": "general/npcs/yaech.lua",
+      "target": "npc/humanoid_yaech_yaech_psion.png"
+    },
+    "npc/humanoid_yeek_yeek_commoner_04.png": {
+      "type": "humanoid",
+      "subtype": "yeek",
+      "name": "tailor",
+      "autolevel": "wildcaster",
+      "auto_equip_filter": "",
+      "source": "zones/town-irkkk/npcs.lua",
+      "target": "npc/humanoid_yeek_yeek_commoner_04.png"
+    },
+    "npc/humanoid_yeek_yeek_commoner_06.png": {
+      "type": "humanoid",
+      "subtype": "yeek",
+      "name": "two hander weapons crafter",
+      "autolevel": "wildcaster",
+      "auto_equip_filter": "",
+      "source": "zones/town-irkkk/npcs.lua",
+      "target": "npc/humanoid_yeek_yeek_commoner_06.png"
+    },
+    "npc/humanoid_yeek_yeek_commoner_07.png": {
+      "type": "humanoid",
+      "subtype": "yeek",
+      "name": "tanner",
+      "autolevel": "wildcaster",
+      "auto_equip_filter": "",
+      "source": "zones/town-irkkk/npcs.lua",
+      "target": "npc/humanoid_yeek_yeek_commoner_07.png"
+    },
+    "npc/humanoid_yeek_yeek_commoner_08.png": {
+      "type": "humanoid",
+      "subtype": "yeek",
+      "name": "one hander weapons crafter",
+      "autolevel": "wildcaster",
+      "auto_equip_filter": "",
+      "source": "zones/town-irkkk/npcs.lua",
+      "target": "npc/humanoid_yeek_yeek_commoner_08.png"
+    },
+    "npc/humanoid_yeek_yeek_illusion.png": {
+      "type": "humanoid",
+      "subtype": "yeek",
+      "name": "yeek illusion",
+      "autolevel": "",
+      "auto_equip_filter": "",
+      "source": "zones/dreams/npcs.lua",
+      "target": "npc/humanoid_yeek_yeek_commoner_01.png"
+    },
+    "npc/humanoid_yeek_yeek_mindslayer.png": {
+      "type": "humanoid",
+      "subtype": "yeek",
+      "name": "yeek mindslayer",
+      "autolevel": "wildcaster",
+      "auto_equip_filter": "",
+      "source": "zones/town-irkkk/npcs.lua",
+      "target": "npc/humanoid_yeek_yeek_mindslayer.png"
+    },
+    "npc/humanoid_yeek_yeek_psionic.png": {
+      "type": "humanoid",
+      "subtype": "yeek",
+      "name": "gem crafter",
+      "autolevel": "wildcaster",
+      "auto_equip_filter": "",
+      "source": "zones/town-irkkk/npcs.lua",
+      "target": "npc/humanoid_yeek_yeek_psionic.png"
+    },
+    "npc/humanoid_yeek_yeek_summoner.png": {
+      "type": "humanoid",
+      "subtype": "yeek",
+      "name": "natural infusions",
+      "autolevel": "wildcaster",
+      "auto_equip_filter": "",
+      "source": "zones/town-irkkk/npcs.lua",
+      "target": "npc/humanoid_yeek_yeek_summoner.png"
+    },
+    "npc/humanoid_yeek_yeek_wayist.png": {
+      "type": "humanoid",
+      "subtype": "yeek",
+      "name": "Yeek Wayist",
+      "autolevel": "wildcaster",
+      "auto_equip_filter": "",
+      "source": "zones/halfling-ruins/npcs.lua",
+      "target": "npc/humanoid_yeek_yeek_wayist.png"
+    },
+    "npc/naga_myrmidon.png": {
+      "type": "humanoid",
+      "subtype": "naga",
+      "name": "naga myrmidon",
+      "autolevel": "warrior",
+      "auto_equip_filter": "",
+      "source": "general/npcs/naga.lua",
+      "target": "npc/naga_myrmidon.png"
+    },
+    "npc/naga_psyren.png": {
+      "type": "humanoid",
+      "subtype": "naga",
+      "name": "naga psyren",
+      "autolevel": "wildcaster",
+      "auto_equip_filter": "",
+      "source": "general/npcs/naga.lua",
+      "target": "npc/naga_psyren.png"
+    },
+    "npc/naga_tide_huntress.png": {
+      "type": "humanoid",
+      "subtype": "naga",
+      "name": "naga tide huntress",
+      "autolevel": "warriormage",
+      "auto_equip_filter": "",
+      "source": "general/npcs/naga.lua",
+      "target": "npc/naga_tide_huntress.png"
+    },
+    "npc/woman_redhair_naked.png": {
+      "type": "humanoid",
+      "subtype": "elf",
+      "name": "Acolyte of the Sect of Kryl-Feijan",
+      "autolevel": "caster",
+      "auto_equip_filter": "",
+      "source": "zones/crypt-kryl-feijan/npcs.lua",
+      "target": "npc/woman_redhair_naked.png"
+    }
+  }
+}

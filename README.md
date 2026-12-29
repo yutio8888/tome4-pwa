@@ -1,0 +1,54 @@
+# ToME4 PWA · Open Art
+
+[开始游戏](https://yutio8888.github.io/tome4-pwa/) · [Open Art v1](https://github.com/yutio8888/tome4-pwa/releases/tag/open-art-v1) · [Pages 构建记录](https://github.com/yutio8888/tome4-pwa/actions/workflows/pages.yml)
+
+这是基于 T-Engine4 和 Tales of Maj’Eyal 1.7.6 的非官方网页移植。游戏在浏览器里以 WebAssembly 和 WebGL 2 运行，支持简体中文、键鼠和触屏。在「存档」中点击「下载离线包」，显示就绪后可以在同一浏览器离线游玩。网页底部提供与当前部署对应的源码下载。
+
+## 游玩和存档
+
+- 桌面端按 **F11** 切换浏览器全屏。按 **F9** 或点击全屏工具栏的「菜单」打开菜单或返回。窗口模式也可按 **Esc**。部分浏览器会优先用 Esc 退出全屏。
+- 在「画面」中分别调整渲染分辨率和界面大小。方向键或小键盘移动，**Z** 自动探索，**Ctrl + S** 保存游戏。
+- 存档存放在当前浏览器的站点数据中。换域名、换设备或清理浏览器前，请先保存游戏，在「存档」中下载角色备份，再到新站的主菜单导入。扩展文件需要另行保留。
+- 可以在本机导入自己有权使用的扩展。部分扩展会执行 Lua 代码，请只导入可信文件，并先备份角色。
+
+## 源码和资源边界
+
+本镜像从一次独立的源码快照开始。Git 保存引擎、游戏逻辑、地图定义、网页端代码、生成与测试工具和许可说明。原版图片、音乐、音效、字体、玩家数据以及编译产物均不入库。`gfx` 下保留了 Lua、着色器及许可文本。文件名和资源路由供游戏逻辑使用。
+
+- [Open Art v1](https://github.com/yutio8888/tome4-pwa/releases/download/open-art-v1/open-art-v1.tar.gz) 单独发布，提供 3,424 张替代图块和图标、PWA 图标及相应的素材来源与许可。构建时按 SHA-256 核验整个归档，再按[逐文件清单](tools/open-art/asset_manifest.json)核对图块。缓存命中时也会重新检查。
+- [资源加载器](web/media.py)从 Debian 的上游源包取得文泉驿微米黑。[界面生成器](web/ui.py)绘制控件和背景，[音效代码](web/effects.js)在浏览器中即时合成音效。网页不附带背景音乐。
+- [源码检查](web/tests/source_only.py)从 Git 暂存区读取实际文件内容。[打包脚本](web/pack.py)仅接收允许的源码类型和经检查或生成的资源。[发布脚本](web/public.py)从文件清单生成静态站点及对应源码包。
+
+Open Art v1 的 SHA-256 为 `b7aad98d3da6a17afc57c0603e92c1d424e0e228a2a7ac29fef792f6a6f461a2`。
+
+## 本地构建
+
+在 Linux 上准备 Bash、curl、tar、sha256sum、CMake、Ninja、Python 3.12+ 和 [Emscripten SDK](https://emscripten.org/docs/getting_started/downloads.html) 7.0.5。在已激活 SDK 的终端中，从仓库根目录执行以下命令。
+
+```sh
+python3 -m venv build/venv
+build/venv/bin/python -m pip install Pillow==13.0.0
+env PATH="$PWD/build/venv/bin:$PATH" JOBS=4 ./web/build.sh
+python3 -B web/serve.py
+```
+
+打开 <http://127.0.0.1:8765/>。首次构建会下载依赖，无需原版游戏安装目录。[依赖脚本](web/deps.sh)和资源加载器记录下载地址及校验值。归档缓存位于 `build/deps/web/archive/`。本仓库的构建和验证目标是 Web，原生平台的工程文件及独立素材制作工具可能需要额外输入。
+
+## 测试和发布
+
+在同一终端中运行以下命令。JavaScript 单元测试还需要 Node.js 22 或更新版本。
+
+```sh
+python3 -B web/tests/source_only.py
+python3 -B -m unittest discover -s tests/renderer -p 'test_renderer_audit.py'
+node --test web/tests/*.test.cjs
+python3 -B web/package.py
+env PATH="$PWD/build/venv/bin:$PATH" python3 -B web/public.py --pages
+env PATH="$PWD/build/venv/bin:$PATH" python3 -B -m unittest discover -s web/tests -p 'test_*.py'
+```
+
+[GitHub Actions](.github/workflows/pages.yml) 在 `main` 更新时执行检查和构建。首次建库后，先创建资源 Release，将 Pages 来源设为 GitHub Actions，再手动运行一次工作流。部署仅上传 `build/web/public/<版本号>/` 内的静态文件。可在构建日志中核对各文件的 SHA-256。更新资源时，请创建新版本 Release 并在同一源码变更中更新清单和校验值。
+
+## 许可与署名
+
+引擎、游戏和本移植的代码遵循 [GNU GPL v3](COPYING) 及各源文件中的声明。第三方库保留各自许可。请参阅[原作者和贡献者](CREDITS)、[媒体说明](COPYING-MEDIA)、[Open Art 许可](game/modules/tome/data/gfx/open_art/LICENSE.txt)和[素材署名](game/modules/tome/data/gfx/open_art/CREDITS.txt)。Open Art 混合使用 GPL、CC BY、OGA-BY 和 CC0 等许可，具体以逐文件清单为准。[原游戏媒体条款](https://te4.org/license)另行适用。

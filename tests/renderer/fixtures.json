@@ -1,0 +1,2372 @@
+{
+  "fixtures": [
+    {
+      "comparison": "exact-programmatic-rgba8",
+      "contract_ids": [
+        "LC-FR-03",
+        "LC-RT-08",
+        "LC-ST-07",
+        "LC-TX-01",
+        "LC-TX-02",
+        "LC-TX-05",
+        "LC-TX-06",
+        "LC-TX-07",
+        "LC-TX-08",
+        "LC-TX-10",
+        "LC-TX-11",
+        "LC-TX-12"
+      ],
+      "evidence": {
+        "expected_hash_64x64": "f9825e698c703ba5",
+        "runner": "te4-renderer-opengl-pixeltest",
+        "source": "tests/renderer_opengl_pixel_test.c"
+      },
+      "id": "r05-opengl-quad-texture-upload",
+      "status": "recorded"
+    },
+    {
+      "comparison": "trace-and-exact-programmatic-rgba8",
+      "contract_ids": [
+        "LC-RT-08",
+        "LC-TX-02",
+        "LC-TX-06",
+        "LC-TX-10",
+        "LC-TX-11",
+        "LC-TX-13"
+      ],
+      "evidence": {
+        "expected_candidate_attachment_hash_2x2": "7d82fff8ba4f71d8",
+        "expected_candidate_total_draws": 2,
+        "expected_unmirrored_authoritative": false,
+        "expected_unmirrored_native_draws": 1,
+        "expected_window_renderer_commands": 2,
+        "expected_window_total_draws": 1,
+        "runner": "bin/Debug/t-engine --renderer-lua-facade-selftest --no-web",
+        "scope": "real-production-lua-same-call-surface-upload-and-draw",
+        "source": "src/core_lua.c + tests/renderer_lua_facade_selftest.c"
+      },
+      "id": "r05b-lua-surface-update-draw",
+      "status": "recorded"
+    },
+    {
+      "comparison": "exact-programmatic-rgba8",
+      "contract_ids": [
+        "LC-RT-01",
+        "LC-RT-02",
+        "LC-RT-03",
+        "LC-RT-06",
+        "LC-RT-07",
+        "LC-RT-08",
+        "LC-RT-09"
+      ],
+      "evidence": {
+        "active_pass_barrier_order": "BEBEUBERBDE",
+        "expected_hash_8x6": "48fcc7588f914ec5",
+        "nested_parent_child_order": "BDEBDEBDE",
+        "runner": "te4-renderer-opengl-pixeltest",
+        "scope": "graphics-core-and-opengl-backend-only",
+        "source": "tests/renderer_opengl_pixel_test.c"
+      },
+      "id": "r09a-opengl-offscreen-pass",
+      "status": "recorded"
+    },
+    {
+      "comparison": "trace-and-exact-programmatic-rgba8",
+      "contract_ids": [
+        "LC-MP-05",
+        "LC-MP-06",
+        "LC-RT-08"
+      ],
+      "evidence": {
+        "expected_map_helper_trace": "BEBDEBERBE",
+        "expected_parent_hash_8x6": "48fcc7588f914ec5",
+        "runner": "te4-renderer-opengl-pixeltest + te4-renderer-selftest",
+        "scope": "compat-helper-and-c-facade-glue-no-lua-vm-dispatch",
+        "source": "src/renderer/compat/legacy_map_target.c"
+      },
+      "id": "r08b-map-target-core-slice",
+      "status": "recorded"
+    },
+    {
+      "comparison": "trace-and-exact-programmatic-rgba8",
+      "contract_ids": [
+        "LC-MP-05",
+        "LC-MP-06",
+        "LC-RT-08"
+      ],
+      "evidence": {
+        "expected_fallback_profiles": [
+          "dynamic-legacy-glsl-custom-shader",
+          "texture0-marked-3d"
+        ],
+        "expected_hash_2x2": "7d82fff8ba4f71d8",
+        "expected_renderer_commands_immediate_sample": 1,
+        "runner": "bin/Debug/t-engine --renderer-lua-facade-selftest --no-web",
+        "scope": "real-production-lua-vm-narrow-map-facade",
+        "source": "tests/renderer_lua_facade_selftest.c"
+      },
+      "id": "r08b-lua-map-facade",
+      "status": "recorded"
+    },
+    {
+      "comparison": "trace-and-exact-programmatic-rgba8",
+      "contract_ids": [
+        "LC-RT-01",
+        "LC-RT-02",
+        "LC-RT-03"
+      ],
+      "evidence": {
+        "expected_facade_trace": "BEBEBE",
+        "expected_hash_5x4": "77dfd64d377a692d",
+        "runner": "te4-renderer-opengl-pixeltest + te4-renderer-selftest",
+        "scope": "companion-lifecycle-and-c-facade-no-lua-vm-use-scope",
+        "source": "src/renderer/compat/legacy_fbo_companion.c"
+      },
+      "id": "r09b-fbo-companion-core-slice",
+      "status": "recorded"
+    },
+    {
+      "comparison": "trace-and-exact-programmatic-rgba8",
+      "contract_ids": [
+        "LC-RT-01",
+        "LC-RT-02",
+        "LC-RT-03"
+      ],
+      "evidence": {
+        "expected_matched_scope_trace": "UBDEBE",
+        "expected_recursive_scope_trace": "UBDEBEBEBE",
+        "expected_resolved_scope_hash_4x2": "5f7f2c09c9ec1745",
+        "expected_unmatched_scope_trace": "UBDEBEBE",
+        "runner": "te4-renderer-opengl-pixeltest + te4-renderer-selftest",
+        "scope": "compatibility-transaction-resolver-core-and-opengl",
+        "source": "src/renderer/compat/legacy_fbo_scope.c"
+      },
+      "id": "r09c-fbo-scope-transaction",
+      "status": "recorded"
+    },
+    {
+      "comparison": "trace-and-exact-programmatic-rgba8",
+      "contract_ids": [
+        "LC-RT-01",
+        "LC-RT-02",
+        "LC-RT-03"
+      ],
+      "evidence": {
+        "expected_authoritative_hash_2x2": "7e00fff8babab6eb",
+        "expected_custom_shader_destination_authoritative": false,
+        "expected_unmatched_native_authoritative": false,
+        "runner": "bin/Debug/t-engine --renderer-lua-facade-selftest --no-web",
+        "scope": "real-production-lua-vm-fbo-authority-transaction",
+        "source": "tests/renderer_lua_facade_selftest.c"
+      },
+      "id": "r09c-lua-fbo-scope",
+      "status": "recorded"
+    },
+    {
+      "comparison": "trace-and-exact-programmatic-rgba8",
+      "contract_ids": [
+        "LC-RT-03",
+        "LC-RT-04",
+        "LC-RT-06"
+      ],
+      "evidence": {
+        "expected_authoritative_hash_2x2": "7e00fff8babab6eb",
+        "expected_authoritative_window_exact_pixels": true,
+        "expected_nested_parent_hash_4x2": "0dde86c3a21f08d3",
+        "expected_nested_sample_backend_and_native_draws": 6,
+        "expected_non_authoritative_renderer_commands_fbo_to_screen": 0,
+        "expected_renderer_commands_authoritative_fbo_to_screen": 1,
+        "expected_renderer_commands_custom_shader_fbo_to_screen": 0,
+        "expected_top_level_total_draws": 1,
+        "expected_resolved_blend_modes": [
+          "replace",
+          "normal"
+        ],
+        "normal_blend_pixel_scope": "opaque-and-translucent-source-exact-rgba",
+        "runner": "te4-renderer-selftest + bin/Debug/t-engine --renderer-lua-facade-selftest --no-web",
+        "scope": "authoritative-single-attachment-default-shader-fbo-sampling",
+        "source": "tests/renderer_context_selftest.c + tests/renderer_lua_facade_selftest.c"
+      },
+      "id": "r09d-lua-fbo-sampling",
+      "status": "recorded"
+    },
+    {
+      "comparison": "trace-and-exact-decoded-rgba8",
+      "contract_ids": [
+        "LC-RT-07",
+        "LC-RT-08"
+      ],
+      "evidence": {
+        "expected_active_parent_hash_4x2": "0dde86c3a21f08d3",
+        "expected_active_parent_renderer_and_native_draws": 4,
+        "expected_authoritative_png_hash_2x2": "7e00fff8babab6eb",
+        "expected_authoritative_renderer_readback_commands": 1,
+        "expected_custom_shader_renderer_readback_commands": 0,
+        "expected_non_authoritative_renderer_readback_commands": 0,
+        "expected_png_color_type": 2,
+        "expected_png_has_alpha": false,
+        "expected_native_png_fallback_orientation": "exact-asymmetric-top-left",
+        "fallback_profiles": [
+          "unmatched-native-producer",
+          "dynamic-legacy-glsl-custom-shader-producer"
+        ],
+        "runner": "te4-renderer-selftest + bin/Debug/t-engine --renderer-lua-facade-selftest --no-web",
+        "scope": "authoritative-single-attachment-fbo-png-and-active-parent-observation",
+        "source": "src/renderer/compat/legacy_fbo_companion.c + tests/renderer_lua_facade_selftest.c"
+      },
+      "id": "r09e-lua-fbo-png-readback",
+      "status": "recorded"
+    },
+    {
+      "comparison": "trace-and-exact-decoded-rgba8",
+      "contract_ids": [
+        "LC-FR-07",
+        "LC-RT-07",
+        "LC-RT-08"
+      ],
+      "evidence": {
+        "expected_active_command_order": "CW",
+        "expected_active_pass_command_order": "BEWBE",
+        "expected_legacy_bottom_up_hash_64x64": "f9825e698c703ba5",
+        "expected_legacy_only_png_hash_2x2": "7e00fff8babab6eb",
+        "expected_legacy_only_renderer_commands": 0,
+        "expected_lua_idle_png_hash_2x2": "7e00fff8babab6eb",
+        "expected_lua_idle_returns_context_idle": true,
+        "expected_lua_png_color_type": 2,
+        "expected_lua_png_has_alpha": false,
+        "expected_lua_png_hash_2x2": "7e00fff8babab6eb",
+        "expected_lua_renderer_draws": 0,
+        "expected_lua_renderer_readback_commands": 1,
+        "expected_top_down_hash_64x64": "a58558030248fba5",
+        "fallback_gate": [
+          "window-and-drawable-extent-mismatch",
+          "active-legacy-fbo",
+          "out-of-bounds-rect",
+          "missing-renderer-context"
+        ],
+        "runner": "te4-renderer-selftest + te4-renderer-opengl-pixeltest + bin/Debug/t-engine --renderer-lua-facade-selftest --no-web",
+        "scope": "resolved-window-1-to-1-synchronous-screenshot-and-precommand-native-fallback",
+        "source": "src/core_lua.c + src/renderer/backend/opengl/opengl_backend.c + tests/renderer_context_selftest.c + tests/renderer_opengl_pixel_test.c + tests/renderer_lua_facade_selftest.c"
+      },
+      "id": "r10a-window-screenshot-readback",
+      "status": "recorded"
+    },
+    {
+      "comparison": "exact-headless-object-model",
+      "contract_ids": [
+        "LC-SH-10"
+      ],
+      "evidence": {
+        "expected_backend_abi_change": false,
+        "expected_clone_program_identity": "shared-immutable-artifact",
+        "expected_clone_value_identity": "deep-copied-current-reset-and-presence",
+        "expected_native_gpu_symbols": 0,
+        "expected_sampler_state": "logical-texture-unit-only",
+        "runner": "te4-renderer-selftest",
+        "scope": "core-only-shader-artifact-instance-ownership-no-lua-or-backend-materialization",
+        "source": "src/renderer/shader.c + tests/renderer_context_selftest.c"
+      },
+      "id": "r11a-shader-object-model",
+      "status": "recorded"
+    },
+    {
+      "comparison": "headless-lifecycle-and-opengl-compile-link",
+      "contract_ids": [
+        "LC-SH-12"
+      ],
+      "evidence": {
+        "expected_artifact_pointer_retained_by_backend": false,
+        "expected_custom_pipeline_drawable": false,
+        "expected_failed_handle": "null",
+        "expected_failed_retirements": 0,
+        "expected_invalid_glsl_diagnostic": true,
+        "expected_valid_legacy_glsl_link": true,
+        "runner": "te4-renderer-selftest + te4-renderer-opengl-pixeltest",
+        "scope": "context-owned-shader-program-materialization-with-pre-draw-gate",
+        "source": "src/renderer/renderer.c + src/renderer/backend/opengl/opengl_backend.c + tests/renderer_context_selftest.c + tests/renderer_opengl_pixel_test.c"
+      },
+      "id": "r11b1-shader-program-materialization",
+      "status": "recorded"
+    },
+    {
+      "comparison": "headless-lifecycle-and-opengl-dependency",
+      "contract_ids": [
+        "LC-SH-09"
+      ],
+      "evidence": {
+        "expected_custom_pipeline_constructible": true,
+        "expected_custom_pipeline_drawable": false,
+        "expected_draw_status": "unsupported-before-command-append",
+        "expected_owner_release_invalidates_public_handle": true,
+        "expected_retirement_order": [
+          "pipeline",
+          "shader-program"
+        ],
+        "expected_shutdown_retirement_order": [
+          "pipeline",
+          "shader-program"
+        ],
+        "runner": "te4-renderer-selftest + te4-renderer-opengl-pixeltest + bin/Debug/t-engine --renderer-lua-facade-selftest --no-web",
+        "scope": "custom-pipeline-shader-program-strong-dependency-with-draw-gate",
+        "source": "src/renderer/resource.c + src/renderer/renderer.c + src/renderer/backend/opengl/opengl_backend.c + tests/renderer_context_selftest.c + tests/renderer_opengl_pixel_test.c"
+      },
+      "id": "r11b2a-pipeline-program-dependency",
+      "status": "recorded"
+    },
+    {
+      "comparison": "exact-headless-contract-and-opengl-pixel",
+      "contract_ids": [
+        "LC-SH-04",
+        "LC-SH-06",
+        "LC-SH-08",
+        "LC-SH-09",
+        "LC-SH-11"
+      ],
+      "evidence": {
+        "expected_backend_abi": 10,
+        "expected_builtin_payload_status": "invalid-argument",
+        "expected_command_payload_ownership": "independent-refcount-retain",
+        "expected_custom_draw_status": "ok-only-with-matching-payload-and-exact-bindings",
+        "expected_non_identity_texture_view_status": "unsupported-until-wrapper-lowering",
+        "expected_opengl_fnv1a64": "10e65762d0e55085",
+        "expected_payload_pointer_to_artifact_or_instance": false,
+        "expected_payload_precedence": [
+          "deterministic-zero",
+          "instance-current",
+          "optional-reset",
+          "ordered-draw-overrides-last-wins"
+        ],
+        "expected_sampler3d_status": "unsupported-until-3d-texture-core",
+        "expected_sampler_binding_set": "exact-distinct-logical-units",
+        "expected_texture_dimension_check": true,
+        "runner": "te4-renderer-selftest + te4-renderer-opengl-pixeltest + bin/Debug/t-engine --renderer-lua-facade-selftest --no-web",
+        "scope": "core-backend-custom-shader-draw-preproof-no-production-lua-authority",
+        "source": "src/renderer/shader.c + src/renderer/command_stream.c + src/renderer/renderer.c + src/renderer/backend/opengl/opengl_backend.c + tests/renderer_context_selftest.c + tests/renderer_opengl_pixel_test.c"
+      },
+      "id": "r11b2b-immutable-shader-draw-payload",
+      "status": "recorded"
+    },
+    {
+      "comparison": "exact-headless-lifecycle-and-production-lua-rgba8",
+      "contract_ids": [
+        "LC-SH-03",
+        "LC-SH-04",
+        "LC-SH-09",
+        "LC-SH-10",
+        "LC-SH-11"
+      ],
+      "evidence": {
+        "expected_context_recreation": "same-cpu-artifact-and-values-new-opaque-handle",
+        "expected_draw_local_status": "legacy-fallback-until-r11c2",
+        "expected_fragment_only_vertex": "versioned-fixed-function-compatibility-stage",
+        "expected_lua_custom_draws": 1,
+        "expected_lua_native_duplicate_draws": 0,
+        "expected_lua_renderer_commands": 1,
+        "expected_lua_rgba8_bottom_up": [
+          0,
+          0,
+          255,
+          255,
+          0,
+          0,
+          255,
+          255,
+          0,
+          0,
+          0,
+          255,
+          0,
+          0,
+          0,
+          255
+        ],
+        "expected_lua_rgba8_fnv1a64": "1a9a854c1bae89e1",
+        "expected_sampler3d_fallback_native_draws": 1,
+        "expected_sampler3d_renderer_commands": 0,
+        "expected_selection_ownership": "companion-retains-instance-independent-of-lua-userdata",
+        "manifest_status": "r12a-source-declaration-manifest-for-supported-sources",
+        "reflection_limit": "driver-active-uniforms-only-for-r12a-native-only-fallback",
+        "runner": "te4-renderer-selftest + bin/Debug/t-engine --renderer-lua-facade-selftest --no-web",
+        "scope": "persistent-manual-use-fragment-only-mirrored-2d-texture",
+        "source": "src/renderer/compat/legacy_shader_companion.c + src/shaders.c + src/renderer/compat/legacy_texture_draw.c + tests/renderer_context_selftest.c + tests/renderer_lua_facade_selftest.c"
+      },
+      "id": "r11c1-lua-persistent-shader-companion",
+      "status": "recorded"
+    },
+    {
+      "comparison": "exact-headless-source-abi-and-production-lua-optimized-out-no-op",
+      "contract_ids": [
+        "LC-SH-05",
+        "LC-SH-06",
+        "LC-SH-07"
+      ],
+      "evidence": {
+        "expected_abi_hash": "deterministic-across-stage-input-order",
+        "expected_cross_stage_merge": "same-name-type-array-shape-with-exact-stage-mask",
+        "expected_diagnostics": "original-source-name-stage-line-column-no-partial-manifest",
+        "expected_manifest_version_at_r12a_checkpoint": 1,
+        "expected_native_only_gates": [
+          "conditional-uniform",
+          "macro-or-include-directive",
+          "source-initializer",
+          "unsupported-type",
+          "reserved-_tome_-identifier"
+        ],
+        "expected_optimized_out_driver_location": -1,
+        "expected_optimized_out_lua_method": "uniOptimizedOut",
+        "expected_optimized_out_visual_change": false,
+        "expected_program_artifact_manifest_ownership": "retained-and-source-provenance-checked",
+        "expected_scalar_array1_distinction": true,
+        "expected_supported_types": [
+          "float",
+          "vec2",
+          "vec3",
+          "vec4",
+          "mat3",
+          "mat4",
+          "sampler2D",
+          "sampler3D"
+        ],
+        "expected_visual_hash_2x2_bottom_up": "1a9a854c1bae89e1",
+        "runner": "te4-renderer-selftest + bin/Debug/t-engine --renderer-lua-facade-selftest --no-web",
+        "scope": "r12a-unconditional-literal-declaration-manifest-not-normalizer-or-std140",
+        "source": "src/renderer/shader_manifest.c + src/renderer/shader.c + src/shaders.c + tests/renderer_context_selftest.c + tests/renderer_lua_facade_selftest.c"
+      },
+      "id": "r12a-source-declaration-manifest",
+      "status": "recorded"
+    },
+    {
+      "comparison": "exact-headless-preprocessor-target-abi-and-production-lua-method-set",
+      "contract_ids": [
+        "LC-SH-05",
+        "LC-SH-06",
+        "LC-SH-07"
+      ],
+      "evidence": {
+        "expected_canonical_order": "logical-name-order-filtered-independently-per-stage",
+        "expected_cross_stage_target": "same-logical-uniform-may-have-different-vertex-and-fragment-offsets",
+        "expected_external_define_order_independent": true,
+        "expected_external_define_raw_opengl_gate": "unsupported-until-r12c-normalized-source",
+        "expected_failure_atomicity": "no-partial-manifest",
+        "expected_manifest_version": 2,
+        "expected_native_only_gates": [
+          "function-like-or-continued-or-structural-macro",
+          "defined-redefinition-or-macro-generated-defined",
+          "active-include-or-error",
+          "source-initializer",
+          "unsupported-type",
+          "reserved-_tome_-identifier"
+        ],
+        "expected_preprocessor": "stage-local-object-macros-conditionals-defined-undef-checked-signed64-array-expressions",
+        "expected_preprocessor_hash": "sorted-immutable-external-define-configuration",
+        "expected_resource_limits": {
+          "aggregate_logical_uniform_elements": 262144,
+          "expression_steps": 65536,
+          "per_stage_uniform_block_bytes": 1048576
+        },
+        "expected_production_inactive_lua_method": "uniShouldNotExist-absent",
+        "expected_production_lua_methods": [
+          "uniOptimizedOut",
+          "uniMacroArray"
+        ],
+        "expected_sampler_value_target": "absent",
+        "expected_std140": {
+          "block_alignment": 16,
+          "float_array_stride": 16,
+          "mat3_matrix_stride": 16,
+          "mat3_size": 48,
+          "mat4_size": 64,
+          "non_array_vec3_size": 12,
+          "slot": 0
+        },
+        "expected_target_abi_version": 1,
+        "expected_visual_hash_2x2_bottom_up": "1a9a854c1bae89e1",
+        "runner": "te4-renderer-selftest + bin/Debug/t-engine --renderer-lua-facade-selftest --no-web",
+        "scope": "r12b-declaration-preprocessing-and-target-abi-not-executable-normalization",
+        "source": "src/renderer/shader_manifest.c + src/renderer/backend/opengl/opengl_backend.c + tests/renderer_context_selftest.c + tests/renderer_lua_facade_selftest.c + tests/renderer_opengl_pixel_test.c"
+      },
+      "id": "r12b-preprocessor-target-abi",
+      "status": "recorded"
+    },
+    {
+      "comparison": "exact-headless-normalized-artifact-and-corpus-json",
+      "contract_ids": [
+        "LC-SH-05",
+        "LC-SH-06",
+        "LC-SH-07"
+      ],
+      "evidence": {
+        "expected_addon_sample": {
+          "normalized": 1,
+          "total": 1
+        },
+        "expected_artifact_ownership": "normalized-program-retains-exact-manifest-and-source-graph",
+        "expected_binding_layout_version": 1,
+        "expected_builtin_mapping": "generated-mvp-in-vertex-slot0-after-logical-manifest-members",
+        "expected_coordinate_semantics_version": 1,
+        "expected_failure_atomicity": "no-partial-normalized-program",
+        "expected_interface_mapping": "explicit-generated-and-custom-name-type-stage-direction-location-targets",
+        "expected_macro_profile": "safe-function-and-continued-macros-with-global-declaration-and-integer-use-gates",
+        "expected_normalizer_version": 2,
+        "observed_release_present": {
+          "coordinate_gate": 11,
+          "normalized": 66,
+          "total": 82,
+          "unsupported_extension": 5
+        },
+        "expected_sampler_sets": {
+          "fragment": 2,
+          "vertex": 0
+        },
+        "expected_source_map": "generated-or-original-source-byte-line-column",
+        "coordinate_gate_closed_by": "r13b-fragment-coordinate-compatibility",
+        "extension_gate_closed_by": "r13a-gpu-shader4-extension-lowering",
+        "texture3d_runtime_closed_by": "r13c1-texture3d-runtime-resource",
+        "sampler_array_gate_closed_by": "r13c2-sampler-array-portable-resource-abi",
+        "expected_tracked_core": {
+          "coordinate_gate": 8,
+          "normalized": 62,
+          "total": 75,
+          "unsupported_extension": 5
+        },
+        "remaining_gates": [
+          "runtime-sdl-gpu-compiler-artifact-consumption"
+        ],
+        "runner": "te4-renderer-selftest + python3 -m unittest discover -s tests/renderer -p test_*.py",
+        "scope": "r12c-token-normalization-source-map-resource-metadata-and-scoped-real-probe-report",
+        "source": "src/renderer/shader_normalizer.c + src/renderer/shader_manifest.c + tools/renderer-shader-profile/shader_profile_report.py + tests/renderer_context_selftest.c"
+      },
+      "id": "r12c-legacy-normalizer",
+      "status": "recorded"
+    },
+    {
+      "comparison": "exact-host-artifact-and-portable-corpus",
+      "contract_ids": [
+        "LC-SH-05",
+        "LC-SH-06",
+        "LC-SH-07",
+        "LC-SH-16"
+      ],
+      "evidence": {
+        "artifact_publication": "atomic-hash-verified-bundle-with-explicit-corrupt-cache-quarantine",
+        "compiler_pipeline": "normalized-glsl-to-glslang-to-spirv-val-to-sdl-shadercross-msl",
+        "declared_vs_active_resources": "normalizer-declared-slot-span-plus-optimizer-active-reflection-subset",
+        "expected_addon_sample": {
+          "compiled": 1,
+          "total": 1
+        },
+        "expected_dormant_source_compilation": [
+          "game/modules/tome/data/gfx/shaders/cloud_anim.vert",
+          "game/modules/tome/data/gfx/shaders/resources.vert"
+        ],
+        "expected_tracked_core": {
+          "compiled": 62,
+          "coordinate_gate": 8,
+          "total": 75,
+          "unsupported_extension": 5
+        },
+        "coordinate_gate_closed_by": "r13b-fragment-coordinate-compatibility",
+        "host_boundary": "no-sdl3-or-compiler-library-linked-into-the-sdl2-engine",
+        "expected_diagnostic_mapping": "source-string-zero-to-original-and-source-string-one-to-generated-with-generated-errors-failing-corpus",
+        "expected_paired_stage_interface": "pulse-float2-location-2-vertex-output-equals-fragment-input",
+        "extension_gate_closed_by": "r13a-gpu-shader4-extension-lowering",
+        "sampler_array_gate_closed_by": "r13c2-sampler-array-portable-resource-abi",
+        "verified_host_platform": "darwin-arm64",
+        "paired_addon_interface": "real-compiler-validated-custom-vertex-to-fragment-pulse-varying",
+        "observed_release_present": {
+          "compiled": 66,
+          "coordinate_gate": 11,
+          "total": 82,
+          "unsupported_extension": 5
+        },
+        "remaining_gates": [
+          "linux-and-windows-host-toolchain-package-provenance",
+          "runtime-sdl-gpu-compiler-artifact-consumption"
+        ],
+        "reproducibility": "two-clean-output-bundles-byte-identical-per-accepted-source",
+        "runner": "python3 -m unittest discover -s tests/renderer -p test_*.py with optional TE4_SHADER_TOOLCHAIN",
+        "scope": "r12d-pinned-offline-host-toolchain-provenance-reflection-and-compiler-corpus",
+        "source": "tools/shaderc + tools/renderer-shader-profile/shader_profile_probe.c + tests/renderer/baseline/shader-compilation-*.json"
+      },
+      "id": "r12d-offline-shader-toolchain",
+      "status": "recorded"
+    },
+    {
+      "comparison": "exact-normalizer-v3-extension-lowering-and-real-compiler-corpus",
+      "contract_ids": [
+        "LC-SH-01",
+        "LC-SH-12"
+      ],
+      "evidence": {
+        "accepted_extension": "GL_EXT_gpu_shader4-colon-enable-only",
+        "coordinate_gate_closed_by": "r13b-fragment-coordinate-compatibility",
+        "coordinate_semantics_version": 1,
+        "directive_lowering": "blank-exact-directive-bytes-preserve-newlines-and-original-source-map",
+        "expected_addon_sample": {
+          "compiled": 1,
+          "total": 1
+        },
+        "expected_fail_closed": [
+          "different-extension-name",
+          "gpu-shader4-require-warn-or-disable",
+          "malformed-extension-directive"
+        ],
+        "expected_tracked_core": {
+          "compiled": 67,
+          "coordinate_gate": 8,
+          "total": 75
+        },
+        "lowered_tracked_sources": [
+          "game/modules/tome/data/gfx/shaders/moving_transparency.frag",
+          "game/modules/tome/data/gfx/shaders/resources.frag",
+          "game/modules/tome/data/gfx/shaders/resources2.frag",
+          "game/modules/tome/data/gfx/shaders/shadow_simulacrum.frag",
+          "game/modules/tome/data/gfx/shaders/sun.frag"
+        ],
+        "normalizer_version": 3,
+        "observed_release_present": {
+          "compiled": 71,
+          "coordinate_gate": 11,
+          "total": 82
+        },
+        "original_game_shader_sources_modified": false,
+        "preserved_core_syntax": "signed-int-shift-xor-and-bitwise-and-in-modern-glsl-450",
+        "texture3d_runtime_closed_by": "r13c1-texture3d-runtime-resource",
+        "sampler_array_gate_closed_by": "r13c2-sampler-array-portable-resource-abi",
+        "remaining_gates": [
+          "sdl-gpu-gpu-shader4-cross-backend-pixel-parity",
+          "linux-and-windows-host-toolchain-package-provenance",
+          "runtime-sdl-gpu-compiler-artifact-consumption"
+        ],
+        "runner": "te4-renderer-selftest + normalization/compiler corpus checks with pinned Darwin-arm64 toolchain",
+        "scope": "r13a-exact-gpu-shader4-enable-compatibility-lowering",
+        "source": "src/renderer/shader_normalizer.c + tests/renderer_context_selftest.c + tests/renderer/baseline/shader-*.json"
+      },
+      "id": "r13a-gpu-shader4-extension-lowering",
+      "status": "recorded"
+    },
+    {
+      "comparison": "exact-normalizer-v4-coordinate-v2-target-aware-fragcoord-lowering",
+      "contract_ids": [
+        "LC-SH-01",
+        "LC-SH-12",
+        "LC-SH-15"
+      ],
+      "evidence": {
+        "coordinate_formula": "legacy-fragcoord-equals-modern-x-target-height-minus-modern-y-modern-z-modern-w",
+        "coordinate_semantics_version": 2,
+        "compiler_input_builtin_metadata": "canonical-kind-stage-slot-offset-size-alignment-stride-validated-and-cache-keyed",
+        "expected_addon_sample": {
+          "compiled": 1,
+          "total": 1
+        },
+        "expected_fail_closed": [
+          "explicit-fragcoord-origin-or-pixel-center-redeclaration",
+          "vertex-stage-fragcoord-use",
+          "reserved-tome-symbol-conflict"
+        ],
+        "expected_generated_builtin_for_one_float_user_uniform_fixture": {
+          "base_alignment": 8,
+          "fragment_block_size": 32,
+          "kind": "render-target-pixel-extent",
+          "offset": 16,
+          "size": 8,
+          "stage": "fragment",
+          "uniform_slot": 0,
+          "value_type": "vec2"
+        },
+        "expected_source_mapping": "each-lowered-fragcoord-token-maps-to-exact-original-source-byte-line-column",
+        "expected_tracked_core": {
+          "compiled": 75,
+          "normalized": 75,
+          "total": 75
+        },
+        "lowered_official_dlc_sources": [
+          "game/dlcs/cults/overload/data/gfx/shaders/entropic_starfield.frag",
+          "game/dlcs/cults/overload/data/gfx/shaders/godfeaster.frag",
+          "game/dlcs/cults/overload/data/gfx/shaders/maggot.frag"
+        ],
+        "lowered_tracked_sources": [
+          "game/engines/default/modules/boot/data/gfx/shaders/water.frag",
+          "game/modules/tome/data/gfx/shaders/distort.frag",
+          "game/modules/tome/data/gfx/shaders/distortcolor.frag",
+          "game/modules/tome/data/gfx/shaders/main_fbo/timestop.frag",
+          "game/modules/tome/data/gfx/shaders/main_fbo/underwater.frag",
+          "game/modules/tome/data/gfx/shaders/plasma.frag",
+          "game/modules/tome/data/gfx/shaders/starfield.frag",
+          "game/modules/tome/data/gfx/shaders/water.frag"
+        ],
+        "normalizer_version": 4,
+        "observed_release_present": {
+          "compiled": 82,
+          "normalized": 82,
+          "total": 82
+        },
+        "opengl_pixel_golden": {
+          "legacy_semantics": "bottom-left-origin-and-half-integer-pixel-centers",
+          "offscreen_5x3_fnv1a64": "3ed47d17a3d009cc",
+          "offscreen_path": "renderer-top-left-texture-geometry-plus-normalized-metadata-driven-raw-opengl-h-minus-y-materializer",
+          "window_64x64_fnv1a64": "8b63a27b93109b25",
+          "window_path": "raw-opengl-legacy-fragcoord"
+        },
+        "opengl_raw_fragcoord_runtime_gate_closed_by": "r14a-particle-main-fbo",
+        "original_game_shader_sources_modified": false,
+        "sampler_array_gate_closed_by": "r13c2-sampler-array-portable-resource-abi",
+        "programs_without_fragcoord": "no-generated-fragment-extent-and-no-fragment-block-layout-change",
+        "remaining_gates": [
+          "runtime-sdl-gpu-compiler-artifact-consumption-and-generated-builtin-upload",
+          "metal-vulkan-and-d3d12-fragcoord-pixel-parity",
+          "linux-and-windows-host-toolchain-package-provenance"
+        ],
+        "runner": "te4-renderer-selftest + te4-renderer-opengl-pixeltest + normalization/compiler corpus checks with pinned Darwin-arm64 toolchain",
+        "scope": "r13b-fragment-coordinate-host-artifact-and-opengl-window-offscreen-calibration",
+        "source": "src/renderer/shader_normalizer.c + tools/renderer-shader-profile/shader_profile_probe.c + tools/shaderc/tome_shaderc.py + tests/renderer_context_selftest.c + tests/renderer_opengl_pixel_test.c + tests/renderer/baseline/shader-*.json"
+      },
+      "id": "r13b-fragment-coordinate-compatibility",
+      "status": "recorded"
+    },
+    {
+      "comparison": "exact-headless-3d-resource-opengl-volume-pixels-and-production-lua-map",
+      "contract_ids": [
+        "LC-SH-04",
+        "LC-SH-09",
+        "LC-SH-11",
+        "LC-TX-03",
+        "LC-TX-05",
+        "LC-TX-10",
+        "LC-MP-01",
+        "LC-NS-01"
+      ],
+      "evidence": {
+        "accepted_texture_profile": "sampled-transfer-rgba8-3d-no-render-target-identity-view",
+        "expected_compatibility_volume_conversion": "padded-rgb8-row8-slice20-to-tight-rgba8-row8-slice16-alpha255",
+        "expected_dimension_mismatch_gates": [
+          "sampler2d-with-3d-texture-before-draw-append",
+          "sampler3d-with-2d-texture-before-draw-append",
+          "sampler2d-and-sampler3d-alias-same-logical-unit",
+          "builtin-textured-2d-with-3d-texture",
+          "3d-color-target"
+        ],
+        "expected_gc": "map-grid-registry-roots-release-before-mapobject-and-volume-finalizers-and-opaque-companion-removal",
+        "expected_headless_command_order": "UD",
+        "expected_headless_upload": "2x2x2-row-pitch-12-slice-pitch-28-byte-span-48-immutable-snapshot",
+        "expected_lua_map_aggregate_draws": 1,
+        "expected_lua_map_profile": "identity-sampler2d-unit0-plus-identity-sampler3d-unit1",
+        "expected_lua_map_renderer_commands": 1,
+        "expected_lua_texture_aggregate_draws": 1,
+        "expected_lua_texture_renderer_commands": 2,
+        "expected_mismatch_fallback": "sampler3d-to-2d-and-2d-source-marked-3d-each-zero-renderer-command-one-native-draw",
+        "expected_opengl_readback": "two-exact-2x2-rgba8-slices-with-row-pitch-12-and-slice-pitch-28",
+        "expected_opengl_sampler3d_fnv1a64": "4a367ce6f97789a5",
+        "legacy_gl_compile_order": "link-status-at-compile-then-paramtexture-units-and-dimension-validation-at-resolved-draw-no-premature-state-validation",
+        "legacy_source_profile": "makeTexture3D-rgb8-repeat-linear-userdata-with-rgba8-opaque-companion",
+        "original_game_shader_sources_modified": false,
+        "particle_main_fbo_2d_gate_closed_by": "r14a-particle-main-fbo",
+        "sampler_array_gate_closed_by": "r13c2-sampler-array-portable-resource-abi",
+        "remaining_gates": [
+          "runtime-sdl-gpu-artifact-materialization",
+          "metal-vulkan-d3d12-3d-pixel-parity",
+          "representative-addon-volume-fixture",
+          "particle-main-fbo-volume-view-semantics"
+        ],
+        "runner": "te4-renderer-selftest + te4-renderer-opengl-pixeltest + bin/Debug/t-engine --renderer-lua-facade-selftest --no-web",
+        "scope": "r13c1-backend-neutral-texture3d-opengl-runtime-and-legacy-volume-map-compatibility",
+        "source": "src/renderer/texture.c + src/renderer/renderer.c + src/renderer/backend/opengl/opengl_backend.c + src/renderer/compat/legacy_surface_mirror.c + src/renderer/compat/legacy_texture_draw.c + src/core_lua.c + src/noise.c + src/map.c + src/shaders.c + tests/renderer_context_selftest.c + tests/renderer_opengl_pixel_test.c + tests/renderer_lua_facade_selftest.c"
+      },
+      "id": "r13c1-texture3d-runtime-resource",
+      "status": "recorded"
+    },
+    {
+      "comparison": "exact-normalizer-v5-binding-layout-v2-host-msl-and-production-lua-pixels",
+      "contract_ids": [
+        "LC-SH-01",
+        "LC-SH-04",
+        "LC-SH-05",
+        "LC-SH-06",
+        "LC-SH-07",
+        "LC-SH-09",
+        "LC-SH-11",
+        "LC-SH-12"
+      ],
+      "evidence": {
+        "accepted_profile": "logical-sampler-array-with-direct-in-range-integer-literal-element-uses-flattened-to-standalone-stage-local-resources",
+        "binding_layout_version": 2,
+        "compiler_input_schema": "te4-normalized-shader-input-v2",
+        "compiler_tool_version": "0.2.0",
+        "expected_compiler_artifact": {
+          "declared_fragment_samplers": 2,
+          "msl_sampler_slots": [
+            0,
+            1
+          ],
+          "msl_texture_slots": [
+            0,
+            1
+          ],
+          "reflected_fragment_samplers": 2
+        },
+        "expected_fail_closed": [
+          "dynamic-or-expression-index",
+          "out-of-range-index",
+          "source-macro-alias",
+          "external-define-alias",
+          "cross-stage-scalar-versus-array1-shape-mismatch-in-compiler-input",
+          "more-than-4096-physical-sampler-targets"
+        ],
+        "expected_host_mapping": [
+          "fragment-tex-element0-to-_tome_sampler_0-resource0-set2-binding0",
+          "fragment-tex-element1-to-_tome_sampler_1-resource1-set2-binding1"
+        ],
+        "expected_lua_aggregate_draws": 1,
+        "expected_lua_element_bindings": "paramTexture-tex0-to-unit0-and-tex1-to-unit1-mirror-one-logical-array-payload",
+        "expected_lua_native_duplicate_draws": 0,
+        "expected_lua_renderer_commands": 1,
+        "expected_lua_rgba_bottom_up": [
+          0,
+          0,
+          255,
+          255,
+          255,
+          255,
+          255,
+          255,
+          255,
+          0,
+          0,
+          255,
+          0,
+          0,
+          0,
+          255
+        ],
+        "expected_normalizer_mapping": "logical-array-and-payload-preserved-physical-elements-dense-and-source-mapped-to-original-literal-expression",
+        "expected_shape_contract": "explicit-is-array-distinguishes-scalar-from-array1-and-cross-stage-mismatch-fails",
+        "normalizer_version": 5,
+        "observed_active_sampler_arrays_in_tracked_core": 0,
+        "regression_corpus": {
+          "addon_compiled": 1,
+          "addon_total": 1,
+          "tracked_core_compiled": 75,
+          "tracked_core_total": 75
+        },
+        "remaining_gates": [
+          "runtime-sdl-gpu-compiler-artifact-materialization",
+          "metal-vulkan-d3d12-sampler-array-pixel-parity",
+          "linux-and-windows-host-toolchain-package-provenance"
+        ],
+        "runner": "te4-renderer-selftest + python3 -m unittest discover -s tests/renderer -p test_*.py with TE4_SHADER_TOOLCHAIN + bin/Debug/t-engine --renderer-lua-facade-selftest --no-web",
+        "scope": "r13c2-logical-sampler-array-portable-physical-resource-abi-host-msl-and-opengl-lua-compatibility",
+        "source": "src/renderer/shader_normalizer.c + src/shaders.c + tools/renderer-shader-profile/shader_profile_probe.c + tools/shaderc/tome_shaderc.py + tests/renderer_context_selftest.c + tests/renderer_lua_facade_selftest.c + tests/renderer/test_shader_profile_report.py + tests/renderer/test_shader_compiler_report.py + tests/renderer/test_tome_shaderc.py"
+      },
+      "id": "r13c2-sampler-array-portable-resource-abi",
+      "status": "recorded"
+    },
+    {
+      "comparison": "exact-headless-scope-and-production-lua-state-restore",
+      "contract_ids": [
+        "LC-SH-08",
+        "LC-SH-09",
+        "LC-SH-10"
+      ],
+      "evidence": {
+        "expected_context_teardown": "unclosed-scope-cleaned-lifo",
+        "expected_draw_local_fbo_native_draws": 1,
+        "expected_draw_local_fbo_renderer_commands": 0,
+        "expected_gc_selection_draws": 1,
+        "expected_gc_selection_renderer_commands": 1,
+        "expected_nested_scope_policy": "strict-lifo-with-program-replacement",
+        "expected_payload_precedence": [
+          "current",
+          "reset",
+          "ordered-builtins"
+        ],
+        "expected_post_scope_draws": 1,
+        "expected_post_scope_renderer_commands": 1,
+        "expected_post_scope_rgba8_fnv1a64": "1a9a854c1bae89e1",
+        "expected_restore": [
+          "previous-native-program",
+          "previous-adapter-mode",
+          "previous-opaque-shader-program"
+        ],
+        "expected_selection_lifetime": "private-lua-registry-retains-native-userdata-until-use-false",
+        "pixel_gate_closed_by": "r11c2b-fbo-custom-texture-view-lowering",
+        "runner": "te4-renderer-selftest + bin/Debug/t-engine --renderer-lua-facade-selftest --no-web",
+        "scope": "draw-local-state-protocol-sampler3d-native-fallback",
+        "source": "src/renderer/compat/legacy_shader_companion.c + src/shaders.c + src/core_lua.c + tests/renderer_context_selftest.c + tests/renderer_lua_facade_selftest.c"
+      },
+      "id": "r11c2a-draw-local-shader-scope-restore",
+      "status": "recorded"
+    },
+    {
+      "comparison": "exact-headless-binding-lowering-and-production-lua-fbo-pixels",
+      "contract_ids": [
+        "LC-SH-08",
+        "LC-SH-09",
+        "LC-RT-04",
+        "LC-RT-06",
+        "LC-TX-12"
+      ],
+      "evidence": {
+        "expected_candidate_aggregate_draws": 2,
+        "expected_candidate_authoritative": true,
+        "expected_candidate_renderer_commands": 5,
+        "expected_candidate_write_policy": "one-renderer-draw-plus-one-adjacent-native-twin",
+        "expected_custom_fbo_png_renderer_commands": 1,
+        "expected_custom_fbo_sample_aggregate_draws": 1,
+        "expected_custom_fbo_sample_renderer_commands": 1,
+        "expected_headless_binding_view": "identity-after-wrapper-lowering",
+        "expected_headless_multi_sampler_result": "fallback-before-pipeline-or-draw-command",
+        "expected_headless_uv": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "expected_rgba8_fnv1a64": "7e00fff8babab6eb",
+        "expected_top_level_aggregate_draws": 1,
+        "expected_top_level_native_duplicate_draws": 0,
+        "expected_top_level_renderer_commands": 1,
+        "lowering_gate": "only-one-distinct-sampler-binding-on-logical-unit-zero",
+        "remaining_gates": [
+          "full-map-addon-goldens-particle-main-fbo-and-renderer-post",
+          "multiple-samplers-with-different-views",
+          "mrt-feedback-sampler3d",
+          "r12-parser-manifest"
+        ],
+        "runner": "te4-renderer-selftest + bin/Debug/t-engine --renderer-lua-facade-selftest --no-web",
+        "scope": "draw-local-custom-fbo-single-unit0-texture-view-lowering",
+        "source": "src/renderer/compat/legacy_texture_draw.c + src/core_lua.c + tests/renderer_context_selftest.c + tests/renderer_lua_facade_selftest.c"
+      },
+      "id": "r11c2b-fbo-custom-texture-view-lowering",
+      "status": "recorded"
+    },
+    {
+      "comparison": "exact-headless-program-payload-binding-and-production-lua-map-pixels",
+      "contract_ids": [
+        "LC-SH-08",
+        "LC-SH-09",
+        "LC-MP-05",
+        "LC-MP-06"
+      ],
+      "evidence": {
+        "accepted_profile": "top-level-custom-shader-one-mirrored-2d-texture-per-layer-samplers-empty-or-all-alias-unit-zero",
+        "expected_headless_command_order": "BDER",
+        "expected_headless_invalid_binding_result": "invalid-argument-before-texture-pipeline-or-command",
+        "expected_headless_payload_identity": "exact-program-handle-and-payload-hash",
+        "expected_lua_aggregate_draws": 1,
+        "expected_lua_native_duplicate_draws": 0,
+        "expected_lua_output_companion": true,
+        "expected_lua_renderer_commands_with_immediate_surface_observation": 5,
+        "expected_lua_rgba8_fnv1a64": "7e00fff8babab6eb",
+        "expected_texture3d_fallback_renderer_commands": 0,
+        "later_map_scope_gates_closed_by": "r11c2e-map-shader-scopes",
+        "remaining_gates": [
+          "unmirrored-secondary-multiview-and-sampler3d-inputs",
+          "r12-parser-manifest"
+        ],
+        "runner": "te4-renderer-selftest + bin/Debug/t-engine --renderer-lua-facade-selftest --no-web",
+        "scope": "mapobjects-to-texture-draw-local-custom-shader-single-unit0-profile",
+        "source": "src/map.c + src/renderer/compat/legacy_map_target.c + tests/renderer_context_selftest.c + tests/renderer_lua_facade_selftest.c"
+      },
+      "id": "r11c2c-mapobjects-custom-shader",
+      "status": "recorded"
+    },
+    {
+      "comparison": "exact-headless-batch-order-and-production-lua-map-pixels",
+      "contract_ids": [
+        "LC-SH-08",
+        "LC-SH-09",
+        "LC-MP-01",
+        "LC-MP-02",
+        "LC-MP-03",
+        "LC-MP-04",
+        "LC-RT-04",
+        "LC-RT-06"
+      ],
+      "evidence": {
+        "accepted_profile": "full-map-expanded-triangle-batches-with-default-or-callback-free-resolved-2d-custom-shader-chain",
+        "expected_callback_aggregate_draws": 4,
+        "expected_callback_renderer_commands": 6,
+        "expected_custom_chain_aggregate_draws": 2,
+        "expected_custom_chain_renderer_commands": 2,
+        "expected_custom_fbo_aggregate_draws": 4,
+        "expected_custom_fbo_authoritative": true,
+        "expected_custom_fbo_renderer_commands": 8,
+        "historical_default_shader_fallback_aggregate_draws_before_r11c2e": 1,
+        "historical_default_shader_fallback_renderer_commands_before_r11c2e": 0,
+        "expected_headless_command_order": "DDKD",
+        "expected_headless_max_batch_vertices": 30000,
+        "expected_motion_aggregate_draws": 4,
+        "expected_motion_renderer_commands": 4,
+        "expected_window_native_duplicate_draws": 0,
+        "fbo_write_policy": "one-adjacent-native-twin-per-resolved-map-batch-until-whole-scope-authority",
+        "remaining_gates": [
+          "unmirrored-or-3d-map-textures",
+          "arbitrary-callback-candidate-fbo-authority",
+          "representative-addon-and-full-map-goldens",
+          "particle-main-fbo-renderer-post-and-r12-parser-manifest"
+        ],
+        "shader_scope_gates_closed_by": "r11c2e-map-shader-scopes",
+        "runner": "te4-renderer-selftest + bin/Debug/t-engine --renderer-lua-facade-selftest --no-web",
+        "scope": "full-map-first-production-batch-profile-with-callback-barriers-custom-chain-motion-and-candidate-fbo",
+        "source": "src/map.c + src/map.h + src/renderer/compat/legacy_texture_draw.c + src/main.c + tests/renderer_context_selftest.c + tests/renderer_lua_facade_selftest.c"
+      },
+      "id": "r11c2d-full-map-batch-profile",
+      "status": "recorded"
+    },
+    {
+      "comparison": "exact-headless-current-only-payload-and-production-lua-map-state-pixels",
+      "contract_ids": [
+        "LC-SH-08",
+        "LC-SH-09",
+        "LC-MP-02",
+        "LC-MP-03",
+        "LC-MP-04"
+      ],
+      "evidence": {
+        "accepted_profile": "map-default-current-only-payload-and-custom-display-callback-pop-reopen-with-producer-selection-restore",
+        "callback_native_program": 0,
+        "expected_callback_chain_aggregate_draws": 3,
+        "expected_callback_chain_renderer_commands": 3,
+        "expected_default_shader_aggregate_draws": 1,
+        "expected_default_shader_renderer_commands": 1,
+        "expected_following_restored_selection_aggregate_draws": 1,
+        "expected_following_restored_selection_renderer_commands": 1,
+        "expected_headless_default_value_layer": "current-without-reset-or-draw-overrides",
+        "expected_manual_selection_restore": "exact-same-native-program-and-opaque-logical-handle-after-callback-selects-a-different-program",
+        "expected_ephemeral_selection_gc_aggregate_draws": 4,
+        "expected_ephemeral_selection_gc_renderer_commands": 4,
+        "expected_registry_lifetime": "entry-manual-shader-with-no-global-mapobject-or-other-lua-strong-reference-survives-callback-selection-replacement-and-forced-gc-until-producer-restore",
+        "expected_display_callback_error_argument_preservation": "display-callback-error-does-not-pop-seventh-fbo-argument-before-z-callback",
+        "expected_z_callback_error_argument_preservation": "first-z-callback-error-does-not-pop-seventh-fbo-argument-before-later-z-callback",
+        "expected_tail_update_fov_error": "three-map-draws-then-exact-entry-native-and-opaque-selection-restore-temporary-ref-release-and-original-error-rethrow",
+        "expected_tail_update_fov_lookup_error": "metatable-index-error-during-callback-resolution-is-rethrown-after-three-map-draws-and-exact-entry-selection-restore",
+        "expected_tail_update_fov_callback": "program-zero-sparse-magenta-marker-before-return-time-selection-restore",
+        "expected_tail_update_fov_total_aggregate_draws": 4,
+        "expected_tail_update_fov_total_renderer_commands": 4,
+        "expected_window_native_duplicate_draws": 0,
+        "remaining_gates": [
+          "unmirrored-3d-and-multiview-map-textures",
+          "arbitrary-callback-candidate-fbo-authority",
+          "representative-addon-and-full-map-goldens",
+          "particle-main-fbo-renderer-post-and-r12-parser-manifest"
+        ],
+        "runner": "te4-renderer-selftest + bin/Debug/t-engine --renderer-lua-facade-selftest --no-web",
+        "scope": "map-default-current-only-callback-reentry-and-whole-call-selection-restore",
+        "source": "src/renderer/compat/legacy_shader_companion.c + src/shaders.c + src/useshader.h + src/map.c + tests/renderer_context_selftest.c + tests/renderer_lua_facade_selftest.c"
+      },
+      "id": "r11c2e-map-shader-scopes",
+      "status": "recorded"
+    },
+    {
+      "comparison": "exact-headless-binding-set-and-production-lua-resource-fbo-pixels",
+      "contract_ids": [
+        "LC-SH-08",
+        "LC-SH-09",
+        "LC-MP-02",
+        "LC-MP-03",
+        "LC-MP-04",
+        "LC-RT-04",
+        "LC-RT-06"
+      ],
+      "evidence": {
+        "accepted_profile": "full-map-multiple-identity-mirrored-2d-units-and-whole-scope-callback-fbo-transaction",
+        "expected_callback_fbo_poison_aggregate_draws": 3,
+        "expected_callback_fbo_poison_authoritative": false,
+        "expected_callback_fbo_poison_png": "opaque-magenta-rgb",
+        "expected_callback_fbo_poison_renderer_commands": 5,
+        "expected_callback_fbo_success_aggregate_draws": 6,
+        "expected_callback_fbo_success_authoritative": true,
+        "expected_callback_fbo_success_renderer_commands": 11,
+        "expected_headless_custom_binding_count": 2,
+        "expected_headless_missing_secondary_binding_new_draws": 0,
+        "expected_multi_unit_aggregate_draws": 1,
+        "expected_multi_unit_renderer_commands": 1,
+        "expected_multi_unit_window_native_duplicate_draws": 0,
+        "expected_texture3d_fallback_aggregate_draws": 1,
+        "expected_texture3d_fallback_renderer_commands": 0,
+        "expected_unmirrored_fallback_aggregate_draws": 1,
+        "expected_unmirrored_fallback_renderer_commands": 0,
+        "fbo_authority_policy": "promote-only-after-every-resolved-draw-has-an-adjacent-native-twin-and-no-unmatched-raw-callback-draw-occurs",
+        "remaining_gates": [
+          "mixed-or-nonidentity-texture-views",
+          "representative-addon-and-full-map-goldens",
+          "3d-graphics-resources",
+          "particle-main-fbo-renderer-post-and-r12-parser-manifest"
+        ],
+        "runner": "te4-renderer-selftest + bin/Debug/t-engine --renderer-lua-facade-selftest --no-web",
+        "scope": "full-map-resource-preflight-and-resolved-versus-raw-callback-candidate-fbo-transaction",
+        "source": "src/map.c + src/renderer/compat/legacy_texture_draw.c + src/renderer/compat/legacy_fbo_scope.c + tests/renderer_context_selftest.c + tests/renderer_lua_facade_selftest.c"
+      },
+      "id": "r11c2f-map-resource-scenarios",
+      "status": "recorded"
+    },
+    {
+      "comparison": "exact-headless-particle-lowering-and-production-lua-particle-post-state-pixels",
+      "contract_ids": [
+        "LC-SH-08",
+        "LC-SH-09",
+        "LC-RT-05",
+        "LC-PT-01",
+        "LC-PT-02",
+        "LC-PT-03"
+      ],
+      "evidence": {
+        "accepted_particle_profile": "resolved-window-identity-effective-mirrored-2d-unit0-no-depth-no-scissor-default-or-resolved-custom-shader",
+        "candidate_fbo_gate_closed_by": "r11c2h-particle-candidate-fbo",
+        "main_fbo_gate_closed_by": "r14a-particle-main-fbo",
+        "historical_candidate_fbo_authoritative_before_r11c2h": false,
+        "historical_candidate_fbo_native_draws_before_r11c2h": 1,
+        "historical_candidate_fbo_png_before_r11c2h": "opaque-red-rgb",
+        "historical_candidate_fbo_renderer_commands_before_r11c2h": 2,
+        "expected_custom_particle_aggregate_draws": 1,
+        "expected_custom_particle_renderer_commands": 1,
+        "expected_delayed_aggregate_draws": 2,
+        "expected_delayed_flush": "retained-before-flush-released-without-draw-after-flushLast",
+        "expected_delayed_order": "lifo-green-then-red-final-red",
+        "expected_delayed_renderer_commands": 2,
+        "expected_four_blend_aggregate_draws": 4,
+        "expected_four_blend_renderer_commands": 4,
+        "expected_four_blend_rgba8": {
+          "additive": [255, 0, 255, 255],
+          "mixed": [255, 0, 128, 255],
+          "normal": [128, 0, 128, 191],
+          "shiny": [128, 0, 255, 255]
+        },
+        "expected_headless_command_order": "DDKDDDDD",
+        "expected_headless_expanded_index_count": 12,
+        "expected_headless_expanded_vertex_count": 12,
+        "expected_headless_first_transformed_position": [8, 38],
+        "expected_headless_quad_indices": [0, 1, 2, 0, 2, 3],
+        "expected_headless_uv_conversion": "signed-short-numeric-zero-one-to-float",
+        "historical_main_fbo_native_draws_before_r14a": 1,
+        "expected_main_fbo_replacement_error": "old-pointer-and-registry-owner-remain-unchanged",
+        "historical_main_fbo_renderer_commands_before_r14a": 0,
+        "expected_owned_resource_commands": "one-texture-upload-plus-one-particle-draw",
+        "post_gate_closed_by": "r14b3-post-effects-pass-chain",
+        "historical_post_final_authoritative_before_r14b3": false,
+        "historical_post_native_draws_before_r14b3": 2,
+        "historical_post_renderer_commands_before_r14b3": 2,
+        "historical_post_rgba8_fnv1a64_before_r14b3": "7e00fff8babab6eb",
+        "expected_registry_lifetime": "texture-shader-sub-main-fbo-and-delayed-node-retained-until-owner-consumption-or-explicit-flush-release",
+        "expected_scope_restore": "exact-caller-native-program-and-opaque-logical-selection-after-custom-particle-and-each-post-pass",
+        "expected_sub_aggregate_draws": 2,
+        "expected_sub_order": "parent-then-retained-child",
+        "expected_sub_renderer_commands": 2,
+        "remaining_gates": [
+          "post-profile-outside-r14b3-unit0-sampler2d",
+          "mixed-or-nonidentity-texture-views",
+          "long-particle-thread-stress",
+          "runtime-compiler-artifact-consumption"
+        ],
+        "runner": "te4-renderer-selftest + bin/Debug/t-engine --renderer-lua-facade-selftest --no-web",
+        "scope": "particle-window-snapshot-lowering-lifetime-and-native-post-per-pass-scope",
+        "source": "src/particles.c + src/particles.h + src/core_lua.c + src/renderer/compat/legacy_texture_draw.c + tests/renderer_context_selftest.c + tests/renderer_lua_facade_selftest.c"
+      },
+      "id": "r11c2g-particle-post",
+      "status": "recorded"
+    },
+    {
+      "comparison": "exact-headless-multi-twin-transaction-and-production-lua-particle-fbo-png",
+      "contract_ids": [
+        "LC-PT-01",
+        "LC-PT-02",
+        "LC-RT-02",
+        "LC-RT-06",
+        "LC-RT-07"
+      ],
+      "evidence": {
+        "accepted_profile": "atomically-preflighted-particle-aggregate-draw-into-candidate-fbo-with-contiguous-native-chunk-twins",
+        "main_fbo_gate_closed_by": "r14a-particle-main-fbo",
+        "expected_headless_complete_authoritative": true,
+        "expected_headless_complete_mirrored_draws": 1,
+        "expected_headless_complete_native_twins": 2,
+        "expected_headless_incomplete_authoritative": false,
+        "expected_headless_incomplete_reason": "mirrored-draw-had-no-matching-native-fallback-draw",
+        "expected_headless_overlapping_authoritative": false,
+        "expected_headless_overlapping_reason": "resolved-draw-interrupted-unfinished-native-twin-sequence",
+        "expected_lua_aggregate_draws": 3,
+        "expected_lua_candidate_authoritative": true,
+        "expected_lua_legacy_chunk_vertices": [1000, 4],
+        "expected_lua_particle_quads": 251,
+        "expected_lua_renderer_commands_including_png": 6,
+        "expected_lua_renderer_index_count": 1506,
+        "expected_lua_renderer_vertex_count": 1506,
+        "expected_lua_rgb_png": "opaque-red-2x2",
+        "expected_lua_unsupported_candidate_authoritative": false,
+        "expected_lua_unsupported_candidate_native_draws": 1,
+        "expected_lua_unsupported_candidate_renderer_commands": 2,
+        "expected_lua_unsupported_candidate_renderer_draws": 0,
+        "native_twin_policy": "one-atomic-renderer-draw-reserves-n-contiguous-native-twins-before-the-first-native-draw",
+        "remaining_gates": [
+          "mixed-or-nonidentity-texture-views",
+          "post-profile-outside-r14b3-unit0-sampler2d",
+          "long-running-particle-worker-stress-and-tsan",
+          "runtime-compiler-artifact-consumption"
+        ],
+        "runner": "te4-renderer-selftest + bin/Debug/t-engine --renderer-lua-facade-selftest --no-web",
+        "scope": "particle-candidate-fbo-multi-chunk-whole-scope-authority",
+        "source": "src/renderer/compat/legacy_fbo_scope.c + src/main.c + src/particles.c + tests/renderer_context_selftest.c + tests/renderer_lua_facade_selftest.c"
+      },
+      "id": "r11c2h-particle-candidate-fbo",
+      "status": "recorded"
+    },
+    {
+      "comparison": "exact-headless-generation-cache-opengl-alias-and-production-lua-distortion-pixels",
+      "contract_ids": [
+        "LC-SH-08",
+        "LC-SH-09",
+        "LC-SH-15",
+        "LC-RT-04",
+        "LC-RT-06",
+        "LC-PT-01",
+        "LC-PT-02",
+        "LC-PT-03"
+      ],
+      "evidence": {
+        "accepted_profile": "active-frame-authoritative-single-color-rgba8-fbo-deferred-sampler2d-unit1-identity-unit0-particle-no-feedback",
+        "alias_policy": "compatibility-only-vertical-flip-source-view-to-identity-texture-binding-cached-by-authority-content-generation",
+        "expected_fragcoord_offscreen_fnv1a64": "3ed47d17a3d009cc",
+        "expected_fragcoord_window_fnv1a64": "8b63a27b93109b25",
+        "expected_headless_cached_command_order": "D",
+        "expected_headless_ambiguous_binding_new_commands": 0,
+        "expected_headless_ambiguous_binding_result": "failed",
+        "expected_headless_first_command_order": "BDED",
+        "expected_headless_identity_binding": true,
+        "expected_headless_nonauthoritative_new_commands": 0,
+        "expected_headless_recommit_command_order": "BDED",
+        "expected_headless_same_generation_alias_handle": true,
+        "expected_headless_recommit_reuses_alias_resources": true,
+        "expected_headless_target_feedback_new_commands": 0,
+        "expected_headless_unused_custom_binding_count": 1,
+        "expected_headless_unused_custom_command_order": "D",
+        "expected_lua_delayed_aggregate_draws": 5,
+        "expected_lua_delayed_alias_draws": 1,
+        "expected_lua_delayed_native_twins": 2,
+        "expected_lua_delayed_particle_renderer_draws": 2,
+        "expected_lua_delayed_renderer_commands": 14,
+        "expected_lua_nonauthoritative_native_draws": 1,
+        "expected_lua_nonauthoritative_renderer_commands": 0,
+        "expected_lua_setup_aggregate_draws": 2,
+        "expected_lua_setup_renderer_commands": 5,
+        "expected_lua_target_authoritative": true,
+        "expected_lua_unused_main_fbo_aggregate_draws": 1,
+        "expected_lua_unused_main_fbo_renderer_commands": 1,
+        "expected_opengl_alias_differs_from_source": true,
+        "expected_opengl_alias_fnv1a64": "37bdf9334620e1c5",
+        "expected_registry_lifetime": "defineFramebuffer-nil-and-global-release-followed-by-two-full-gc-cycles-collect-main-fbo-owner",
+        "expected_rgb_png_fnv1a64": "7e00fff8babab6eb",
+        "failure_policy": "all-fallback-preflight-before-alias-pass-then-failed-not-native-fallback-after-any-alias-command",
+        "remaining_gates": [
+          "post-profile-outside-r14b3-unit0-sampler2d",
+          "mixed-or-nonidentity-main-fbo-views",
+          "volume-and-mrt-main-fbo-target-profiles",
+          "long-running-particle-worker-stress-and-tsan",
+          "runtime-sdl-gpu-artifact-materialization"
+        ],
+        "runner": "te4-renderer-selftest + te4-renderer-opengl-pixeltest + bin/Debug/t-engine --renderer-lua-facade-selftest --no-web",
+        "scope": "r14a-particle-authoritative-main-fbo-unit1-distortion-alias-and-legacy-fragcoord-runtime",
+        "source": "src/renderer/compat/legacy_fbo_companion.c + src/renderer/compat/legacy_texture_draw.c + src/renderer/backend/opengl/opengl_backend.c + src/particles.c + src/main.c + tests/renderer_context_selftest.c + tests/renderer_opengl_pixel_test.c + tests/renderer_lua_facade_selftest.c"
+      },
+      "id": "r14a-particle-main-fbo",
+      "status": "recorded"
+    },
+    {
+      "comparison": "exact-headless-binding-selection-and-production-lua-opengl-pixels",
+      "contract_ids": [
+        "LC-SH-08",
+        "LC-SH-09",
+        "LC-SH-11",
+        "LC-PT-01",
+        "LC-PT-02"
+      ],
+      "evidence": {
+        "accepted_profile": "custom-particle-explicit-identity-sampler2d-unit0-plus-payload-used-resolved-identity-ambient-2d-or-3d-units",
+        "ambient_resolution_order": "explicit-producer-binding-then-declared-deferred-source-on-its-unit-then-opted-in-resolved-snapshot-binding",
+        "expected_explicit_over_ambient": "particle-primary-unit0-texture-wins-over-a-different-resolved-snapshot-unit0-texture",
+        "expected_deferred_over_ambient": "main-fbo-unit1-draw-uses-generated-identity-alias-distinct-from-prebound-ambient-and-source-attachment",
+        "expected_headless_binding_count": 2,
+        "expected_headless_command_order": "D",
+        "expected_headless_dimension_mismatch_new_commands": 0,
+        "expected_headless_legacy_only_new_commands": 0,
+        "expected_headless_nonidentity_new_commands": 0,
+        "expected_headless_opt_in_identity_2d_unit1": "exact-sampled-2d-mask-handle",
+        "expected_headless_opt_in_unit1": "exact-sampled-3d-volume-handle",
+        "expected_headless_opt_out_new_commands": 0,
+        "expected_headless_unbound_new_commands": 0,
+        "expected_lua_aggregate_draws": 1,
+        "expected_lua_native_duplicate_draws": 0,
+        "expected_lua_renderer_commands": 1,
+        "expected_lua_volume_extent": "4x4x4",
+        "expected_lua_window_pixels": "exact-primary-2d-source-after-sampler3d-read",
+        "failure_policy": "unbound-legacy-only-nonidentity-dimension-mismatch-feedback-or-deferred-source-failure-before-first-renderer-command",
+        "ownership": "ambient-texture-follows-legacy-bind-caller-lifetime-through-synchronous-draw-adapter-is-nonowning-command-retains-after-append",
+        "remaining_gates": [
+          "general-mixed-or-nonidentity-view-lowering",
+          "volume-and-mrt-main-fbo-target-profiles",
+          "post-profile-outside-r14b3-unit0-sampler2d",
+          "long-running-particle-worker-stress-and-tsan",
+          "runtime-sdl-gpu-artifact-materialization"
+        ],
+        "runner": "te4-renderer-selftest + bin/Debug/t-engine --renderer-lua-facade-selftest --no-web",
+        "scope": "r14b1-particle-payload-driven-resolved-ambient-logical-texture-bindings",
+        "source": "src/renderer/compat/legacy_texture_draw.h + src/renderer/compat/legacy_texture_draw.c + src/particles.c + tests/renderer_context_selftest.c + tests/renderer_lua_facade_selftest.c"
+      },
+      "id": "r14b1-particle-ambient-resources",
+      "status": "recorded"
+    },
+    {
+      "comparison": "exact-headless-dual-view-and-production-lua-opengl-padding-pixels",
+      "contract_ids": [
+        "LC-TX-02",
+        "LC-TX-05",
+        "LC-SH-09",
+        "LC-SH-11",
+        "LC-PT-02"
+      ],
+      "evidence": {
+        "accepted_profile": "ordinary-pot-padded-surface-texture-explicit-lua-bind-consumed-as-payload-used-particle-ambient-sampler2d",
+        "allocation_semantics": "explicit-Texture-bind-exposes-complete-allocation-as-identity-view-while-high-level-draw-keeps-content-over-allocation-scale",
+        "expected_headless_allocation_binding": "same-opaque-texture-and-sampler-as-content-view-with-identity-scale-and-bias",
+        "expected_headless_content_extent": "3x2",
+        "expected_headless_allocation_extent": "4x2",
+        "expected_headless_content_uv_scale": "0.75x1.0",
+        "expected_headless_dimension_mismatch": "false-with-cleared-output-binding",
+        "expected_lua_setup_renderer_commands": 1,
+        "expected_lua_setup_aggregate_draws": 0,
+        "expected_lua_particle_renderer_commands": 1,
+        "expected_lua_particle_aggregate_draws": 1,
+        "expected_lua_particle_native_duplicate_draws": 0,
+        "expected_lua_window_pixels": "2x2-opaque-black-from-fixed-sample-in-zero-filled-fourth-allocation-column",
+        "expected_lua_adapter_unit1": "resolved-same-opaque-texture-identity-view",
+        "expected_gc_cleanup": "last-lua-reference-removes-mirror-record-and-clears-logical-unit1-without-command",
+        "ownership": "lua-texture-owns-mirror-record-adapter-is-nonowning-draw-command-retains-after-append",
+        "remaining_gates": [
+          "fbo-attachment-orientation-and-arbitrary-subviews",
+          "multiple-samplers-with-different-nonidentity-views",
+          "volume-and-mrt-main-fbo-target-profiles",
+          "post-profile-outside-r14b3-unit0-sampler2d",
+          "long-running-particle-worker-stress-and-tsan",
+          "runtime-sdl-gpu-artifact-materialization"
+        ],
+        "runner": "te4-renderer-selftest + bin/Debug/t-engine --renderer-lua-facade-selftest --no-web",
+        "scope": "r14b2-direct-bind-allocation-space-view-with-content-view-preservation",
+        "source": "src/renderer/compat/legacy_surface_mirror.h + src/renderer/compat/legacy_surface_mirror.c + src/core_lua.c + tests/renderer_context_selftest.c + tests/renderer_lua_facade_selftest.c"
+      },
+      "id": "r14b2-direct-bind-allocation-views",
+      "status": "recorded"
+    },
+    {
+      "comparison": "exact-headless-pass-trace-and-production-lua-opengl-pixels",
+      "contract_ids": [
+        "LC-RT-02",
+        "LC-RT-03",
+        "LC-RT-05",
+        "LC-RT-06",
+        "LC-SH-08",
+        "LC-SH-09",
+        "LC-TX-12"
+      ],
+      "evidence": {
+        "accepted_profile": "active-final-candidate-with-three-distinct-single-attachment-2d-companions-authoritative-source-same-extent-scratch-and-no-sampler-or-unit0-sampler2d-payloads",
+        "class_probe": "canonical-metatable-or-private-index-class-marker-via-raw-reads-without-addon-metamethods",
+        "complete_preflight": "all-fbo-resource-shader-payload-view-feedback-target-and-pipeline-inputs-before-first-renderer-command",
+        "expected_headless_bridge_command_order": "BEBDEBEBDE",
+        "expected_headless_draws": 2,
+        "expected_headless_outer_scope_close_command_order": "BEBDEBEBDEBE",
+        "expected_headless_pass_history": "final-clear,scratch-clear,final-load,final-clear",
+        "expected_headless_payload_identity": "retained-payload-exactly-matches-context-materialized-program-after-draw-scope-close",
+        "expected_headless_unit1_new_commands": 0,
+        "expected_headless_unit1_new_draws": 0,
+        "expected_headless_view_lowering": "attachment-flip-baked-into-quad-uv-and-core-binding-normalized-to-identity",
+        "expected_lua_aggregate_draws": 4,
+        "expected_lua_final_authoritative": true,
+        "expected_lua_native_twins": 2,
+        "expected_lua_renderer_commands": 13,
+        "expected_lua_renderer_draws": 2,
+        "expected_lua_rgb_png_fnv1a64": "7e00fff8babab6eb",
+        "expected_lua_scratch_authoritative": true,
+        "expected_lua_selection_restore": "exact-caller-native-program-and-opaque-shader-handle",
+        "failure_policy": "unsupported-before-first-command-falls-back-entire-chain-command-phase-failure-is-terminal-and-never-runs-duplicate-native-fallback",
+        "ownership": "lua-owns-fbo-and-shader-userdata-companions-own-opaque-resources-and-materialization-temporary-descriptors-retain-payloads-and-draw-commands-retain-core-resources-to-completion-adapter-is-nonowning",
+        "remaining_gates": [
+          "sampler-unit1-sampler3d-and-multiple-nonidentity-views",
+          "nonauthoritative-source-feedback-and-noncurrent-or-nested-final",
+          "volume-mrt-depth-and-scissor-target-profiles",
+          "remove-raw-opengl-shadow-after-all-producers-and-consumers-are-authoritative",
+          "runtime-sdl-gpu-artifact-materialization"
+        ],
+        "runner": "te4-renderer-selftest + bin/Debug/t-engine --renderer-lua-facade-selftest --no-web --flush-stdout",
+        "scope": "r14b3-atomic-post-effects-ping-pong-pass-chain-with-transition-native-twins",
+        "source": "src/core_lua.c + src/mac/SDLMain.m + src/renderer/compat/legacy_shader_companion.c + src/renderer/compat/legacy_texture_draw.c + tests/renderer_context_selftest.c + tests/renderer_lua_facade_selftest.c"
+      },
+      "id": "r14b3-post-effects-pass-chain",
+      "status": "recorded"
+    },
+    {
+      "comparison": "exact-production-lua-opengl-rgba8-and-gc-lifetime",
+      "contract_ids": [
+        "LC-FR-02",
+        "LC-TX-06",
+        "LC-TX-08",
+        "LC-TX-09"
+      ],
+      "evidence": {
+        "accepted_profile": "resolved-window-ordinary-mirrored-2d-texture-through-shared-quad-bridge",
+        "expected_aggregate_draws": 1,
+        "expected_geometry": "mouse-center-145-9-integer-half-size-1-region-144-8-through-146-10",
+        "expected_gc_cleanup": "setMouseDrag-nil-releases-final-userdata-reference-weak-value-and-mirror-without-gpu-command",
+        "expected_native_duplicate_draws": 0,
+        "expected_unmirrored_fallback": "zero-renderer-commands-and-one-native-draw",
+        "expected_registry_lifetime": "argument-one-texture-survives-two-forced-collections-with-only-registry-and-weak-table-references",
+        "expected_invalid_replacement": "type-error-preserves-existing-texture-owner-and-two-by-two-size",
+        "expected_renderer_commands": 1,
+        "expected_window_bottom_up_rgba8": [
+          0,
+          0,
+          153,
+          194,
+          153,
+          153,
+          153,
+          194,
+          153,
+          0,
+          0,
+          194,
+          0,
+          153,
+          0,
+          194
+        ],
+        "ownership": "lua-registry-retains-texture-userdata-userdata-owns-mirror-record-adapter-is-nonowning-draw-command-retains-opaque-texture-to-completion",
+        "remaining_gates": [
+          "wait-framebuffer-capture-and-quad",
+          "web-cpu-frame-upload-queue-and-quad",
+          "glu-sphere-geometry-lowering",
+          "unusual-state-and-final-raw-shadow-removal",
+          "runtime-sdl-gpu-artifact-materialization"
+        ],
+        "runner": "bin/Debug/t-engine --renderer-lua-facade-selftest --no-web --flush-stdout",
+        "scope": "r15a-frame-tail-mouse-drag-ordinary-texture-quad-and-registry-ownership",
+        "source": "src/core_lua.c + src/main.c + tests/renderer_lua_facade_selftest.c"
+      },
+      "id": "r15a-mouse-drag-quad",
+      "status": "recorded"
+    },
+    {
+      "comparison": "exact-headless-trace-opengl-source-split-and-production-lua-rgba8",
+      "contract_ids": [
+        "LC-FR-02",
+        "LC-FR-04",
+        "LC-FR-05",
+        "LC-FR-14",
+        "LC-TX-06",
+        "LC-TX-08",
+        "LC-TX-09",
+        "LC-RT-07",
+        "LC-RT-08"
+      ],
+      "evidence": {
+        "accepted_profile": "idle-resolved-window-with-completed-present-one-to-one-extent-default-wait-background-to-ordinary-pot-texture-and-quad",
+        "backend_abi": 11,
+        "expected_disable": "outermost-disable-releases-renderer-and-raw-snapshots-and-following-drawLastFrame-adds-zero-commands-and-zero-draws",
+        "expected_headless_active_presented": "unsupported-before-extent-query-command-append-or-backend-call",
+        "expected_headless_idle_presented": "one-nonpresent-observation-transaction-with-source-delivered-unchanged-to-backend",
+        "expected_headless_trace": "0 readback-window source=1 target=6x5 region=1,2:2x2 format=2 row=12 bytes=20",
+        "expected_lua_capture_redraw_commands": 3,
+        "expected_lua_capture_redraw_order": "upload-clear-draw",
+        "expected_lua_native_duplicate_draws": 0,
+        "expected_lua_presented_rgba_fnv1a64": "7e00fff8babab6eb",
+        "expected_lua_renderer_draws": 1,
+        "expected_opengl_current_fnv1a64": "08e6fc36af9ca325",
+        "expected_opengl_presented_fnv1a64": "a58558030248fba5",
+        "failure_policy": "profile-miss-before-renderer-observation-may-use-complete-raw-shadow-backend-readback-execution-failure-is-terminal-and-never-reads-a-second-native-pixel-source",
+        "ownership": "wait-outermost-scope-owns-ordinary-opaque-texture-cpu-staging-is-released-after-upload-snapshot-adapter-is-nonowning-and-commands-retain-by-normal-core-rules",
+        "remaining_gates": [
+          "resize-high-dpi-and-no-prior-present",
+          "active-frame-presented-observation",
+          "custom-wait-callback-and-candidate-fbo-state",
+          "sdl-gpu-last-presented-retained-or-intermediate-color",
+          "remove-raw-opengl-bkg-texture-shadow"
+        ],
+        "runner": "te4-renderer-selftest + bin/Debug/te4-renderer-opengl-pixeltest + bin/Debug/t-engine --renderer-lua-facade-selftest --no-web --flush-stdout",
+        "scope": "r15b-idle-last-presented-window-observation-to-default-wait-texture-and-quad",
+        "source": "src/renderer/texture.c + src/renderer/command_stream.c + src/renderer/renderer.c + src/renderer/backend/opengl/opengl_backend.c + src/wait.c + src/main.c + tests/renderer_context_selftest.c + tests/renderer_opengl_pixel_test.c + tests/renderer_lua_facade_selftest.c"
+      },
+      "id": "r15b-wait-presented-frame",
+      "status": "recorded"
+    },
+    {
+      "comparison": "exact-worker-generation-trace-and-opengl-rgba8",
+      "contract_ids": [
+        "LC-FR-02",
+        "LC-TX-05",
+        "LC-TX-06",
+        "LC-TX-07",
+        "LC-TX-09",
+        "LC-TX-10",
+        "LC-WB-01",
+        "LC-WB-02"
+      ],
+      "evidence": {
+        "accepted_profile": "fixed-extent-top-down-bgra8-resolved-window-default-shader-normal-blend-no-depth-scissor-identity-model-one-to-one-or-magnified-draw",
+        "expected_context_rehydrate": "teardown-releases-gpu-materialization-next-frame-recreates-texture-and-records-upload-draw-with-identical-cpu-frame-pixels",
+        "expected_first_generation_aggregate_draws": 1,
+        "expected_first_generation_commands": 2,
+        "expected_first_generation_order": "upload-draw",
+        "expected_late_update_after_close": "zero-renderer-commands-and-zero-draws-with-no-resource-tombstone-retained-until-plugin-shutdown",
+        "expected_physical_minification": "coordinate-to-pixel-scale-that-would-minify-falls-back-before-any-renderer-command-and-performs-one-raw-draw",
+        "expected_profile_out_pending_generation": "resolved-quad-preflight-appends-zero-commands-before-upload-one-complete-raw-draw-marks-logical-unit-zero-legacy-only",
+        "expected_same_generation_aggregate_draws": 1,
+        "expected_same_generation_commands": 1,
+        "expected_scaled_rgba_fnv1a64": "5c8a63e5a84c0913",
+        "expected_scaled_raw_comparison": "renderer-transparent-padded-border-clamp-to-edge-lowering-equals-render-thread-legacy-gl-clamp-shadow-byte-for-byte",
+        "expected_worker_coalescing": "older-and-newest-complete-two-by-two-bgra-paints-retain-only-newest-generation-before-first-draw",
+        "opaque_plugin_contract": "existing-void-pointer-function-table-now-carries-host-owned-cpu-frame-handle-never-a-gpu-object",
+        "ownership": "web-frame-owns-one-cpu-newest-slot-and-one-render-thread-texture-materialization-upload-and-draw-retain-normal-core-snapshots-adapter-is-nonowning-close-retains-only-a-no-resource-tombstone-until-plugin-shutdown",
+        "remaining_gates": [
+          "real-cef-and-awesomium-process-thread-stress",
+          "resize-and-partial-dirty-rects",
+          "custom-shader-candidate-fbo-minification-and-general-transform-state",
+          "remove-render-thread-raw-opengl-shadow",
+          "runtime-sdl-gpu-artifact-materialization"
+        ],
+        "runner": "bin/Debug/t-engine --renderer-lua-facade-selftest --no-web --flush-stdout",
+        "scope": "r15c-web-host-cpu-newest-frame-slot-render-thread-texture-upload-and-quad",
+        "source": "src/renderer/compat/legacy_texture_draw.c + src/web.c + src/te4web.h + src/main.c + tests/renderer_context_selftest.c + tests/renderer_lua_facade_selftest.c"
+      },
+      "id": "r15c-web-cpu-frame-queue",
+      "status": "recorded"
+    },
+    {
+      "comparison": "exact-headless-geometry-state-and-production-lua-opengl-rgba8",
+      "contract_ids": [
+        "LC-FR-03",
+        "LC-FR-08",
+        "LC-ST-03",
+        "LC-ST-05",
+        "LC-ST-06",
+        "LC-ST-08",
+        "LC-TX-03",
+        "LC-TX-05",
+        "LC-TX-06",
+        "LC-GE-01"
+      ],
+      "evidence": {
+        "accepted_profile": "active-resolved-current-drawable-extent-full-viewport-sample-one-depth-window-default-shader-normal-blend-depth-enabled-scissor-disabled-finite-model-color-radius-identity-sampled-2d-unit-zero-all-other-units-unbound",
+        "expected_expanded_vertex_count_64x64": 24576,
+        "expected_headless_mesh_4x2": "48-vertices-exact-poles-cardinal-copied-seam-uv-direction-unit-smooth-normals-and-uint16-sequential-indices",
+        "expected_headless_pipeline": "depth-test-true-depth-write-true-compare-less-equal-cull-none-normal-blend-with-target-depth-signature",
+        "expected_headless_projection": "top-left-logical-xy-and-canonical-z-equals-0.5-minus-object-z-divided-by-2002",
+        "expected_lua_native_duplicate_draws": 0,
+        "expected_lua_raw_aggregate_draws": 0,
+        "expected_lua_raw_renderer_commands": 0,
+        "expected_lua_renderer_aggregate_draws": 1,
+        "expected_lua_renderer_commands": 1,
+        "expected_lua_rgba_fnv1a64": "9d9f1b133d7cd51b",
+        "expected_lua_rgba_region": "40x40-renderer-and-forced-raw-glu-byte-for-byte-equal-with-asymmetric-2x2-texture-and-37-23-11-degree-rotation",
+        "failure_policy": "every-profile-miss-including-stale-window-extent-returns-before-draw-command-or-pipeline-cursor-change-any-failure-after-command-append-is-terminal-and-never-runs-glu-duplicate",
+        "ownership": "lua-userdata-retains-glu-quadric-for-fallback-per-call-cpu-position-normal-uv-mesh-is-destroyed-after-submit-command-stream-retains-only-normal-core-geometry-pipeline-and-opaque-texture-snapshots",
+        "remaining_gates": [
+          "normal-capable-custom-shader-profile",
+          "candidate-fbo-native-twin-authority",
+          "depthless-and-multisample-target-semantics",
+          "nonidentity-3d-and-multi-unit-resource-profiles",
+          "mesh-cache-and-final-glu-object-removal",
+          "runtime-sdl-gpu-metal-vulkan-d3d12-pixel-replay"
+        ],
+        "runner": "te4-renderer-selftest + bin/Debug/t-engine --renderer-lua-facade-selftest --no-web --flush-stdout",
+        "scope": "r15d-glu-compatible-sphere-mesh-default-depth-window-profile",
+        "source": "src/renderer/compat/legacy_texture_draw.c + src/core_lua.c + tests/renderer_context_selftest.c + tests/renderer_lua_facade_selftest.c"
+      },
+      "id": "r15d-glu-sphere-mesh",
+      "status": "recorded"
+    },
+    {
+      "comparison": "exact-headless-indexed-geometry-and-production-lua-opengl-rgba8",
+      "contract_ids": [
+        "LC-FR-03",
+        "LC-GE-01",
+        "LC-TX-05",
+        "LC-TX-06",
+        "LC-TX-09"
+      ],
+      "evidence": {
+        "accepted_profile": "active-resolved-current-drawable-extent-full-viewport-window-default-shader-normal-blend-depth-and-scissor-disabled-finite-model-and-eight-vertex-geometry-exact-mirrored-2d-owner-unit-zero-all-other-units-unbound",
+        "expected_allocation_view_lowering": "owner-content-view-must-exactly-match-current-unit-zero-then-command-binding-is-identity-allocation-view-for-legacy-zero-to-one-uvs",
+        "expected_headless_index_count": 18,
+        "expected_headless_indices": "0,1,2,0,2,3,0,3,4,0,4,5,0,5,6,0,6,7",
+        "expected_headless_vertex_count": 8,
+        "expected_lua_native_duplicate_draws": 0,
+        "expected_lua_raw_native_draws": 1,
+        "expected_lua_raw_renderer_commands": 0,
+        "expected_lua_renderer_aggregate_draws": 1,
+        "expected_lua_renderer_commands": 1,
+        "expected_lua_rgba_fnv1a64": "a9b0f32e84acf1df",
+        "expected_lua_rgba_region": "36x28-renderer-indexed-triangles-and-forced-raw-triangle-fan-byte-for-byte-equal-with-asymmetric-2x2-texture",
+        "failure_policy": "every-profile-miss-including-wrong-owner-or-sampler-candidate-custom-depth-scissor-secondary-unit-nonfinite-geometry-and-stale-window-extent-returns-before-draw-command-or-pipeline-cursor-change-any-post-append-failure-is-terminal",
+        "ownership": "lua-texture-userdata-retains-raw-fallback-and-mirror-record-call-stack-owns-eight-source-vertices-compatibility-frontend-temporarily-owns-eighteen-indices-command-stream-deep-copies-geometry-and-retains-opaque-texture-and-pipeline",
+        "remaining_gates": [
+          "lua-vertex-object-profile-expansion-beyond-r15n-private-white-explicit-texture-and-keep-current-complete-quad-batches",
+          "candidate-fbo-native-twin-and-custom-shader-profiles",
+          "additional-logical-units-depth-scissor-and-general-targets",
+          "runtime-sdl-gpu-metal-vulkan-d3d12-pixel-replay"
+        ],
+        "runner": "te4-renderer-selftest + bin/Debug/t-engine --renderer-lua-facade-selftest --no-web --flush-stdout",
+        "scope": "r15e-texture-to-screen-highlight-hex-eight-vertex-fan-to-indexed-triangle-list",
+        "source": "src/renderer/compat/legacy_texture_draw.c + src/core_lua.c + tests/renderer_context_selftest.c + tests/renderer_lua_facade_selftest.c"
+      },
+      "id": "r15e-highlight-hex-fan",
+      "status": "recorded"
+    },
+    {
+      "comparison": "exact-headless-indexed-geometry-and-production-lua-opengl-rgba8",
+      "contract_ids": [
+        "LC-FR-03",
+        "LC-GE-01",
+        "LC-ST-03",
+        "LC-ST-05",
+        "LC-ST-06"
+      ],
+      "evidence": {
+        "accepted_profile": "omitted-or-false-texture-argument-active-resolved-current-drawable-extent-full-viewport-window-default-shader-normal-blend-depth-and-scissor-disabled-finite-model-and-geometry-private-white-unit-zero-legacy-only-all-other-units-unbound",
+        "expected_headless_builtin_program": "vertex-color-2d",
+        "expected_headless_index_count": 18,
+        "expected_headless_indices": "0,1,2,0,2,3,0,3,4,0,4,5,0,5,6,0,6,7",
+        "expected_headless_max_index_count": 24,
+        "expected_headless_max_vertex_count": 10,
+        "expected_headless_min_index_count": 3,
+        "expected_headless_min_vertex_count": 3,
+        "expected_headless_texture_binding_count": 0,
+        "expected_headless_vertex_count": 8,
+        "expected_lua_keep_current_native_draws": 1,
+        "expected_lua_keep_current_renderer_commands": 0,
+        "expected_lua_native_duplicate_draws": 0,
+        "expected_lua_raw_native_draws": 1,
+        "expected_lua_raw_renderer_commands": 0,
+        "expected_lua_renderer_aggregate_draws": 1,
+        "expected_lua_renderer_commands": 1,
+        "expected_lua_rgba_fnv1a64": "1b186c1506d8f647",
+        "expected_lua_rgba_region": "40x40-renderer-zero-texture-vertex-color-triangles-and-forced-raw-private-white-texture-triangle-fan-byte-for-byte-equal-at-112-point-5-degrees",
+        "failure_policy": "every-private-white-profile-miss-including-unbound-or-resolved-unit-zero-keep-current-texture-candidate-custom-depth-scissor-secondary-unit-nonfinite-geometry-and-stale-window-extent-returns-before-draw-command-or-pipeline-cursor-change-any-post-append-failure-is-terminal",
+        "ownership": "opengl-startup-path-retains-private-native-white-texture-call-stack-owns-three-to-ten-source-vertices-compatibility-frontend-temporarily-owns-fan-indices-command-stream-deep-copies-geometry-and-retains-vertex-color-pipeline-no-texture-enters-the-command-or-adapter",
+        "remaining_gates": [
+          "lua-vertex-object-profile-expansion-beyond-r15n-private-white-explicit-texture-and-keep-current-complete-quad-batches",
+          "candidate-fbo-native-twin-and-custom-shader-profiles",
+          "additional-logical-units-depth-scissor-and-general-targets",
+          "runtime-sdl-gpu-metal-vulkan-d3d12-pixel-replay"
+        ],
+        "runner": "te4-renderer-selftest + bin/Debug/t-engine --renderer-lua-facade-selftest --no-web --flush-stdout",
+        "scope": "r15f-core-display-draw-quad-part-private-white-fan-to-zero-texture-vertex-color-indexed-triangle-list",
+        "source": "src/renderer/compat/legacy_texture_draw.c + src/core_lua.c + tests/renderer_context_selftest.c + tests/renderer_lua_facade_selftest.c"
+      },
+      "id": "r15f-draw-quad-part-fan",
+      "status": "recorded"
+    },
+    {
+      "comparison": "exact-headless-indexed-geometry-and-production-lua-opengl-rgba8",
+      "contract_ids": [
+        "LC-FR-03",
+        "LC-GE-01",
+        "LC-ST-03",
+        "LC-ST-05",
+        "LC-ST-06"
+      ],
+      "evidence": {
+        "accepted_profile": "omitted-or-false-texture-argument-active-resolved-current-drawable-extent-full-viewport-window-default-shader-normal-blend-depth-and-scissor-disabled-finite-model-and-four-vertex-geometry-private-white-unit-zero-legacy-only-all-other-units-unbound",
+        "expected_headless_builtin_program": "vertex-color-2d",
+        "expected_headless_index_count": 6,
+        "expected_headless_indices": "0,1,2,0,2,3",
+        "expected_headless_pipeline_reuse": "same-vertex-color-pipeline-as-three-eight-and-ten-vertex-private-white-fans",
+        "expected_headless_texture_binding_count": 0,
+        "expected_headless_vertex_count": 4,
+        "expected_lua_active_call_count": 77,
+        "expected_lua_explicit_eight_argument_calls": 75,
+        "expected_lua_native_duplicate_draws": 0,
+        "expected_lua_raw_native_draws": 1,
+        "expected_lua_raw_renderer_commands": 0,
+        "expected_lua_renderer_aggregate_draws": 1,
+        "expected_lua_renderer_commands": 1,
+        "expected_lua_rgba_fnv1a64": "7cc7552d2c657983",
+        "expected_lua_rgba_region": "40x32-renderer-zero-texture-vertex-color-triangles-and-forced-raw-private-white-texture-gl-quads-byte-for-byte-equal",
+        "expected_lua_unpack_rgba_calls": 2,
+        "expected_translucent_fbo_order": "private-white-background-renderer-draw-then-fbo-sample-renderer-draw-with-two-commands-two-aggregate-draws-and-unchanged-pixels",
+        "failure_policy": "every-private-white-profile-miss-including-unbound-or-resolved-unit-zero-candidate-custom-depth-scissor-secondary-unit-nonfinite-geometry-and-stale-window-extent-returns-before-draw-command-or-pipeline-cursor-change-any-post-append-failure-is-terminal",
+        "ownership": "opengl-startup-path-retains-private-native-white-texture-call-stack-owns-four-source-vertices-compatibility-frontend-temporarily-owns-six-indices-command-stream-deep-copies-geometry-and-retains-vertex-color-pipeline-no-texture-enters-the-command-or-adapter",
+        "remaining_gates": [
+          "lua-vertex-object-profile-expansion-beyond-r15n-private-white-explicit-texture-and-keep-current-complete-quad-batches",
+          "candidate-fbo-native-twin-and-custom-shader-profiles",
+          "additional-logical-units-depth-scissor-and-general-targets",
+          "runtime-sdl-gpu-metal-vulkan-d3d12-pixel-replay"
+        ],
+        "runner": "te4-renderer-selftest + bin/Debug/t-engine --renderer-lua-facade-selftest --no-web --flush-stdout",
+        "scope": "r15g-core-display-draw-quad-private-white-gl-quads-to-zero-texture-vertex-color-indexed-triangle-list",
+        "source": "src/core_lua.c + src/renderer/compat/legacy_texture_draw.c + tests/renderer_context_selftest.c + tests/renderer_lua_facade_selftest.c"
+      },
+      "id": "r15g-draw-quad",
+      "status": "recorded"
+    },
+    {
+      "comparison": "existing-headless-owner-exact-quad-evidence-and-production-lua-opengl-rgba8",
+      "contract_ids": [
+        "LC-FR-03",
+        "LC-GE-01",
+        "LC-ST-03",
+        "LC-ST-05",
+        "LC-ST-06",
+        "LC-TX-05",
+        "LC-TX-06",
+        "LC-TX-09"
+      ],
+      "evidence": {
+        "accepted_profile": "explicit-mirrored-texture-userdata-active-resolved-current-drawable-extent-full-viewport-window-default-shader-normal-blend-depth-and-scissor-disabled-finite-model-and-four-vertex-geometry-owner-exact-sampled-2d-unit-zero-all-other-units-unbound",
+        "expected_headless_geometry": "existing-owner-exact-textured-quad-four-vertices-six-indices-allocation-space-zero-to-one-uv-and-model-snapshot",
+        "expected_headless_owner_check": "logical-unit-zero-view-and-sampler-exactly-match-the-mirror-record-for-the-passed-userdata-identity",
+        "expected_lua_native_duplicate_draws": 0,
+        "expected_lua_raw_native_draws": 1,
+        "expected_lua_raw_renderer_commands": 0,
+        "expected_lua_renderer_aggregate_draws": 1,
+        "expected_lua_renderer_commands": 1,
+        "expected_lua_rgba_fnv1a64": "fb58923df3c61f83",
+        "expected_lua_rgba_region": "40x32-owner-exact-renderer-textured-triangles-and-legacy-only-shader-forced-raw-gl-quads-byte-for-byte-equal-with-asymmetric-2x2-texture",
+        "expected_lua_stale_extent_native_draws": 1,
+        "expected_lua_stale_extent_renderer_commands": 0,
+        "failure_policy": "producer-gate-rejects-nondefault-shader-nonwindow-target-and-stale-current-extent-before-calling-the-shared-bridge-bridge-rejects-wrong-or-unmirrored-owner-3d-secondary-unit-depth-scissor-blend-viewport-and-nonfinite-state-before-command-append-any-post-append-failure-is-terminal",
+        "ownership": "lua-texture-userdata-and-surface-mirror-retain-the-raw-fallback-and-opaque-companion-the-producer-passes-only-userdata-identity-to-compatibility-lookup-command-stream-deep-copies-four-vertex-six-index-geometry-and-retains-opaque-texture-and-pipeline-native-id-never-enters-core",
+        "remaining_gates": [
+          "lua-vertex-object-profile-expansion-beyond-r15n-private-white-explicit-texture-and-keep-current-complete-quad-batches",
+          "candidate-fbo-native-twin-and-custom-shader-profiles",
+          "unmirrored-3d-additional-logical-units-depth-scissor-and-general-targets",
+          "runtime-sdl-gpu-metal-vulkan-d3d12-pixel-replay"
+        ],
+        "runner": "te4-renderer-selftest + bin/Debug/t-engine --renderer-lua-facade-selftest --no-web --flush-stdout",
+        "scope": "r15h-core-display-draw-quad-explicit-mirrored-texture-owner-exact-default-window-profile",
+        "source": "src/core_lua.c + src/renderer/compat/legacy_texture_draw.c + tests/renderer_context_selftest.c + tests/renderer_lua_facade_selftest.c"
+      },
+      "id": "r15h-draw-quad-explicit-texture",
+      "status": "recorded"
+    },
+    {
+      "comparison": "existing-headless-owner-exact-textured-fan-evidence-and-production-lua-opengl-rgba8",
+      "contract_ids": [
+        "LC-FR-03",
+        "LC-GE-01",
+        "LC-ST-03",
+        "LC-ST-05",
+        "LC-ST-06",
+        "LC-TX-05",
+        "LC-TX-06",
+        "LC-TX-09"
+      ],
+      "evidence": {
+        "accepted_profile": "explicit-mirrored-texture-userdata-finite-angle-active-resolved-current-drawable-extent-full-viewport-window-default-shader-normal-blend-depth-and-scissor-disabled-finite-model-and-three-to-ten-vertex-fan-owner-exact-sampled-2d-unit-zero-all-other-units-unbound",
+        "expected_headless_geometry": "existing-owner-exact-textured-fan-snapshots-caller-position-color-and-uv-arrays-generates-triangle-list-indices-and-retains-model-binding-and-pipeline-through-command-completion",
+        "expected_headless_representative_vertex_count": 8,
+        "expected_headless_representative_index_count": 18,
+        "expected_lua_keep_current_native_draws": 1,
+        "expected_lua_keep_current_renderer_commands": 0,
+        "expected_lua_nonfinite_angle_native_draws": 2,
+        "expected_lua_nonfinite_angle_variants": "explicit-texture-and-private-white-each-one-native-draw",
+        "expected_lua_nonfinite_angle_renderer_commands": 0,
+        "expected_lua_native_duplicate_draws": 0,
+        "expected_lua_raw_native_draws": 1,
+        "expected_lua_raw_renderer_commands": 0,
+        "expected_lua_renderer_aggregate_draws": 1,
+        "expected_lua_renderer_commands": 1,
+        "expected_lua_rgba_fnv1a64": "4676d99bf6a1d4de",
+        "expected_lua_rgba_region": "40x40-owner-exact-renderer-textured-indexed-triangles-and-legacy-only-shader-forced-raw-gl-triangle-fan-byte-for-byte-equal-at-112-point-5-degrees-with-asymmetric-2x2-texture",
+        "expected_lua_stale_extent_native_draws": 1,
+        "expected_lua_stale_extent_renderer_commands": 0,
+        "failure_policy": "producer-gate-rejects-nonfinite-angle-nondefault-shader-nonwindow-target-and-stale-current-extent-before-calling-the-shared-bridge-bridge-rejects-wrong-or-unmirrored-owner-3d-secondary-unit-depth-scissor-blend-viewport-and-nonfinite-state-before-command-append-any-post-append-failure-is-terminal",
+        "ownership": "lua-texture-userdata-and-surface-mirror-retain-the-raw-fallback-and-opaque-companion-the-producer-passes-only-userdata-identity-and-call-stack-attribute-arrays-compatibility-frontend-temporarily-owns-fan-indices-command-stream-deep-copies-geometry-and-retains-opaque-texture-and-pipeline-native-id-never-enters-core",
+        "remaining_gates": [
+          "lua-vertex-object-profile-expansion-beyond-r15n-private-white-explicit-texture-and-keep-current-complete-quad-batches",
+          "candidate-fbo-native-twin-and-custom-shader-profiles",
+          "unmirrored-3d-additional-logical-units-depth-scissor-and-general-targets",
+          "runtime-sdl-gpu-metal-vulkan-d3d12-pixel-replay"
+        ],
+        "runner": "te4-renderer-selftest + bin/Debug/t-engine --renderer-lua-facade-selftest --no-web --flush-stdout",
+        "scope": "r15i-core-display-draw-quad-part-explicit-mirrored-texture-owner-exact-default-window-profile",
+        "source": "src/core_lua.c + src/renderer/compat/legacy_texture_draw.c + tests/renderer_context_selftest.c + tests/renderer_lua_facade_selftest.c"
+      },
+      "id": "r15i-draw-quad-part-explicit-texture",
+      "status": "recorded"
+    },
+    {
+      "comparison": "existing-headless-resolved-binding-quad-evidence-and-production-lua-opengl-rgba8",
+      "contract_ids": [
+        "LC-FR-03",
+        "LC-GE-01",
+        "LC-ST-03",
+        "LC-ST-05",
+        "LC-ST-06",
+        "LC-TX-05",
+        "LC-TX-06",
+        "LC-TX-09"
+      ],
+      "evidence": {
+        "accepted_profile": "true-keep-current-after-same-frame-force-bound-resolved-identity-allocation-space-2d-unit-zero-binding-with-exact-live-context-binding-native-provenance-active-resolved-current-drawable-extent-full-viewport-window-default-shader-normal-blend-depth-and-scissor-disabled-finite-model-and-four-vertex-geometry-all-other-units-unbound",
+        "expected_headless_geometry": "existing-resolved-binding-quad-four-vertices-six-indices-exact-view-and-sampler-state-model-snapshot-and-command-lifetime",
+        "expected_lua_native_duplicate_draws": 0,
+        "expected_lua_nonidentity_native_draws": 1,
+        "expected_lua_nonidentity_renderer_commands": 0,
+        "expected_lua_native_rebind_adapter_status": "legacy-only",
+        "expected_lua_native_rebind_native_draws": 1,
+        "expected_lua_native_rebind_renderer_commands": 0,
+        "expected_lua_provenance_reset_adapter_status": "resolved",
+        "expected_lua_provenance_reset_native_draws": 1,
+        "expected_lua_provenance_reset_renderer_commands": 0,
+        "expected_lua_raw_native_draws": 1,
+        "expected_lua_raw_renderer_commands": 0,
+        "expected_lua_renderer_aggregate_draws": 1,
+        "expected_lua_renderer_commands": 1,
+        "expected_lua_rgba_fnv1a64": "fb58923df3c61f83",
+        "expected_lua_rgba_region": "40x32-resolved-identity-keep-current-renderer-textured-triangles-and-legacy-only-shader-forced-raw-gl-quads-byte-for-byte-equal-after-public-texture-bind-with-asymmetric-2x2-texture",
+        "expected_lua_unbound_native_draws": 1,
+        "expected_lua_unbound_renderer_commands": 0,
+        "failure_policy": "producer-gate-rejects-unbound-legacy-only-nonidentity-missing-context-mismatched-binding-or-invalidated-native-provenance-nondefault-shader-nonwindow-target-and-stale-current-extent-before-calling-the-shared-resolved-quad-bridge-bridge-rejects-non2d-secondary-unit-depth-scissor-blend-viewport-feedback-and-nonfinite-state-before-command-append-any-post-append-failure-is-terminal",
+        "ownership": "texture-bind-keeps-lua-userdata-and-mirror-as-resource-owner-adapter-and-compatibility-native-provenance-snapshot-only-the-same-opaque-allocation-space-binding-without-retain-keep-current-producer-copies-that-binding-by-value-command-stream-deep-copies-four-vertex-six-index-geometry-and-retains-opaque-texture-and-pipeline-no-owner-identity-or-native-id-enters-core",
+        "remaining_gates": [
+          "lua-vertex-object-profile-expansion-beyond-r15n-private-white-explicit-texture-and-keep-current-complete-quad-batches",
+          "candidate-fbo-native-twin-and-custom-shader-profiles",
+          "nonidentity-content-view-3d-additional-logical-units-depth-scissor-and-general-targets",
+          "runtime-sdl-gpu-metal-vulkan-d3d12-pixel-replay"
+        ],
+        "runner": "te4-renderer-selftest + bin/Debug/t-engine --renderer-lua-facade-selftest --no-web --flush-stdout",
+        "scope": "r15j-core-display-draw-quad-true-keep-current-resolved-identity-binding-default-window-profile",
+        "source": "src/core_lua.c + src/core_lua.h + src/main.c + src/particles.c + src/tgl.h + src/renderer/compat/legacy_texture_draw.c + tests/renderer_context_selftest.c + tests/renderer_lua_facade_selftest.c"
+      },
+      "id": "r15j-draw-quad-keep-current",
+      "status": "recorded"
+    },
+    {
+      "comparison": "resolved-binding-textured-fan-headless-evidence-and-production-lua-opengl-rgba8",
+      "contract_ids": [
+        "LC-FR-03",
+        "LC-GE-01",
+        "LC-ST-03",
+        "LC-ST-05",
+        "LC-ST-06",
+        "LC-TX-05",
+        "LC-TX-06",
+        "LC-TX-09"
+      ],
+      "evidence": {
+        "accepted_profile": "true-keep-current-after-same-frame-force-bound-resolved-identity-allocation-space-2d-unit-zero-binding-with-exact-live-context-binding-native-provenance-finite-angle-three-to-ten-vertex-fan-active-resolved-current-drawable-extent-full-viewport-window-default-shader-normal-blend-depth-and-scissor-disabled-finite-model-and-geometry-all-other-units-unbound",
+        "expected_headless_geometry": "resolved-binding-fan-eight-vertices-eighteen-indices-exact-position-color-uv-identity-view-sampler-model-pipeline-reuse-and-command-lifetime",
+        "expected_headless_command_order_after_owner_and_resolved_fans": "UDD",
+        "expected_headless_pipeline_count_after_owner_and_resolved_fans": 1,
+        "expected_headless_representative_index_count": 18,
+        "expected_headless_representative_vertex_count": 8,
+        "expected_headless_unsupported_cursor_delta": 0,
+        "expected_lua_native_duplicate_draws": 0,
+        "expected_lua_nonfinite_angle_native_draws": 1,
+        "expected_lua_nonfinite_angle_renderer_commands": 0,
+        "expected_lua_nonidentity_native_draws": 1,
+        "expected_lua_nonidentity_renderer_commands": 0,
+        "expected_lua_provenance_reset_native_draws": 1,
+        "expected_lua_provenance_reset_renderer_commands": 0,
+        "expected_lua_raw_native_draws": 1,
+        "expected_lua_raw_renderer_commands": 0,
+        "expected_lua_renderer_aggregate_draws": 1,
+        "expected_lua_renderer_commands": 1,
+        "expected_lua_rgba_fnv1a64": "4676d99bf6a1d4de",
+        "expected_lua_rgba_region": "40x40-resolved-identity-keep-current-renderer-textured-indexed-triangles-and-legacy-only-shader-forced-raw-gl-triangle-fan-byte-for-byte-equal-at-112-point-5-degrees-after-public-texture-bind-with-asymmetric-2x2-texture",
+        "expected_lua_stale_extent_native_draws": 1,
+        "expected_lua_stale_extent_renderer_commands": 0,
+        "expected_lua_unbound_native_draws": 1,
+        "expected_lua_unbound_renderer_commands": 0,
+        "failure_policy": "producer-gate-rejects-nonfinite-angle-unbound-legacy-only-nonidentity-missing-context-mismatched-binding-or-invalidated-native-provenance-nondefault-shader-nonwindow-target-and-stale-current-extent-before-calling-the-resolved-fan-entry-entry-rechecks-exact-adapter-binding-and-rejects-non2d-secondary-unit-depth-scissor-blend-viewport-feedback-nonfinite-model-or-geometry-before-command-append-any-post-append-failure-is-terminal",
+        "ownership": "texture-bind-keeps-lua-userdata-and-mirror-as-resource-owner-adapter-and-compatibility-native-provenance-snapshot-only-the-same-opaque-allocation-space-binding-without-retain-keep-current-producer-copies-that-binding-by-value-and-borrows-call-stack-fan-attributes-compatibility-entry-temporarily-owns-indices-command-stream-deep-copies-geometry-and-retains-opaque-texture-and-pipeline-no-owner-identity-native-id-texture-unit-or-fan-primitive-enters-core",
+        "remaining_gates": [
+          "lua-vertex-object-profile-expansion-beyond-r15n-private-white-explicit-texture-and-keep-current-complete-quad-batches",
+          "candidate-fbo-native-twin-and-custom-shader-profiles",
+          "nonidentity-content-view-3d-additional-logical-units-depth-scissor-and-general-targets",
+          "runtime-sdl-gpu-metal-vulkan-d3d12-pixel-replay"
+        ],
+        "runner": "te4-renderer-selftest + bin/Debug/t-engine --renderer-lua-facade-selftest --no-web --flush-stdout",
+        "scope": "r15k-core-display-draw-quad-part-true-keep-current-resolved-identity-binding-default-window-fan-profile",
+        "source": "src/core_lua.c + src/renderer/compat/legacy_texture_draw.c + src/renderer/compat/legacy_texture_draw.h + tests/renderer_context_selftest.c + tests/renderer_lua_facade_selftest.c"
+      },
+      "id": "r15k-draw-quad-part-keep-current",
+      "status": "recorded"
+    },
+    {
+      "comparison": "exact-headless-indexed-geometry-and-production-lua-opengl-rgba8",
+      "contract_ids": [
+        "LC-FR-03",
+        "LC-GE-01",
+        "LC-ST-03",
+        "LC-ST-05",
+        "LC-ST-06"
+      ],
+      "evidence": {
+        "accepted_profile": "nonempty-private-white-newvo-addquad-batch-vertex-count-multiple-of-four-at-most-65536-active-resolved-current-drawable-extent-full-viewport-window-default-shader-normal-blend-depth-and-scissor-disabled-finite-model-position-color-uv-and-translation-unit-zero-legacy-only-all-other-units-unbound",
+        "expected_headless_builtin_program": "vertex-color-2d",
+        "expected_headless_index_count": 12,
+        "expected_headless_indices": "0,1,2,0,2,3,4,5,6,4,6,7",
+        "expected_headless_texture_binding_count": 0,
+        "expected_headless_translation": "13,17-baked-into-command-owned-position-with-independent-adapter-model",
+        "expected_headless_unsupported_cursor_delta": 0,
+        "expected_headless_vertex_count": 8,
+        "custom_white_gate_closed_by": "r15o-lua-vo-custom-white-quad-batch",
+        "expected_lua_current_color": "0.25,0.25,0.25,0.25-from-historical-fifth-argument-only-tint-behavior",
+        "expected_lua_incomplete_addpoint_native_draws": 1,
+        "expected_lua_incomplete_addpoint_renderer_commands": 0,
+        "keep_current_gate_closed_by": "r15n-lua-vo-keep-current-quad-batch",
+        "custom_texture_gate_closed_by": "r15p-lua-vo-custom-texture-quad-batch",
+        "expected_lua_native_duplicate_draws": 0,
+        "expected_lua_raw_native_draws": 1,
+        "expected_lua_raw_renderer_commands": 0,
+        "expected_lua_renderer_aggregate_draws": 1,
+        "expected_lua_renderer_commands": 1,
+        "expected_lua_rgba_fnv1a64": "652fb1e1a91ea343",
+        "expected_lua_rgba_region": "44x26-two-different-color-and-alpha-translated-quads-renderer-zero-texture-indexed-triangles-and-legacy-only-shader-forced-raw-private-white-gl-quads-byte-for-byte-equal",
+        "expected_lua_unmirrored_texture_native_draws": 1,
+        "expected_lua_unmirrored_texture_renderer_commands": 0,
+        "failure_policy": "producer-gate-allows-only-private-white-complete-finite-four-vertex-groups-at-most-65536-under-default-current-window-state-entry-rechecks-frame-target-shader-blend-depth-scissor-texture-units-model-geometry-translation-and-extent-before-command-append-any-post-append-failure-is-terminal",
+        "ownership": "lua-vertex-userdata-retains-growable-position-color-uv-arrays-entry-borrows-the-complete-batch-and-temporarily-owns-six-indices-per-quad-command-stream-deep-copies-translated-geometry-and-retains-the-vertex-color-pipeline-private-white-userdata-array-addresses-native-id-and-gl-quads-do-not-enter-core",
+        "remaining_gates": [
+          "general-candidate-fbo-producers-beyond-r15o-r15p-vo-profiles",
+          "general-addpoint-geometry-over-limit-chunking-and-additional-logical-units",
+          "runtime-sdl-gpu-metal-vulkan-d3d12-pixel-replay"
+        ],
+        "runner": "te4-renderer-selftest + bin/Debug/t-engine --renderer-lua-facade-selftest --no-web --flush-stdout",
+        "scope": "r15l-lua-vertex-object-private-white-complete-quad-batch-default-window-profile",
+        "source": "src/core_lua.c + src/renderer/compat/legacy_texture_draw.c + src/renderer/compat/legacy_texture_draw.h + tests/renderer_context_selftest.c + tests/renderer_lua_facade_selftest.c"
+      },
+      "id": "r15l-lua-vo-quad-batch",
+      "status": "recorded"
+    },
+    {
+      "comparison": "exact-headless-owner-view-indexed-geometry-and-production-lua-opengl-rgba8",
+      "contract_ids": [
+        "LC-FR-03",
+        "LC-GE-01",
+        "LC-ST-03",
+        "LC-ST-05",
+        "LC-ST-06",
+        "LC-TX-05",
+        "LC-TX-06",
+        "LC-TX-09"
+      ],
+      "evidence": {
+        "accepted_profile": "nonempty-explicit-mirrored-sampled-2d-texture-owner-newvo-addquad-batch-vertex-count-multiple-of-four-at-most-65536-owner-content-binding-exact-in-adapter-active-resolved-current-drawable-extent-full-viewport-window-default-shader-normal-blend-depth-and-scissor-disabled-finite-model-position-color-uv-and-translation-all-other-units-unbound",
+        "expected_headless_binding": "owner-exact-content-view-guard-lowered-to-same-texture-identity-allocation-view-with-nearest-sampler",
+        "expected_headless_builtin_program": "textured-color-2d",
+        "expected_headless_index_count": 12,
+        "expected_headless_indices": "0,1,2,0,2,3,4,5,6,4,6,7",
+        "expected_headless_texture_binding_count": 1,
+        "expected_headless_translation": "13,17-baked-into-command-owned-position-with-independent-adapter-model",
+        "expected_headless_unsupported_cursor_delta": 0,
+        "expected_headless_vertex_count": 8,
+        "keep_current_gate_closed_by": "r15n-lua-vo-keep-current-quad-batch",
+        "custom_shader_gate_closed_by": "r15p-lua-vo-custom-texture-quad-batch",
+        "expected_lua_native_duplicate_draws": 0,
+        "expected_lua_raw_native_draws": 1,
+        "expected_lua_raw_renderer_commands": 0,
+        "expected_lua_renderer_aggregate_draws": 1,
+        "expected_lua_renderer_commands": 1,
+        "expected_lua_rgba_fnv1a64": "28e990ac76557343",
+        "expected_lua_rgba_region": "44x26-two-different-color-and-alpha-translated-quads-with-asymmetric-2x2-mirrored-texture-renderer-allocation-space-indexed-triangles-and-legacy-only-shader-forced-raw-textured-gl-quads-byte-for-byte-equal",
+        "expected_lua_unmirrored_texture_native_draws": 1,
+        "expected_lua_unmirrored_texture_renderer_commands": 0,
+        "failure_policy": "producer-and-entry-reject-incomplete-over-limit-unmirrored-wrong-owner-or-sampler-3d-custom-candidate-secondary-unit-depth-scissor-nonfinite-and-stale-extent-before-pipeline-or-command-mutation-any-post-append-failure-is-terminal",
+        "ownership": "lua-vertex-userdata-retains-growable-position-color-uv-arrays-lua-texture-userdata-and-surface-mirror-retain-raw-and-opaque-texture-entry-borrows-owner-identity-and-source-arrays-and-temporarily-owns-translated-positions-and-six-indices-per-quad-command-stream-deep-copies-geometry-and-retains-opaque-allocation-space-texture-and-pipeline-owner-identity-native-id-and-gl-quads-do-not-enter-core",
+        "remaining_gates": [
+          "unmirrored-3d-general-addpoint-geometry-over-limit-chunking-and-additional-logical-units",
+          "runtime-sdl-gpu-metal-vulkan-d3d12-pixel-replay"
+        ],
+        "runner": "te4-renderer-selftest + bin/Debug/t-engine --renderer-lua-facade-selftest --no-web --flush-stdout",
+        "scope": "r15m-lua-vertex-object-explicit-mirrored-texture-complete-quad-batch-default-window-profile",
+        "source": "src/core_lua.c + src/renderer/compat/legacy_texture_draw.c + src/renderer/compat/legacy_texture_draw.h + tests/renderer_context_selftest.c + tests/renderer_lua_facade_selftest.c"
+      },
+      "id": "r15m-lua-vo-explicit-texture-quad-batch",
+      "status": "recorded"
+    },
+    {
+      "comparison": "exact-headless-resolved-binding-indexed-geometry-and-production-lua-opengl-rgba8",
+      "contract_ids": [
+        "LC-FR-03",
+        "LC-GE-01",
+        "LC-ST-03",
+        "LC-ST-05",
+        "LC-ST-06",
+        "LC-TX-05",
+        "LC-TX-06",
+        "LC-TX-09"
+      ],
+      "evidence": {
+        "accepted_profile": "nonempty-true-keep-current-newvo-addquad-batch-vertex-count-multiple-of-four-at-most-65536-after-controlled-public-unit-zero-bind-with-exact-live-context-native-provenance-and-resolved-identity-allocation-space-sampled-2d-binding-active-resolved-current-drawable-extent-full-viewport-window-default-shader-normal-blend-depth-and-scissor-disabled-finite-model-position-color-uv-and-translation-all-other-units-unbound",
+        "expected_headless_binding": "producer-provenance-proven-resolved-identity-allocation-space-binding-rechecked-exact-against-adapter-with-nearest-sampler",
+        "expected_headless_builtin_program": "textured-color-2d",
+        "expected_headless_index_count": 12,
+        "expected_headless_indices": "0,1,2,0,2,3,4,5,6,4,6,7",
+        "expected_headless_texture_binding_count": 1,
+        "expected_headless_translation": "13,17-baked-into-command-owned-position-with-independent-adapter-model",
+        "expected_headless_unsupported_cursor_delta": 0,
+        "expected_headless_vertex_count": 8,
+        "expected_lua_native_duplicate_draws": 0,
+        "expected_lua_nonidentity_native_draws": 1,
+        "expected_lua_nonidentity_renderer_commands": 0,
+        "expected_lua_provenance_reset_native_draws": 1,
+        "expected_lua_provenance_reset_renderer_commands": 0,
+        "expected_lua_raw_native_draws": 1,
+        "expected_lua_raw_renderer_commands": 0,
+        "expected_lua_renderer_aggregate_draws": 1,
+        "expected_lua_renderer_commands": 1,
+        "expected_lua_rgba_fnv1a64": "28e990ac76557343",
+        "expected_lua_rgba_region": "44x26-two-different-color-and-alpha-translated-quads-with-asymmetric-2x2-publicly-bound-current-texture-renderer-resolved-identity-binding-indexed-triangles-and-legacy-only-shader-forced-raw-keep-current-gl-quads-byte-for-byte-equal",
+        "expected_lua_unbound_native_draws": 1,
+        "expected_lua_unbound_renderer_commands": 0,
+        "custom_shader_gate_closed_by": "r15p-lua-vo-custom-texture-quad-batch",
+        "failure_policy": "producer-requires-exact-context-local-native-provenance-before-calling-entry-entry-rejects-incomplete-over-limit-binding-or-sampler-mismatch-nonidentity-3d-custom-candidate-secondary-unit-depth-scissor-nonfinite-and-stale-extent-before-pipeline-or-command-mutation-any-post-append-failure-is-terminal",
+        "ownership": "lua-vertex-userdata-retains-growable-position-color-uv-arrays-source-texture-userdata-and-surface-mirror-retain-raw-and-opaque-texture-native-provenance-and-adapter-observe-the-binding-without-retain-producer-copies-the-ordinary-binding-by-value-entry-borrows-source-arrays-and-temporarily-owns-translated-positions-and-six-indices-per-quad-command-stream-deep-copies-geometry-and-retains-opaque-texture-and-pipeline-provenance-owner-identity-native-id-texture-unit-and-gl-quads-do-not-enter-core",
+        "remaining_gates": [
+          "unmirrored-3d-general-addpoint-geometry-over-limit-chunking-and-additional-logical-units",
+          "runtime-sdl-gpu-metal-vulkan-d3d12-pixel-replay"
+        ],
+        "runner": "te4-renderer-selftest + bin/Debug/t-engine --renderer-lua-facade-selftest --no-web --flush-stdout",
+        "scope": "r15n-lua-vertex-object-true-keep-current-exact-provenance-resolved-identity-binding-complete-quad-batch-default-window-profile",
+        "source": "src/core_lua.c + src/renderer/compat/legacy_texture_draw.c + src/renderer/compat/legacy_texture_draw.h + tests/renderer_context_selftest.c + tests/renderer_lua_facade_selftest.c"
+      },
+      "id": "r15n-lua-vo-keep-current-quad-batch",
+      "status": "recorded"
+    },
+    {
+      "comparison": "exact-headless-private-white-resource-custom-payload-indexed-geometry-and-production-lua-opengl-window-fbo-rgba8",
+      "contract_ids": [
+        "LC-FR-03",
+        "LC-GE-01",
+        "LC-RT-04",
+        "LC-RT-06",
+        "LC-SH-08",
+        "LC-SH-09",
+        "LC-ST-03",
+        "LC-ST-05",
+        "LC-ST-06",
+        "LC-TX-05",
+        "LC-TX-06",
+        "LC-TX-09"
+      ],
+      "evidence": {
+        "accepted_profile": "nonempty-private-white-newvo-addquad-batch-vertex-count-multiple-of-four-at-most-65536-active-resolved-full-viewport-window-or-accepted-candidate-target-resolved-custom-shader-normal-blend-depth-and-scissor-disabled-finite-model-position-color-uv-and-translation-explicit-private-native-white-unit-zero-observation-payload-with-no-sampler-or-all-sampler2d-elements-mapped-to-logical-unit-zero",
+        "expected_headless_candidate_trace": "BDEBE",
+        "expected_headless_first_and_reuse_trace": "UD-then-D",
+        "expected_headless_index_count": 12,
+        "expected_headless_indices": "0,1,2,0,2,3,4,5,6,4,6,7",
+        "expected_headless_sampler_free_binding_count": 0,
+        "expected_headless_sampler2d_binding": "one-logical-unit-zero-identity-view-linear-repeat-private-white-texture",
+        "expected_headless_translation": "13,17-baked-into-command-owned-position-with-independent-adapter-model",
+        "expected_headless_unsupported_cursor_delta": 0,
+        "expected_headless_vertex_count": 8,
+        "expected_headless_white_texture": "4x4-rgba8-unorm-sampled-transfer-dst-64-opaque-ff-bytes-row-pitch-16-slice-pitch-64",
+        "expected_lua_candidate_authoritative": true,
+        "expected_lua_candidate_native_and_renderer_draws": 2,
+        "expected_lua_candidate_renderer_commands": 6,
+        "expected_lua_candidate_rgba_fnv1a64": "1f621c0fa1846dc3",
+        "expected_lua_candidate_rgba_region": "2x2-main-fbo-gestures-logic-custom-private-white-renderer-plus-native-twin-authoritative-png-and-forced-raw-non-authoritative-png-byte-for-byte-equal",
+        "expected_lua_native_duplicate_draws_window": 0,
+        "expected_lua_raw_candidate_authoritative": false,
+        "expected_lua_raw_candidate_native_draws": 1,
+        "expected_lua_raw_candidate_renderer_commands": 2,
+        "expected_lua_raw_window_native_draws": 1,
+        "expected_lua_raw_window_renderer_commands": 0,
+        "expected_lua_renderer_window_aggregate_draws": 1,
+        "expected_lua_renderer_window_commands": 1,
+        "expected_lua_sampler_unit_one_native_draws": 1,
+        "expected_lua_sampler_unit_one_renderer_commands": 0,
+        "expected_lua_window_rgba_fnv1a64": "515abbbd17f77ac3",
+        "expected_lua_window_rgba_region": "44x26-main-fbo-gestures-logic-with-intensity-fade-tick-uniforms-private-white-renderer-custom-indexed-triangles-and-same-native-program-forced-raw-gl-quads-byte-for-byte-equal",
+        "custom_texture_gate_closed_by": "r15p-lua-vo-custom-texture-quad-batch",
+        "failure_policy": "producer-requires-private-native-white-observation-and-accepted-fbo-scope-before-entry-entry-requires-prepared-white-resource-complete-portable-indexed-geometry-resolved-custom-payload-full-viewport-normal-no-depth-scissor-finite-state-and-exact-supported-sampler-shape-before-pipeline-or-command-mutation-any-post-append-failure-is-terminal",
+        "ownership": "compatibility-bridge-owns-separate-backend-neutral-private-white-texture-and-releases-it-with-context-lua-vertex-userdata-retains-growable-source-arrays-entry-borrows-arrays-and-temporarily-owns-translated-positions-and-indices-command-stream-deep-copies-geometry-and-retains-opaque-white-texture-custom-pipeline-and-immutable-payload-native-white-id-userdata-address-and-white-marker-never-enter-adapter-core-or-backend-abi",
+        "remaining_gates": [
+          "general-view-mrt-nested-and-other-full-fbo-producers",
+          "unmirrored-3d-general-addpoint-geometry-and-over-limit-chunking",
+          "runtime-sdl-gpu-metal-vulkan-d3d12-pixel-replay"
+        ],
+        "runner": "te4-renderer-selftest + bin/Debug/t-engine --renderer-lua-facade-selftest --no-web --flush-stdout",
+        "scope": "r15o-lua-vertex-object-private-white-resolved-custom-shader-complete-quad-batch-window-and-candidate-fbo-profile",
+        "source": "src/core_lua.c + src/renderer/compat/legacy_texture_draw.c + src/renderer/compat/legacy_texture_draw.h + tests/renderer_context_selftest.c + tests/renderer_lua_facade_selftest.c"
+      },
+      "id": "r15o-lua-vo-custom-white-quad-batch",
+      "status": "recorded"
+    },
+    {
+      "comparison": "exact-headless-custom-payload-owner-and-provenance-binding-plus-production-lua-opengl-window-fbo-rgba8",
+      "contract_ids": [
+        "LC-FR-03",
+        "LC-GE-01",
+        "LC-RT-04",
+        "LC-RT-06",
+        "LC-SH-08",
+        "LC-SH-09",
+        "LC-ST-03",
+        "LC-ST-05",
+        "LC-ST-06",
+        "LC-TX-05",
+        "LC-TX-06",
+        "LC-TX-09"
+      ],
+      "evidence": {
+        "accepted_profile": "nonempty-complete-newvo-addquad-batch-at-most-65536-vertices-with-explicit-mirrored-sampled-2d-owner-or-exact-provenance-resolved-identity-current-binding-active-resolved-full-viewport-window-or-accepted-candidate-target-resolved-custom-shader-normal-blend-depth-and-scissor-disabled-finite-model-position-color-uv-and-translation-payload-with-no-sampler-or-primary-unit-zero-plus-payload-used-exact-native-provenance-resolved-identity-dimension-matched-feedback-free-ambient-bindings",
+        "expected_headless_candidate_trace": "BDEBE-for-each-explicit-and-keep-current-profile",
+        "expected_headless_explicit_first_trace": "UD",
+        "expected_headless_index_count": 12,
+        "expected_headless_indices": "0,1,2,0,2,3,4,5,6,4,6,7",
+        "expected_headless_keep_current_reuse_trace": "D",
+        "expected_headless_ambient_provenance_opt_out_cursor_delta": 0,
+        "expected_headless_texture_binding": "primary-logical-unit-zero-identity-allocation-view-with-owner-exact-or-provenance-exact-sampler",
+        "expected_headless_resolved_ambient_binding": "payload-used-logical-unit-one-exact-native-provenance-resolved-identity-2d-binding-for-both-explicit-and-keep-current",
+        "expected_headless_unsupported_ambient_profiles": "legacy-only-or-nonidentity-logical-unit-one-preserves-command-draw-and-pipeline-cursors",
+        "expected_headless_unsupported_cursor_delta": 0,
+        "expected_headless_vertex_count": 8,
+        "expected_lua_candidate_authoritative": true,
+        "expected_lua_candidate_native_and_renderer_draws_each": 2,
+        "expected_lua_candidate_renderer_commands_each": 6,
+        "expected_lua_candidate_rgba_fnv1a64": "5541362c9dadd2a3",
+        "expected_lua_candidate_rgba_region": "2x2-explicit-and-keep-current-custom-texture-renderer-plus-native-twin-authoritative-png-and-forced-raw-non-authoritative-png-byte-for-byte-equal",
+        "expected_lua_native_duplicate_draws_window_each": 0,
+        "expected_lua_ambient_provenance_reset_native_draws": 1,
+        "expected_lua_ambient_provenance_reset_renderer_commands": 0,
+        "expected_lua_provenance_reset_native_draws": 1,
+        "expected_lua_provenance_reset_renderer_commands": 0,
+        "expected_lua_raw_candidate_authoritative": false,
+        "expected_lua_raw_candidate_native_draws_each": 1,
+        "expected_lua_raw_candidate_renderer_commands_each": 2,
+        "expected_lua_raw_window_native_draws_each": 1,
+        "expected_lua_raw_window_renderer_commands_each": 0,
+        "expected_lua_renderer_window_aggregate_draws_each": 1,
+        "expected_lua_renderer_window_commands_each": 1,
+        "expected_lua_multi_unit_native_duplicate_draws_window_each": 0,
+        "expected_lua_multi_unit_raw_native_draws_each": 1,
+        "expected_lua_multi_unit_raw_renderer_commands_each": 0,
+        "expected_lua_multi_unit_renderer_aggregate_draws_each": 1,
+        "expected_lua_multi_unit_renderer_commands_each": 1,
+        "expected_lua_multi_unit_window_rgba_fnv1a64": "356ac35d76540d43",
+        "expected_lua_multi_unit_window_rgba_region": "44x26-explicit-and-keep-current-identity-2d-units-zero-and-one-custom-shader-renderer-indexed-triangles-and-forced-raw-gl-quads-byte-for-byte-equal",
+        "expected_lua_window_rgba_fnv1a64": "b61f0beefb7e05d3",
+        "expected_lua_window_rgba_region": "44x26-explicit-and-keep-current-asymmetric-2x2-texture-custom-shader-renderer-indexed-triangles-and-forced-raw-gl-quads-byte-for-byte-equal",
+        "failure_policy": "explicit-producer-requires-exact-mirrored-owner-content-snapshot-keep-current-producer-requires-exact-context-local-native-provenance-entry-requires-complete-portable-geometry-resolved-custom-payload-full-viewport-normal-no-depth-scissor-primary-binding-and-all-resolved-ambient-snapshots-exact-native-provenance-and-every-payload-used-ambient-binding-resolved-identity-dimension-matched-sampled-and-feedback-free-before-pipeline-or-command-mutation-any-post-append-failure-is-terminal",
+        "ownership": "lua-vertex-userdata-retains-growable-source-arrays-texture-userdata-and-mirror-retain-raw-and-opaque-texture-adapter-and-per-unit-provenance-observe-without-retain-entry-borrows-owner-or-copies-binding-and-temporarily-owns-translated-positions-and-indices-command-stream-deep-copies-geometry-and-retains-every-payload-used-opaque-texture-custom-pipeline-and-immutable-payload-owner-identity-provenance-native-id-and-texture-unit-never-enter-core-or-backend-abi",
+        "remaining_gates": [
+          "unmirrored-primary-3d-nonidentity-and-general-multi-view-resource-profiles",
+          "vo-specific-3d-pixel-proof-general-addpoint-geometry-over-limit-chunking-and-other-full-fbo-producers",
+          "runtime-sdl-gpu-metal-vulkan-d3d12-pixel-replay"
+        ],
+        "runner": "te4-renderer-selftest + bin/Debug/t-engine --renderer-lua-facade-selftest --no-web --flush-stdout",
+        "scope": "r15p-lua-vertex-object-explicit-and-exact-provenance-current-texture-resolved-custom-shader-window-and-candidate-fbo-profile",
+        "source": "src/core_lua.c + src/renderer/compat/legacy_texture_draw.c + src/renderer/compat/legacy_texture_draw.h + tests/renderer_context_selftest.c + tests/renderer_lua_facade_selftest.c"
+      },
+      "id": "r15p-lua-vo-custom-texture-quad-batch",
+      "status": "recorded"
+    },
+    {
+      "comparison": "exact-headless-state-transition-and-command-trace",
+      "contract_ids": [
+        "LC-FR-05",
+        "LC-FR-10",
+        "LC-FR-15",
+        "LC-RT-08"
+      ],
+      "evidence": {
+        "expected_atomic_snapshot": "extent-signature-generation-nonzero",
+        "expected_active_observation": "window-extent-query-returns-frame-frozen-value-without-a-backend-requery",
+        "expected_generation_transitions": "8x6-generation-a-to-9x6-generation-b-to-8x6-generation-c-with-a-less-than-b-less-than-c",
+        "expected_signature_transition": "sample-count-one-to-two-advances-generation",
+        "expected_pre_submit_status": "target-changed-abort-once-idle-retryable-no-backend-command",
+        "expected_retry_trace": "UBE",
+        "expected_retry_upload": "immutable-first-byte-41-executed-exactly-once",
+        "expected_post_prefix_status": "target-changed-failed-no-abort-no-present",
+        "expected_abort_failure_status": "backend-failure-failed",
+        "expected_planner_rejections": [
+          "window-draw-extent-mismatch",
+          "window-readback-target-mismatch"
+        ],
+        "opengl_policy": "atomic-drawable-extent-and-signature-snapshot-rechecked-at-begin-frame-generation-advances-on-observed-extent-change",
+        "remaining_gates": [
+          "sdl-gpu-swapchain-identity-generation-and-acquire-present-mapping",
+          "runtime-sdl-gpu-metal-vulkan-d3d12-replay"
+        ],
+        "runner": "te4-renderer-selftest + make TEngine",
+        "scope": "r15r-core-window-target-snapshot-generation-invalidation-retry-terminal-and-opengl-adapter",
+        "source": "src/renderer/renderer.c + src/renderer/pass_planner.c + src/renderer/backend/opengl/opengl_backend.c + src/main.c + tests/renderer_context_selftest.c"
+      },
+      "id": "r15r-window-target-snapshot",
+      "status": "recorded"
+    },
+    {
+      "evidence": {
+        "comparison_tool": "tools/renderer-capture/renderer_capture.py",
+        "debug_runner": "bin/Debug/t-engine --home <isolated-home> --renderer-capture-png <png> --renderer-capture-metadata <json> --renderer-capture-scene main-menu-static-800x600 --renderer-capture-scene-driver static-main-menu --renderer-capture-after-redraws 10 --renderer-capture-seed 1701 --renderer-capture-fixed-keyframes-per-redraw 1 --renderer-capture-window-extent 800x600",
+        "expected_capture_extent": "800x600",
+        "expected_different_pixels": 0,
+        "expected_keyframes_before_and_at_readback": [10, 11],
+        "expected_virtual_millis_before_and_at_readback": [333, 366],
+        "observed_exact_pixel_repeats": 2,
+        "observed_macos_opengl_fnv1a64": "b1d04e4c4f24b9a0",
+        "reference_metadata": "tests/renderer/golden/full-frame-main-menu/opengl-macos-800x600.json",
+        "reference_png": "tests/renderer/golden/full-frame-main-menu/opengl-macos-800x600.png",
+        "remaining_gate": "none for this main-menu fixture; the paired P7 map reference is recorded separately as full-frame-boot-map",
+        "runner": "bin/Debug/t-engine capture runner + tools/renderer-capture/renderer_capture.py",
+        "schema": "te4-renderer-capture-v2",
+        "source": "tests/renderer_capture_runner.c + src/main.c + src/core_lua.c + tests/renderer/golden/full-frame-main-menu/opengl-macos-800x600.json"
+      },
+      "comparison": "exact-with-environment-and-timeline-metadata",
+      "contract_ids": [
+        "LC-FR-01",
+        "LC-FR-02",
+        "LC-FR-03",
+        "LC-FR-07",
+        "LC-FR-10",
+        "LC-RT-07",
+        "LC-RT-08"
+      ],
+      "id": "full-frame-main-menu",
+      "status": "recorded"
+    },
+    {
+      "evidence": {
+        "comparison_tool": "tools/renderer-capture/renderer_capture.py",
+        "debug_runner": "bin/Debug/t-engine --home <isolated-home> --renderer-capture-png <png> --renderer-capture-metadata <json> --renderer-capture-scene boot-map-static-800x600 --renderer-capture-scene-driver static-boot-map --renderer-capture-after-redraws 10 --renderer-capture-seed 1701 --renderer-capture-fixed-keyframes-per-redraw 1 --renderer-capture-window-extent 800x600",
+        "expected_capture_extent": "800x600",
+        "expected_different_pixels": 0,
+        "expected_keyframes_before_and_at_readback": [10, 11],
+        "expected_virtual_millis_before_and_at_readback": [333, 366],
+        "observed_exact_pixel_repeats": 2,
+        "observed_macos_opengl_fnv1a64": "ed671e7d1b12cc7f",
+        "reference_metadata": "tests/renderer/golden/full-frame-boot-map/opengl-macos-800x600.json",
+        "reference_png": "tests/renderer/golden/full-frame-boot-map/opengl-macos-800x600.png",
+        "remaining_gate": "none for the P7 OpenGL main-menu plus representative-map reference pair; addon/full-map breadth and SDL_GPU backend parity remain separate gates",
+        "runner": "bin/Debug/t-engine capture runner + tools/renderer-capture/renderer_capture.py",
+        "scene_invariants": "generated boot dungeon and actors retained; the primed Lua game is registry-retained and exact-identity checked before first redraw; dialogs, profile events, timers, queued ticks, movement and combat transients frozen; map FBO, main_fbo Shader, full_fbo post and production screenshot path required",
+        "schema": "te4-renderer-capture-v2",
+        "source": "tests/renderer_capture_runner.c + src/main.c + src/core_lua.c + game/engines/default/modules/boot/class/Game.lua + tests/renderer/golden/full-frame-boot-map/opengl-macos-800x600.json"
+      },
+      "comparison": "exact-with-environment-and-timeline-metadata",
+      "contract_ids": [
+        "LC-FR-01",
+        "LC-FR-02",
+        "LC-FR-03",
+        "LC-FR-05",
+        "LC-FR-06",
+        "LC-FR-07",
+        "LC-FR-10",
+        "LC-MP-01",
+        "LC-MP-02",
+        "LC-MP-03",
+        "LC-MP-04",
+        "LC-RT-01",
+        "LC-RT-02",
+        "LC-RT-03",
+        "LC-RT-04",
+        "LC-RT-06",
+        "LC-RT-07",
+        "LC-RT-08"
+      ],
+      "id": "full-frame-boot-map",
+      "status": "recorded"
+    },
+    {
+      "comparison": "exact",
+      "contract_ids": [
+        "LC-FR-03",
+        "LC-TX-09"
+      ],
+      "id": "quad-basic",
+      "status": "capture-required"
+    },
+    {
+      "comparison": "exact",
+      "contract_ids": [
+        "LC-FR-10",
+        "LC-FR-13",
+        "LC-ST-07"
+      ],
+      "id": "coordinate-scissor-shared-edge",
+      "status": "capture-required"
+    },
+    {
+      "comparison": "trace-and-exact",
+      "contract_ids": [
+        "LC-MP-01",
+        "LC-MP-02",
+        "LC-MP-03",
+        "LC-MP-04"
+      ],
+      "id": "map-callback-order",
+      "status": "capture-required"
+    },
+    {
+      "comparison": "trace-and-exact",
+      "contract_ids": [
+        "LC-MP-05",
+        "LC-MP-06",
+        "LC-RT-08"
+      ],
+      "id": "map-objects-to-texture-readback",
+      "status": "capture-required"
+    },
+    {
+      "comparison": "exact",
+      "contract_ids": [
+        "LC-RT-01",
+        "LC-RT-09",
+        "LC-GE-01"
+      ],
+      "id": "fbo-no-depth-sphere",
+      "status": "capture-required"
+    },
+    {
+      "comparison": "abi-and-visual",
+      "contract_ids": [
+        "LC-SH-02",
+        "LC-SH-16"
+      ],
+      "id": "shader-front-color-interface",
+      "status": "capture-required"
+    },
+    {
+      "comparison": "tolerance",
+      "contract_ids": [
+        "LC-SH-15"
+      ],
+      "id": "shader-fragcoord-target-space",
+      "status": "capture-required"
+    },
+    {
+      "comparison": "exact",
+      "contract_ids": [
+        "LC-NS-01",
+        "LC-TX-05"
+      ],
+      "id": "noise-2d-2dstack-3d",
+      "status": "capture-required"
+    },
+    {
+      "comparison": "trace-and-tolerance",
+      "contract_ids": [
+        "LC-WB-01",
+        "LC-WB-02",
+        "LC-TX-05"
+      ],
+      "id": "web-update-edge-close",
+      "status": "capture-required"
+    }
+  ],
+  "schema_version": 1
+}

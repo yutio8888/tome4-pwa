@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ToME4 · 设备测试</title>
+<style>
+  body { margin:0; background:#10191e; color:#e6d3a5; font:14px/1.6 system-ui,sans-serif; }
+  #status { text-align:center; padding:4px; }
+  iframe { display:block; width:100%; height:calc(100dvh - 34px); border:0; }
+</style>
+<body>
+<div id="status" role="status">准备本机测试…</div>
+<script>
+'use strict';
+const label = document.getElementById('status');
+const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
+let frame, game, frames, motions, error, fresh = false, wake;
+const $ = id => game.document.getElementById(id);
+const elapsed = t => Math.round(performance.now() - t);
+const movement = /\[Actor:move\]\s+\d+\s+(?:Rowan\S*|旅者小云)\s+move from\s+(\d+)\s+(\d+)\s+to\s+(\d+)\s+(\d+)/;
+async function post(stage, values = {}) {
+  const response = await fetch('events', {method:'POST', body:JSON.stringify({stage,...values})});
+  if (!response.ok) throw new Error('测试服务没有响应');
+}
+async function until(test, name, timeout = 45000) {
+  const start = performance.now();
+  while (!test()) {
+    if (error) throw new Error(error);
+    if (elapsed(start) > timeout) throw new Error('等待超时 ' + name);
+    await delay(25);
+  }
+}
+function memory() {
+  return {wasmMiB:game.Module.HEAPU8.byteLength / 1048576,
+    jsMiB:Math.round(game.performance.memory?.usedJSHeapSize / 1048576) || null};
+}
+function measure(callbacks) {
+  const intervals = frames.slice(1).map((t,i) => t - frames[i]).sort((a,b) => a-b);
+  if (!intervals.length) throw new Error('未提交游戏帧');
+  if (callbacks.length < 2) throw new Error('未收到浏览器帧回调');
+  const rafHz = 1000 * (callbacks.length - 1) / (callbacks.at(-1) - callbacks[0]);
+  return {frames:frames.length, fps:+(1000 * intervals.length / (frames.at(-1)-frames[0])).toFixed(2),
+    rafCallbacks:callbacks.length, rafHz:+rafHz.toFixed(2),
+    p95:Math.round(intervals[Math.floor(intervals.length*.95)]), worst:Math.round(intervals.at(-1))};
+}
+
+async function boot(phase) {
+  frame?.remove();
+  await delay(240);
+  frame = document.createElement('iframe');
+  frame.allow = 'autoplay';
+  frame.title = 'ToME4 测试游戏';
+  frames = [];
+  motions = [];
+  frame.onload = () => {
+    game = frame.contentWindow;
+    game.console.log = line => {
+      if (typeof line !== 'string') return;
+      const action = line.match(movement);
+      if (action) motions.push({from:action[1]+','+action[2],to:action[3]+','+action[4]});
+      if (/Lua Error:|\[COROUTINE\] error/.test(line)) error = '游戏脚本异常';
+    };
+    const proto = game.WebGL2RenderingContext.prototype;
+    const blit = proto.blitFramebuffer;
+    proto.blitFramebuffer = function(...args) {
+      const result = Reflect.apply(blit, this, args);
+      if (args[5] > args[7]) frames.push(performance.now());
+      return result;
+    };
+  };
+  game = null;
+  const start = performance.now();
+  frame.src = 'game/?debug=1&touch=1';
+  document.body.append(frame);
+  await until(() => game && $('panel') && ($('panel').hidden || $('panel').dataset.failed), '启动');
+  if ($('panel').dataset.failed) throw new Error($('message').textContent);
+  frame.focus();
+  $('canvas').focus();
+  await post('ready',{visible:!game.document.hidden,focused:game.document.hasFocus(),
+    state:$('state').textContent,frames:frames.length});
+  await until(() => !$('import').hidden && !$('import').disabled, '主菜单就绪');
+  const canvas = $('canvas'), gl = canvas.getContext('webgl2');
+  const gpu = gl.getExtension('WEBGL_debug_renderer_info');
+  await post(phase, {menuMs:elapsed(start), canvas:[canvas.width,canvas.height],
+    viewport:[game.innerWidth,game.innerHeight], gpu:gpu && gl.getParameter(gpu.UNMASKED_RENDERER_WEBGL),
+    ...memory()});
+  await delay(480);
+}
+async function enter() {
+  // A desktop cursor over the menu can select a different row on focus.
+  game.pressGameKey('Home');
+  await delay(150);
+  const start = performance.now();
+  game.pressGameKey('Enter');
+  await until(() => !$('save').disabled, '继续游戏');
+  const loadMs = elapsed(start);
+  await delay(450);
+  await post('map',{loadMs,...memory()});
+}
+async function play() {
+  if (!window.indexedDB?.databases || (await indexedDB.databases()).length ||
+      (await caches.keys()).length || (await navigator.serviceWorker.getRegistrations()).length) {
+    throw new Error('测试需要全新的站点空间，已停止');
+  }
+  fresh = true;
+  await until(() => !document.hidden, '进入前台');
+  wake = await navigator.wakeLock?.request('screen').catch(() => null);
+  label.textContent = '正在启动游戏，请保持此页面打开';
+  await post('start', {agent:navigator.userAgent, dpr:devicePixelRatio});
+  await boot('first');
+  const blob = await (await fetch('fixture')).blob();
+  $('files').click();
+  const data = new game.DataTransfer();
+  data.items.add(new game.File([blob],'test.te4web'));
+  $('upload').files = data.files;
+  $('upload').dispatchEvent(new game.Event('change'));
+  await until(() => {
+    if ($('result').classList.contains('error')) throw new Error($('result').textContent);
+    return !$('refresh').hidden && !$('refresh').disabled;
+  }, '导入测试角色');
+  await post('imported',{count:game.document.getElementById('characters').textContent});
+  await boot('warm');
+  await enter();
+  label.textContent = '正在测量帧率和连续移动';
+  // Sampling the game's own rAF clock separately distinguishes a 60 Hz
+  // browser cap from a 60 FPS game on a high-refresh device.
+  const callbacks = [];
+  let request;
+  function tick(timestamp) {
+    callbacks.push(timestamp);
+    request = game.requestAnimationFrame(tick);
+  }
+  request = game.requestAnimationFrame(tick);
+  frames.length = 0;
+  await delay(3100);
+  await post('stationary',measure(callbacks));
+  // Fixed west road in Derth. No enemies, loading transitions or random
+  // terrain in the timed section. Use the same input path as the toolbar.
+  const keys = ['ArrowRight', 'ArrowLeft'];
+  motions.length = 0;
+  game.pressGameKey(keys[0]);
+  await until(() => motions.length, '德斯镇入口');
+  if (motions[0].from !== '0,20' || motions[0].to !== '1,20')
+    throw new Error('测试存档位置与德斯镇入口不一致');
+  await delay(450);
+  let next = 1, missed = false;
+  for (const period of [200,140]) {
+    motions.length = frames.length = callbacks.length = 0;
+    const start = performance.now();
+    let last;
+    for (let i=0; i<20; ++i) {
+      const n = motions.length;
+      last = performance.now();
+      game.pressGameKey(keys[next]);
+      await delay(Math.max(1, period*(i+1)-elapsed(start)));
+      if (motions.length > n && motions.at(-1).from !== motions.at(-1).to) next = 1-next;
+    }
+    await delay(240);
+    const steps = motions.filter(m=>m.from!==m.to).length;
+    await post('walk',{period,actualPeriod:+((last-start)/19).toFixed(1),
+      keys:20,actions:motions.length,steps,...measure(callbacks)});
+    if (!motions.length || $('save').disabled || error) throw new Error(error || '移动未完成');
+    if (steps !== 20 || motions.length !== 20) missed = true;
+  }
+  game.cancelAnimationFrame(request);
+  const position = motions.at(-1).to;
+  label.textContent = '正在保存并检查备份';
+  const saved = performance.now();
+  $('save').click();
+  await until(() => $('state').textContent.startsWith('已保存 '), '保存');
+  const saveMs = elapsed(saved);
+  $('files').click();
+  await until(() => $('history-list').childElementCount, '自动备份');
+  const storage = await navigator.storage.estimate();
+  await post('saved',{saveMs,backupMs:elapsed(saved),storageMiB:+(storage.usage/1048576).toFixed(2),
+    position,...memory()});
+  $('archive').close();
+  if (document.body.dataset.background) {
+    label.textContent = '正在测试切到后台和返回';
+    let hiddenAt, shownAt;
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) hiddenAt = performance.now();
+      else if (hiddenAt) shownAt = performance.now();
+      post('visibility',{hidden:document.hidden});
+    });
+    await post('background');
+    if (document.body.dataset.background === 'tab') {
+      const tab = window.open('background','_blank');
+      if (!tab) throw new Error('无法打开后台测试标签页');
+    }
+    await until(() => shownAt && !document.hidden, '返回前台', 30000);
+    const count = frames.length;
+    await until(() => frames.length >= count + 5, '恢复绘制');
+    const resumed = frames.find(t => t >= shownAt);
+    await post('foreground',{hiddenMs:Math.round(shownAt-hiddenAt),resumeMs:Math.round(resumed-shownAt),
+      newFrames:frames.length-count,...memory()});
+  }
+  label.textContent = '正在重开游戏并核对存档位置';
+  await boot('reopen');
+  await enter();
+  game.pressGameKey(keys[next]);
+  await until(() => motions.length, '读档后移动');
+  if (motions[0].from !== position) throw new Error('存档位置不一致');
+  await post('restored',{position:motions[0].from,...memory()});
+  if (missed) throw new Error('连续移动的按键数和实际步数不一致');
+}
+
+async function cleanup() {
+  frame?.remove();
+  if (wake) await wake.release();
+  if (!fresh) return;
+  await delay(300);
+  // Only the two databases created by this run, on a verified fresh origin.
+  for (const name of ['/user', 'te4-1.7.6-character-history']) {
+    await new Promise((resolve,reject) => {
+      const req = indexedDB.deleteDatabase(name);
+      req.onsuccess = resolve;
+      req.onerror = req.onblocked = () => reject(new Error('测试档未能删除'));
+    });
+  }
+  for (const name of await caches.keys()) {
+    if (!name.startsWith('te4-web:' + new URL('game/', location).href + ':pack:')) continue;
+    const cache = await caches.open(name);
+    for (const req of await cache.keys()) await cache.delete(req);
+    await caches.delete(name);
+  }
+}
+(async () => {
+  let failure;
+  try { await play(); }
+  catch (e) { failure = e.message; }
+  try { await cleanup(); }
+  catch (e) { failure = (failure || '') + ' ' + e.message; }
+  label.textContent = failure ? '测试未完成　' + failure : '测试完成，已清理测试存档。可以关闭此标签页。';
+  await post('done',{failure});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Renderer Core WebGL 2 pixel tests</title>
+<canvas id="canvas" width="64" height="64"></canvas>
+<script>
+  const canvas = document.querySelector('#canvas');
+  var Module = {
+    canvas,
+    print(message) {
+      console.log(message.replace('renderer SDL_GPU ', 'renderer WebGL2 '));
+      // Read the visible canvas before the next frame and context teardown.
+      if (message.includes('offscreen render-to-sample: ok') || message.includes('CURRENT/PRESENTED: ok')) {
+        const check = document.createElement('canvas');
+        check.width = check.height = 64;
+        const c = check.getContext('2d', {willReadFrequently:true});
+        c.drawImage(canvas, 0, 0);
+        const key = message.includes('offscreen') ? 'offscreen' : 'presented';
+        Module[key] = [8, 56].map(n => [...c.getImageData(n, n, 1, 1).data]);
+      }
+    },
+    onAbort(error) { document.title = 'Failed: ' + error; },
+    onExit(status) { document.title = 'Exit ' + status; }
+  };
+</script>
+<script src="pixels.js"></script>

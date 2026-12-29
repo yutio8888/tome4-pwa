@@ -1,0 +1,55 @@
+ToME Open Art Pack (`open_art`) — Credits & Attribution
+=======================================================
+
+1. The Battle for Wesnoth Contributors (GPL-2.0-or-later)
+   https://github.com/wesnoth/wesnoth (commit a9a40567cd237ca0ce6f1842ebb06d9a6b23da76)
+   - Heroes, trolls, beasts, undead, snow creatures, eldritch/astral units, grass/cobble/bog/dungeon/snow/void terrain bases.
+
+2. Liberated Pixel Cup (LPC) & OpenGameArt Contributors (GPL-3.0-only / OGA-BY-3.0)
+   - OpenGameArt/LiberatedPixelCup, [LPC] Forest Tiles (single oak & pine trees), ElizaWy/LPC (flowers & foliage).
+
+3. ToME Open Art Pack Original 1:1 Pixel Art (GPL-3.0-or-later)
+   - Handcrafted 1:1 pixel sprites, equipment, transparent layered trees, dungeon walls/doors/stairs,
+     target_fbo 4x4 targeting & ground-effect shader atlases, and combat VFX overlays.
+
+   ToME Open Art Pack Contributors — 355 original fixed artifact sprites (CC0-1.0, tools/open-art/fixed_artifacts/approved/).
+   ToME Open Art Pack Contributors — 389 original base item sprites (CC0-1.0, tools/open-art/base_items/).
+   The pack also publishes 2 copies under legacy names. See asset_manifest.json for their sources.
+   ToME Open Art Pack Contributors — 590 original monster and NPC sprites (CC0-1.0, tools/open-art/monsters/approved/).
+   Source sheets and ImageGen prompts for the new batches are archived under tools/open-art/base_items/, tools/open-art/fixed_artifacts/ and tools/open-art/monsters/.
+
+4. Game-Icons.net Contributors (CC BY 3.0 / CC0 1.0) — 1566 Total Vector Icons
+   https://game-icons.net/ | https://github.com/game-icons/icons (commit 82d948812bfe3f269ef8f731dcdb07b08160edc4)
+   - Total across all vector icon categories: 1566 (1527 CC-BY-3.0 + 39 CC0-1.0)
+     * Talent & Timed-Effect Icons (`talents/` + `effects/`): 1478
+     * Class Creation Crests (`class-icons/`): 70 (Delapouite / Lorc / Skoll)
+     * Dark-UI Inventory Tabs (`dark-ui/`) & Stat Icons (`stats/`): 18 (Delapouite / Lorc)
+   - Per-file attribution for every icon is recorded in `tools/open-art/asset_manifest.json`.
+
+   Detailed Talent & Timed-Effect Icon Author Breakdown (1478 icons):
+   # ToME4 Open-Art Icon Attribution (game-icons.net)
+
+Total rendered production icons: 1478 (1347 talents + 131 timed effects, including default.png for each).
+License breakdown: 1439 CC BY 3.0 + 39 CC0 1.0.
+All icons are generated standalone from tools/open-art/icon_recipes.json and official
+game-icons.net SVGs (https://github.com/game-icons/icons). Zero proprietary pixels used.
+
+Creative Commons Attribution 3.0 Unported (CC BY 3.0):
+https://creativecommons.org/licenses/by/3.0/
+
+## Unique Contributors (14 Authors)
+
+- Icons made by Lorc (http://lorcblog.blogspot.com) — CC BY 3.0 (1325 icons)
+- Icons made by Delapouite (http://delapouite.com) — CC BY 3.0 (57 icons)
+- Icons made by ToME Open Art Pack (custom SVG) (local://tools/open-art/custom_svgs/) — CC0-1.0 (25 icons)
+- Icons made by Sbed (http://opengameart.org/content/95-game-icons) — CC BY 3.0 (17 icons)
+- Icons made by Skoll (https://game-icons.net) — CC BY 3.0 (15 icons)
+- Icons made by Viscious Speed (http://viscious-speed.deviantart.com) — CC0 1.0 (9 icons)
+- Icons made by DarkZaitzev (http://darkzaitzev.deviantart.com) — CC BY 3.0 (8 icons)
+- Icons made by Felbrigg (http://blackdogofdoom.blogspot.co.uk) — CC BY 3.0 (7 icons)
+- Icons made by ToME Open Art Pack Contributors (Custom SVG) (local://tools/open-art/custom_svgs/chant_of_fortitude.svg) — CC0 1.0 (5 icons)
+- Icons made by Carl Olsen (https://twitter.com/unstoppableCarl) — CC BY 3.0 (3 icons)
+- Icons made by Willdabeast (http://wjbstories.blogspot.com) — CC BY 3.0 (3 icons)
+- Icons made by HeavenlyDog (http://www.gnomosygoblins.blogspot.com) — CC BY 3.0 (2 icons)
+- Icons made by Caro Asercion (https://game-icons.net) — CC BY 3.0 (1 icons)
+- Icons made by Faithtoken (http://fungustoken.deviantart.com) — CC BY 3.0 (1 icons)

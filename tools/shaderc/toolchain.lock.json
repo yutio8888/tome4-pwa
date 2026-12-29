@@ -1,0 +1,133 @@
+{
+  "build": {
+    "cmake_minimum": "3.22",
+    "cmake_version": "4.0.3",
+    "configuration": "Release",
+    "forced_build_versions": {
+      "spirv-tools": "0539c81f69a3daeb706fd3477dca61435b475156"
+    },
+    "ninja_version": "1.13.0.git.kitware.jobserver-pipe-1",
+    "source_date_epoch": 0
+  },
+  "components": [
+    {
+      "archive": {
+        "filename": "glslang-16.4.0.tar.gz",
+        "sha256": "c167b2474af06cbab93abae8249efaf88fb79a09f30488e2a24d399e4258ce7a",
+        "source_directory": "glslang-168d452a4f460d24b588fed08477a81c44ee27a1",
+        "url": "https://codeload.github.com/KhronosGroup/glslang/tar.gz/168d452a4f460d24b588fed08477a81c44ee27a1"
+      },
+      "license": {
+        "expression": "LicenseRef-glslang-multi-license",
+        "file": "LICENSE.txt"
+      },
+      "name": "glslang",
+      "repository": "https://github.com/KhronosGroup/glslang",
+      "revision": "168d452a4f460d24b588fed08477a81c44ee27a1",
+      "version": "16.4.0"
+    },
+    {
+      "archive": {
+        "filename": "SPIRV-Tools-0539c81.tar.gz",
+        "sha256": "fb48ad981129d939863d5d46c8a5b3b70577bc95665b4c1afb0f14a090b50d53",
+        "source_directory": "SPIRV-Tools-0539c81f69a3daeb706fd3477dca61435b475156",
+        "url": "https://codeload.github.com/KhronosGroup/SPIRV-Tools/tar.gz/0539c81f69a3daeb706fd3477dca61435b475156"
+      },
+      "license": {
+        "expression": "Apache-2.0",
+        "file": "LICENSE"
+      },
+      "name": "spirv-tools",
+      "repository": "https://github.com/KhronosGroup/SPIRV-Tools",
+      "revision": "0539c81f69a3daeb706fd3477dca61435b475156",
+      "version": "v2026.2"
+    },
+    {
+      "archive": {
+        "filename": "SPIRV-Headers-ad9184e.tar.gz",
+        "sha256": "b5b7eba62453eb8c6f6a5fbf7155b71cde693bafe9cd5f03b79ed8c714816afe",
+        "source_directory": "SPIRV-Headers-ad9184e76a66b1001c29db9b0a3e87f646c64de0",
+        "url": "https://codeload.github.com/KhronosGroup/SPIRV-Headers/tar.gz/ad9184e76a66b1001c29db9b0a3e87f646c64de0"
+      },
+      "license": {
+        "expression": "MIT",
+        "file": "LICENSE"
+      },
+      "name": "spirv-headers",
+      "repository": "https://github.com/KhronosGroup/SPIRV-Headers",
+      "revision": "ad9184e76a66b1001c29db9b0a3e87f646c64de0",
+      "version": "vulkan-sdk-1.4.350.0"
+    },
+    {
+      "archive": {
+        "filename": "SPIRV-Cross-1a61695.tar.gz",
+        "sha256": "0f295b214b164e42a1d21537c8da7b44569806c16220dda9798558edfaacd11e",
+        "source_directory": "SPIRV-Cross-1a6169566c73d3da552748fc372fe2bbb856e46e",
+        "url": "https://codeload.github.com/KhronosGroup/SPIRV-Cross/tar.gz/1a6169566c73d3da552748fc372fe2bbb856e46e"
+      },
+      "license": {
+        "expression": "Apache-2.0",
+        "file": "LICENSE"
+      },
+      "name": "spirv-cross",
+      "repository": "https://github.com/KhronosGroup/SPIRV-Cross",
+      "revision": "1a6169566c73d3da552748fc372fe2bbb856e46e",
+      "version": "vulkan-sdk-1.4.350.0"
+    },
+    {
+      "archive": {
+        "filename": "SDL-release-3.4.8.tar.gz",
+        "sha256": "44b617821ea70cb6515a05f962d4133a5e32c1011c98a2f1daea01a187279a43",
+        "source_directory": "SDL-d9d5536704d585616d4db3c8ba3c4ff6fc2757e1",
+        "url": "https://codeload.github.com/libsdl-org/SDL/tar.gz/d9d5536704d585616d4db3c8ba3c4ff6fc2757e1"
+      },
+      "license": {
+        "expression": "Zlib",
+        "file": "LICENSE.txt"
+      },
+      "name": "sdl",
+      "repository": "https://github.com/libsdl-org/SDL",
+      "revision": "d9d5536704d585616d4db3c8ba3c4ff6fc2757e1",
+      "version": "3.4.8"
+    },
+    {
+      "archive": {
+        "filename": "SDL_shadercross-e55cf5e.tar.gz",
+        "sha256": "342bb6a8e734745eb5951f25c87fa7aad62f46b3736def8681d9fa7ad046887f",
+        "source_directory": "SDL_shadercross-e55cf5e31ced6f3d1be5cc6d0c50e99384f9f4ba",
+        "url": "https://codeload.github.com/libsdl-org/SDL_shadercross/tar.gz/e55cf5e31ced6f3d1be5cc6d0c50e99384f9f4ba"
+      },
+      "license": {
+        "expression": "Zlib",
+        "file": "LICENSE.txt"
+      },
+      "name": "sdl-shadercross",
+      "repository": "https://github.com/libsdl-org/SDL_shadercross",
+      "revision": "e55cf5e31ced6f3d1be5cc6d0c50e99384f9f4ba",
+      "submodule_revisions": {
+        "spirv-cross": "1a6169566c73d3da552748fc372fe2bbb856e46e",
+        "spirv-headers": "ad9184e76a66b1001c29db9b0a3e87f646c64de0",
+        "spirv-tools": "0539c81f69a3daeb706fd3477dca61435b475156"
+      },
+      "version": "3.0.0+e55cf5e"
+    }
+  ],
+  "compiler_contract": {
+    "glslang_arguments": [
+      "-V",
+      "--target-env",
+      "vulkan1.0",
+      "-e",
+      "main"
+    ],
+    "msl_version": "2.0.0",
+    "shadercross_cull_unused_bindings": false,
+    "spirv_validation_arguments": [
+      "--target-env",
+      "vulkan1.0"
+    ],
+    "target_environment": "vulkan1.0"
+  },
+  "schema": "te4-shader-toolchain-lock-v1",
+  "toolchain_id": "te4-r12d-2026-08-12"
+}

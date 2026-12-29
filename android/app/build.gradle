@@ -1,0 +1,184 @@
+plugins {
+    id 'com.android.application'
+}
+
+def depsDir = file("${rootDir}/../build/deps/android-arm64-v8a")
+def repoRoot = file("${rootDir}/..")
+def bundleAssets = (project.findProperty('bundleAssets') ?: 'false').toString().toBoolean()
+def standalonePakMode = (project.findProperty('standalonePakMode') ?: 'media').toString().trim()
+if (!(standalonePakMode in ['media', 'full'])) {
+    throw new GradleException("Invalid standalonePakMode='${standalonePakMode}' (expected 'media' or 'full')")
+}
+def includeChnMod = (project.findProperty('includeChnMod') ?: '').toString().trim()
+def applicationIdOverride = (project.findProperty('applicationIdOverride') ?: '').toString().trim()
+def generatedAssetsDir = layout.buildDirectory.dir('generated/te4-assets')
+def generatedCodeDir = layout.buildDirectory.dir('generated/te4-code')
+
+def releaseKeystorePath = (System.getenv('TE4_KEYSTORE_PATH') ?: '').trim()
+def releaseKeystorePassword = System.getenv('TE4_KEYSTORE_PASSWORD') ?: ''
+def releaseKeyAlias = (System.getenv('TE4_KEY_ALIAS') ?: '').trim()
+def releaseKeyPassword = System.getenv('TE4_KEY_PASSWORD') ?: ''
+def hasReleaseSigning = !releaseKeystorePath.isEmpty() &&
+    !releaseKeystorePassword.isEmpty() &&
+    !releaseKeyAlias.isEmpty() &&
+    !releaseKeyPassword.isEmpty() &&
+    file(releaseKeystorePath).isFile()
+
+android {
+    namespace 'org.te4.tome4'
+    compileSdk 35
+    ndkVersion '27.3.13750724'
+
+    defaultConfig {
+        applicationId applicationIdOverride.isEmpty() ? 'org.te4.tome4' : applicationIdOverride
+        minSdk 28
+        targetSdk 35
+        versionCode 1
+        versionName '1.7.6-sdl3'
+        buildConfigField 'int', 'NATIVE_ABI_VERSION', '1'
+
+        ndk {
+            abiFilters 'arm64-v8a'
+        }
+        externalNativeBuild {
+            cmake {
+                arguments '-DANDROID_STL=c++_shared',
+                          '-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON'
+            }
+        }
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    androidResources {
+        noCompress += ['pak', 'team', 'teae', 'teaa', 'zip']
+    }
+
+    signingConfigs {
+        if (hasReleaseSigning) {
+            release {
+                storeFile file(releaseKeystorePath)
+                storePassword releaseKeystorePassword
+                keyAlias releaseKeyAlias
+                keyPassword releaseKeyPassword
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (hasReleaseSigning) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+
+    sourceSets {
+        main {
+            java.srcDirs = ['src/main/java', "${depsDir}/share/sdl3-java"]
+            jniLibs.srcDirs = ['src/main/jniLibs']
+            if (bundleAssets) {
+                assets.srcDirs += [generatedAssetsDir]
+            } else {
+                assets.srcDirs += [generatedCodeDir]
+            }
+        }
+    }
+
+    externalNativeBuild {
+        cmake {
+            path 'src/main/cpp/CMakeLists.txt'
+        }
+    }
+}
+
+tasks.register('stagePrebuiltJniLibs', Copy) {
+    from("${depsDir}/lib/libSDL3.so")
+    into("${projectDir}/src/main/jniLibs/arm64-v8a")
+}
+
+preBuild.dependsOn(stagePrebuiltJniLibs)
+
+tasks.register('packStandaloneAssetsPak', Exec) {
+    group = 'build'
+    description = 'Pack standalone uncompressed te4-assets.pak (media-only by default) for Thin APK distribution.'
+    def outFile = layout.buildDirectory.file('outputs/assets/te4-assets.pak').get().asFile
+    inputs.dir(new File(repoRoot, 'bootstrap'))
+    inputs.dir(new File(repoRoot, 'game'))
+    inputs.file(new File(repoRoot, 'utils/pack-android-assets.py'))
+    inputs.property('standalonePakMode', standalonePakMode)
+    inputs.property('includeChnMod', includeChnMod)
+    if (!includeChnMod.isEmpty()) {
+        inputs.file(file(includeChnMod))
+    }
+    outputs.file(outFile)
+    doFirst {
+        outFile.parentFile.mkdirs()
+        def cmd = [
+            'python3',
+            new File(repoRoot, 'utils/pack-android-assets.py').absolutePath,
+            '--mode', standalonePakMode,
+            '--root', repoRoot.absolutePath,
+            '--output', outFile.absolutePath,
+        ]
+        if (!includeChnMod.isEmpty()) {
+            cmd.addAll(['--include-addon', file(includeChnMod).absolutePath])
+        }
+        commandLine cmd
+    }
+}
+
+if (bundleAssets) {
+    tasks.register('packAndroidAssets', Exec) {
+        group = 'build'
+        description = 'Pack bootstrap/ and game/ into an uncompressed full te4-assets.pak for standalone APK.'
+        def outFile = generatedAssetsDir.get().file('te4-assets.pak').asFile
+        inputs.dir(new File(repoRoot, 'bootstrap'))
+        inputs.dir(new File(repoRoot, 'game'))
+        inputs.file(new File(repoRoot, 'utils/pack-android-assets.py'))
+        inputs.property('includeChnMod', includeChnMod)
+        if (!includeChnMod.isEmpty()) {
+            inputs.file(file(includeChnMod))
+        }
+        outputs.file(outFile)
+        doFirst {
+            outFile.parentFile.mkdirs()
+            def cmd = [
+                'python3',
+                new File(repoRoot, 'utils/pack-android-assets.py').absolutePath,
+                '--mode', 'full',
+                '--root', repoRoot.absolutePath,
+                '--output', outFile.absolutePath,
+            ]
+            if (!includeChnMod.isEmpty()) {
+                cmd.addAll(['--include-addon', file(includeChnMod).absolutePath])
+            }
+            commandLine cmd
+        }
+    }
+    preBuild.dependsOn(tasks.named('packAndroidAssets'))
+} else {
+    tasks.register('packBundledCodePak', Exec) {
+        group = 'build'
+        description = 'Pack all scripts, shaders, and text assets into DEFLATED assets/te4-code.pak for Thin APK.'
+        def outFile = generatedCodeDir.get().file('te4-code.pak').asFile
+        inputs.dir(new File(repoRoot, 'bootstrap'))
+        inputs.dir(new File(repoRoot, 'game'))
+        inputs.file(new File(repoRoot, 'utils/pack-android-assets.py'))
+        outputs.file(outFile)
+        doFirst {
+            outFile.parentFile.mkdirs()
+            commandLine([
+                'python3',
+                new File(repoRoot, 'utils/pack-android-assets.py').absolutePath,
+                '--mode', 'code',
+                '--root', repoRoot.absolutePath,
+                '--output', outFile.absolutePath,
+            ])
+        }
+    }
+    preBuild.dependsOn(tasks.named('packBundledCodePak'))
+}

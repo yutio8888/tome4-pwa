@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "description": "Pure numeric recipes for ToME4 6 core stat icons using official game-icons.net SVGs (CC BY 3.0). Zero proprietary pixel data.",
+  "count": 6,
+  "recipes": [
+    {
+      "output_relpath": "stats/strength.png",
+      "stat": "STR",
+      "svg_relpath": "lorc/muscle-up.svg",
+      "author": "Lorc",
+      "author_url": "http://lorcblog.blogspot.com",
+      "license": "CC BY 3.0",
+      "flip_h": false,
+      "rot_deg": 0,
+      "top_rgb": [196, 200, 208],
+      "bot_rgb": [132, 136, 144],
+      "bg_rgb": [8, 9, 12],
+      "match_score": 0.9788
+    },
+    {
+      "output_relpath": "stats/dexterity.png",
+      "stat": "DEX",
+      "svg_relpath": "lorc/foot-trip.svg",
+      "author": "Lorc",
+      "author_url": "http://lorcblog.blogspot.com",
+      "license": "CC BY 3.0",
+      "flip_h": false,
+      "rot_deg": 0,
+      "top_rgb": [208, 130, 126],
+      "bot_rgb": [156, 90, 88],
+      "bg_rgb": [8, 9, 12],
+      "match_score": 0.9697
+    },
+    {
+      "output_relpath": "stats/constitution.png",
+      "stat": "CON",
+      "svg_relpath": "lorc/heart-drop.svg",
+      "author": "Lorc",
+      "author_url": "http://lorcblog.blogspot.com",
+      "license": "CC BY 3.0",
+      "flip_h": false,
+      "rot_deg": 0,
+      "top_rgb": [248, 56, 52],
+      "bot_rgb": [208, 24, 28],
+      "bg_rgb": [8, 9, 12],
+      "match_score": 0.9414
+    },
+    {
+      "output_relpath": "stats/magic.png",
+      "stat": "MAG",
+      "svg_relpath": "lorc/fission.svg",
+      "author": "Lorc",
+      "author_url": "http://lorcblog.blogspot.com",
+      "license": "CC BY 3.0",
+      "flip_h": false,
+      "rot_deg": 0,
+      "top_rgb": [244, 96, 236],
+      "bot_rgb": [196, 50, 192],
+      "bg_rgb": [8, 9, 12],
+      "match_score": 0.9933
+    },
+    {
+      "output_relpath": "stats/willpower.png",
+      "stat": "WIL",
+      "svg_relpath": "lorc/prayer.svg",
+      "author": "Lorc",
+      "author_url": "http://lorcblog.blogspot.com",
+      "license": "CC BY 3.0",
+      "flip_h": false,
+      "rot_deg": 0,
+      "top_rgb": [166, 240, 44],
+      "bot_rgb": [118, 196, 38],
+      "bg_rgb": [8, 9, 12],
+      "match_score": 0.9849
+    },
+    {
+      "output_relpath": "stats/cunning.png",
+      "stat": "CUN",
+      "svg_relpath": "lorc/cowled.svg",
+      "author": "Lorc",
+      "author_url": "http://lorcblog.blogspot.com",
+      "license": "CC BY 3.0",
+      "flip_h": false,
+      "rot_deg": 0,
+      "top_rgb": [74, 214, 255],
+      "bot_rgb": [46, 174, 244],
+      "bg_rgb": [8, 9, 12],
+      "match_score": 0.9824
+    }
+  ]
+}

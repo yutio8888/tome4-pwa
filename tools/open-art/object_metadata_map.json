@@ -1,0 +1,159 @@
+{
+  "aliases": {
+    "object/artifact/corpus2.png": "object/artifact/corpus.png",
+    "object/artifact/eyal_will.png": "object/artifact/eyals_will.png",
+    "object/artifact/gloves_crystalline.png": "object/artifact/gauntlets_crystalline.png",
+    "object/candles_shader_dark1.png": "object/candle_dark1.png",
+    "object/candles_shader_dark2.png": "object/candle_dark2.png",
+    "object/candles_shader_dark3.png": "object/candle_dark3.png",
+    "object/candles_shader_light1.png": "object/candle_light1.png",
+    "object/candles_shader_light2.png": "object/candle_light2.png",
+    "object/candles_shader_light3.png": "object/candle_light3.png",
+    "object/fire_wyrm_saliva.png": "object/vial_fire_wyrm_saliva.png",
+    "object/knife_dsteel.png": "object/dagger_dsteel.png",
+    "object/knife_iron.png": "object/dagger_iron.png",
+    "object/knife_steel.png": "object/dagger_steel.png",
+    "object/knife_stralite.png": "object/dagger_stralite.png",
+    "object/knife_voratun.png": "object/dagger_voratun.png"
+  },
+  "details": {
+    "object/artifact/corpus2.png": {
+      "lua_base": null,
+      "lua_subtype": null,
+      "lua_type": null,
+      "material_level": null,
+      "source": "artifact_compatibility",
+      "target": "object/artifact/corpus.png"
+    },
+    "object/artifact/eyal_will.png": {
+      "lua_base": null,
+      "lua_subtype": null,
+      "lua_type": null,
+      "material_level": null,
+      "source": "artifact_compatibility",
+      "target": "object/artifact/eyals_will.png"
+    },
+    "object/artifact/gloves_crystalline.png": {
+      "lua_base": null,
+      "lua_subtype": null,
+      "lua_type": null,
+      "material_level": null,
+      "source": "artifact_compatibility",
+      "target": "object/artifact/gauntlets_crystalline.png"
+    },
+    "object/candles_shader_dark1.png": {
+      "lua_base": null,
+      "lua_subtype": null,
+      "lua_type": null,
+      "material_level": null,
+      "source": "candle",
+      "target": "object/candle_dark1.png"
+    },
+    "object/candles_shader_dark2.png": {
+      "lua_base": null,
+      "lua_subtype": null,
+      "lua_type": null,
+      "material_level": null,
+      "source": "candle",
+      "target": "object/candle_dark2.png"
+    },
+    "object/candles_shader_dark3.png": {
+      "lua_base": null,
+      "lua_subtype": null,
+      "lua_type": null,
+      "material_level": null,
+      "source": "candle",
+      "target": "object/candle_dark3.png"
+    },
+    "object/candles_shader_light1.png": {
+      "lua_base": null,
+      "lua_subtype": null,
+      "lua_type": null,
+      "material_level": null,
+      "source": "candle",
+      "target": "object/candle_light1.png"
+    },
+    "object/candles_shader_light2.png": {
+      "lua_base": null,
+      "lua_subtype": null,
+      "lua_type": null,
+      "material_level": null,
+      "source": "candle",
+      "target": "object/candle_light2.png"
+    },
+    "object/candles_shader_light3.png": {
+      "lua_base": null,
+      "lua_subtype": null,
+      "lua_type": null,
+      "material_level": null,
+      "source": "candle",
+      "target": "object/candle_light3.png"
+    },
+    "object/fire_wyrm_saliva.png": {
+      "lua_base": null,
+      "lua_subtype": null,
+      "lua_type": null,
+      "material_level": null,
+      "source": "ingredient",
+      "target": "object/vial_fire_wyrm_saliva.png"
+    },
+    "object/knife_dsteel.png": {
+      "lua_base": null,
+      "lua_subtype": null,
+      "lua_type": null,
+      "material_level": null,
+      "source": "filename_keyword",
+      "target": "object/dagger_dsteel.png"
+    },
+    "object/knife_iron.png": {
+      "lua_base": null,
+      "lua_subtype": null,
+      "lua_type": null,
+      "material_level": null,
+      "source": "filename_keyword",
+      "target": "object/dagger_iron.png"
+    },
+    "object/knife_steel.png": {
+      "lua_base": null,
+      "lua_subtype": null,
+      "lua_type": null,
+      "material_level": null,
+      "source": "filename_keyword",
+      "target": "object/dagger_steel.png"
+    },
+    "object/knife_stralite.png": {
+      "lua_base": null,
+      "lua_subtype": null,
+      "lua_type": null,
+      "material_level": null,
+      "source": "filename_keyword",
+      "target": "object/dagger_stralite.png"
+    },
+    "object/knife_voratun.png": {
+      "lua_base": null,
+      "lua_subtype": null,
+      "lua_type": null,
+      "material_level": null,
+      "source": "filename_keyword",
+      "target": "object/dagger_voratun.png"
+    }
+  },
+  "schema_version": 1,
+  "stats": {
+    "aliased_objects": 15,
+    "artifacts_aliased": 3,
+    "artifacts_exact": 356,
+    "artifacts_mapped_to_money_small": 0,
+    "artifacts_total": 359,
+    "exact_built_objects": 745,
+    "mapped_to_mystery_relic": 0,
+    "resolution_breakdown": {
+      "artifact_compatibility": 3,
+      "candle": 6,
+      "exact_built": 745,
+      "filename_keyword": 5,
+      "ingredient": 1
+    },
+    "total_discovered_objects": 760
+  }
+}

@@ -1,0 +1,89 @@
+name: Build and deploy Pages
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    # Bootstrap the repository before attaching the Open Art release.
+    # Dispatch the first build once the tagged dependency is available.
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || !github.event.created)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - name: Check the exported tree and run unit tests
+        run: |
+          python3 -B web/tests/source_only.py
+          python3 -B -m unittest discover -s tests/renderer -p 'test_renderer_audit.py'
+          node --test web/tests/*.test.cjs
+      - name: Prepare the WebAssembly toolchain
+        working-directory: ${{ runner.temp }}
+        run: |
+          command -v ninja
+          cmake --version
+          echo 'Pillow==13.0.0 --hash=sha256:42d63be3af4f9b951b199b0a9d23365d37ab14687e6d77b74940432c8515c4ca' > pillow.txt
+          python3 -m pip install --only-binary=:all: --require-hashes -r pillow.txt
+          curl --proto '=https' -fsSL --retry 3 --connect-timeout 20 \
+            https://codeload.github.com/emscripten-core/emsdk/tar.gz/5ae2b4675db7bf3f066f9b2c74f6e45837e2c0dd \
+            -o emsdk.tar.gz
+          echo '42c2dc85cde8c0ad47da168611365a880d9a8911f6d0a7b64fd9356fec1460a8  emsdk.tar.gz' | sha256sum -c -
+          mkdir emsdk
+          tar -xzf emsdk.tar.gz --strip-components=1 -C emsdk
+          cd emsdk
+          ./emsdk install 7.0.5
+          ./emsdk activate 7.0.5
+      - name: Build, verify assets and stage the static site
+        id: site
+        env:
+          JOBS: '4'
+        run: |
+          source "$RUNNER_TEMP/emsdk/emsdk_env.sh"
+          ./web/build.sh
+          python3 -B web/package.py
+          python3 -B web/public.py --pages | tee "$RUNNER_TEMP/release.txt"
+          python3 -B -m unittest discover -s web/tests -p 'test_*.py'
+          path=$(head -n 1 "$RUNNER_TEMP/release.txt")
+          [[ "$path" =~ ^build/web/public/[0-9a-f]{16}$ ]]
+          echo "path=$path" >> "$GITHUB_OUTPUT"
+          cd "$path"
+          checks="../$(basename "$path").sha256"
+          sha256sum -c "$checks"
+          cat "$checks"
+      - name: Upload only the verified site
+        uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
+        with:
+          path: ${{ steps.site.outputs.path }}
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy the checked artifact
+        id: deployment
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4

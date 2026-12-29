@@ -1,0 +1,20 @@
+ToME4 PWA • independent web build • December 2026
+
+The original game's restricted artwork, sound effects, fonts and music are
+excluded. Original game's media terms are at https://te4.org/license.
+No rights in optional files imported locally by a player are granted here.
+
+The interface is drawn by web/ui.py. The effects are generated on demand
+by web/effects.js. These programs are distributed under the GNU GPL v3.
+The independent Open Art pack has separate per-file licenses. Please see
+OPEN-ART-CREDITS.txt, OPEN-ART-LICENSE.txt, tools/open-art/asset_manifest.json
+and the independently distributed Open Art source files and notices at
+https://github.com/yutio8888/tome4-pwa/releases/tag/open-art-v1
+The home screen icons are the Open Art project's dragon shield artwork,
+licensed under GNU GPL v3. The render source and build notes accompany it.
+
+The unmodified WenQuanYi Micro Hei font collection is distributed under
+the terms below. It is fetched independently of the original game from
+https://deb.debian.org/debian/pool/main/f/fonts-wqy-microhei/
+The compatibility file names used by the browser do not imply that any
+other typeface is included. Source and licensing use the upstream names.

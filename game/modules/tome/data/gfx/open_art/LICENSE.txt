@@ -1,0 +1,32 @@
+ToME Open Art Pack (`open_art`) — License Notice
+================================================
+
+Total manifest-managed assets: 3426 (1948 tile/sprite/UI/class-icon/meta assets + 1478 talent/effect icons; plus auxiliary LICENSE.txt & CREDITS.txt)
+Note: This is a multi-licensed open-source art pack (GPL-3.0 / GPL-2.0+ / CC-BY-3.0 / OGA-BY-3.0 / CC0-1.0), NOT a CC0-only pack.
+Zero proprietary ToME4 / Shockbolt artwork is included in this directory.
+
+1. Pixel Art Tiles, Characters, Monsters, Equipment & Targeting Overlays (`terrain/`, `npc/`, `player/`, `object/`, `store/`, `faction/`, `portrait/`, `attacks/`, `shader_images/`, `stars/`, `ui/`, `invis.png`, `objstack*.png`):
+   - Distributed as a combined open-source artwork collection under **GNU GPL-3.0-only**
+     (compatible with T-Engine4's GNU GPLv3 engine license).
+   - Incorporates:
+     * The Battle for Wesnoth mainline pixel art (GPL-2.0-or-later, pinned commit a9a40567cd237ca0ce6f1842ebb06d9a6b23da76)
+     * OpenGameArt Liberated Pixel Cup / Forest Tiles / Items & Effects (multi-licensed; GPL-3.0-only path selected)
+     * ElizaWy LPC Revised (OGA-BY-3.0 / CC-BY-3.0)
+     * Original 1:1 handcrafted pixel sprites created for ToME Open Art Pack (GPL-3.0-or-later)
+   - 389 original base item sprites, 355 fixed artifact sprites and 590 monster sprites are individually dedicated to CC0-1.0 (see asset_manifest.json).
+     This includes 2 additional files under legacy names in the per-file totals below.
+   - Corresponding Source: Full reproducible build scripts (`tools/open-art/build_open_art_tiles.py`),
+     pinned upstream revisions, and per-file SHA-256 provenance are tracked in `tools/open-art/asset_manifest.json`.
+
+2. Vector-Rendered Icons (1566 total: `talents/`, `effects/`, `class-icons/`, `stats/`, `dark-ui/inven_tabs/`):
+   - Rendered independently from official `game-icons/icons` SVGs (pinned commit 82d948812bfe3f269ef8f731dcdb07b08160edc4) and 29 original custom SVGs.
+   - Licensed under **CC BY 3.0** (1527 files) and **CC0 1.0** (39 files).
+   - See `CREDITS.txt` in this folder and `tools/open-art/asset_manifest.json` for full per-file & per-author attribution.
+
+License Breakdown (Exact Counts across all 3426 manifest-managed assets):
+  - CC-BY-3.0: 1527
+  - CC0-1.0: 1375
+  - GPL-2.0-or-later: 182
+  - GPL-3.0-only: 6
+  - GPL-3.0-or-later: 326
+  - OGA-BY-3.0: 10

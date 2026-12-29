@@ -1,0 +1,128 @@
+#include <emscripten/emscripten.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <vorbis/vorbisfile.h>
+
+/* Optional, user-provided background music. Consume a ZIP entry as a stream:
+ * neither the complete track nor its decoded PCM needs to fit in memory.
+ * A pull returns 0 for more input, 1 for a PCM chunk, -1 for a clean end
+ * of stream and -2 for an invalid or unsupported bitstream. */
+enum { MUSIC_FRAMES = 16384 };
+typedef struct {
+    /* Shared with music.js while copying the current chunk into Web Audio. */
+    uint32_t rate, channels, frames;
+    float samples[2][MUSIC_FRAMES];
+    ogg_sync_state sync;
+    ogg_stream_state stream;
+    vorbis_info info;
+    vorbis_comment comment;
+    vorbis_dsp_state dsp;
+    vorbis_block block;
+    int stream_open, dsp_open, block_open, headers, eos, delivered;
+} music_stream;
+
+EMSCRIPTEN_KEEPALIVE
+music_stream *te4_music_open(void)
+{
+    music_stream *s = calloc(1, sizeof(*s));
+    if (!s) return NULL;
+    if (ogg_sync_init(&s->sync)) { free(s); return NULL; }
+    vorbis_info_init(&s->info);
+    vorbis_comment_init(&s->comment);
+    return s;
+}
+
+EMSCRIPTEN_KEEPALIVE
+void te4_music_close(music_stream *s)
+{
+    if (!s) return;
+    if (s->block_open) vorbis_block_clear(&s->block);
+    if (s->dsp_open) vorbis_dsp_clear(&s->dsp);
+    vorbis_comment_clear(&s->comment);
+    vorbis_info_clear(&s->info);
+    if (s->stream_open) ogg_stream_clear(&s->stream);
+    ogg_sync_clear(&s->sync);
+    free(s);
+}
+
+EMSCRIPTEN_KEEPALIVE
+int te4_music_feed(music_stream *s, const void *bytes, size_t length)
+{
+    if (!s || !bytes || !length || length > 32768 || s->eos) return 0;
+    char *buffer = ogg_sync_buffer(&s->sync, (long)length);
+    if (!buffer) return 0;
+    memcpy(buffer, bytes, length);
+    return ogg_sync_wrote(&s->sync, (long)length) == 0;
+}
+
+static int music_packet(music_stream *s, ogg_packet *packet)
+{
+    if (s->headers < 3) {
+        if (vorbis_synthesis_headerin(&s->info, &s->comment, packet)) return 0;
+        if (++s->headers < 3) return 1;
+        if (s->info.channels < 1 || s->info.channels > 2 ||
+            s->info.rate < 8000 || s->info.rate > 96000) return 0;
+        s->rate = (uint32_t)s->info.rate;
+        s->channels = (uint32_t)s->info.channels;
+        if (vorbis_synthesis_init(&s->dsp, &s->info)) return 0;
+        s->dsp_open = 1;
+        if (vorbis_block_init(&s->dsp, &s->block)) return 0;
+        s->block_open = 1;
+        return 1;
+    }
+    return vorbis_synthesis(&s->block, packet) == 0 &&
+           vorbis_synthesis_blockin(&s->dsp, &s->block) == 0;
+}
+
+EMSCRIPTEN_KEEPALIVE
+int te4_music_pull(music_stream *s)
+{
+    if (!s) return -2;
+    if (s->delivered) s->frames = s->delivered = 0;
+    for (;;) {
+        if (s->dsp_open) {
+            float **pcm;
+            int count = vorbis_synthesis_pcmout(&s->dsp, &pcm);
+            if (count < 0) return -2;
+            if (count) {
+                int space = MUSIC_FRAMES - (int)s->frames;
+                if (count > space) count = space;
+                for (uint32_t c = 0; c < s->channels; ++c)
+                    memcpy(s->samples[c] + s->frames, pcm[c], count * sizeof(float));
+                if (vorbis_synthesis_read(&s->dsp, count)) return -2;
+                s->frames += count;
+                if (s->frames == MUSIC_FRAMES) break;
+                continue;
+            }
+        }
+        if (s->stream_open) {
+            ogg_packet packet;
+            int status = ogg_stream_packetout(&s->stream, &packet);
+            if (status < 0) return -2;
+            if (status) {
+                if (!music_packet(s, &packet)) return -2;
+                continue;
+            }
+            if (s->eos) {
+                if (!s->dsp_open) return -2;
+                if (s->frames) break;
+                return -1;
+            }
+            /* Bound unfinished packets, including malformed comment headers. */
+            if (s->stream.body_fill - s->stream.body_returned > 4 * 1024 * 1024) return -2;
+        }
+        ogg_page page;
+        int status = ogg_sync_pageout(&s->sync, &page);
+        if (status <= 0) return status < 0 ? -2 : 0;
+        if (!s->stream_open) {
+            if (!ogg_page_bos(&page) || ogg_stream_init(&s->stream, ogg_page_serialno(&page))) return -2;
+            s->stream_open = 1;
+        }
+        if (ogg_stream_pagein(&s->stream, &page)) return -2;
+        s->eos = ogg_page_eos(&page);
+    }
+    s->delivered = 1;
+    return 1;
+}

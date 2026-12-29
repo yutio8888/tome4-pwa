@@ -1,0 +1,376 @@
+{
+  "game/engines/default/data/gfx": {
+    "128x128": "flame_credits spikes_credits",
+    "1x3": "border_2 border_8",
+    "1x8": "cursor",
+    "24x24": "copy-icon",
+    "32x32": "objstack2 objstack3 objstack4 objstack5 objstack6 objstack7 objstack8 objstack9 objstackmany particle particle_torus tactical_danger tactical_enemy tactical_enemy_strong tactical_friend tactical_neutral tactical_powerful tactical_self target_cursor",
+    "3x1": "border_4 border_6",
+    "64x64": "particle_cloud target_arrow te4-icon trophy_gold",
+    "8x8": "border_1 border_3 border_7 border_9 objstack1 particle_drop"
+  },
+  "game/engines/default/data/gfx/achievement-ui": {
+    "154x154": "runes_inner",
+    "64x64": "dialogframe_1 dialogframe_2 dialogframe_3 dialogframe_4 dialogframe_5 dialogframe_6 dialogframe_7 dialogframe_8 dialogframe_9"
+  },
+  "game/engines/default/data/gfx/background": {
+    "1920x1080": "tome tome2 tome3",
+    "200x120": "netcore-logo",
+    "723x249": "tome-logo"
+  },
+  "game/engines/default/data/gfx/dark-ui": {
+    "16x16": "minus plus scrollbar",
+    "16x24": "scrollbar_bottom scrollbar_top",
+    "24x24": "scrollbar-sel",
+    "26x26": "checkbox checkbox-ok",
+    "32x32": "border_hor_middle border_vert_middle",
+    "32x48": "border_vert_bottom border_vert_top",
+    "48x32": "border_hor_left border_hor_right",
+    "64x64": "bar_title_left bar_title_right dialogframe_1 dialogframe_2 dialogframe_3 dialogframe_4 dialogframe_5 dialogframe_6 dialogframe_7 dialogframe_8 dialogframe_9 mouse mouse-down title_dialogframe_7 title_dialogframe_8 title_dialogframe_9",
+    "8x64": "bar_title_middle",
+    "8x8": "button1 button2 button3 button4 button5 button6 button7 button8 button9 button_sel1 button_sel2 button_sel3 button_sel4 button_sel5 button_sel6 button_sel7 button_sel8 button_sel9 heading-sel1 heading-sel2 heading-sel3 heading-sel4 heading-sel5 heading-sel6 heading-sel7 heading-sel8 heading-sel9 heading1 heading2 heading3 heading4 heading5 heading6 heading7 heading8 heading9 selector-green1 selector-green2 selector-green3 selector-green4 selector-green5 selector-green6 selector-green7 selector-green8 selector-green9 selector-sel1 selector-sel2 selector-sel3 selector-sel4 selector-sel5 selector-sel6 selector-sel7 selector-sel8 selector-sel9 selector1 selector2 selector3 selector4 selector5 selector6 selector7 selector8 selector9 textbox-cursor textbox-sel1 textbox-sel2 textbox-sel3 textbox-sel4 textbox-sel5 textbox-sel6 textbox-sel7 textbox-sel8 textbox-sel9 textbox1 textbox2 textbox3 textbox4 textbox5 textbox6 textbox7 textbox8 textbox9"
+  },
+  "game/engines/default/data/gfx/dark-ui/emote": {
+    "16x16": "1 2 3 4 5 6 7 8 9"
+  },
+  "game/engines/default/data/gfx/dark-ui/equipdoll": {
+    "48x48": "itemframe-sel48 itemframe48"
+  },
+  "game/engines/default/data/gfx/dark-ui/icon-frame": {
+    "16x16": "frame1 frame2 frame3 frame4 frame5 frame6 frame7 frame8 frame9"
+  },
+  "game/engines/default/data/gfx/dark-ui/tooltip": {
+    "16x16": "1 2 3 4 5 6 7 8 9"
+  },
+  "game/engines/default/data/gfx/dark-ui/waiter": {
+    "28x28": "loading",
+    "32x32": "middle",
+    "4x32": "bar",
+    "64x48": "left_basic right_basic",
+    "86x54": "left right"
+  },
+  "game/engines/default/data/gfx/darksimple-ui": {
+    "1x8": "dialogframe_2 dialogframe_8",
+    "8x1": "dialogframe_4 dialogframe_6",
+    "8x8": "dialogframe_1 dialogframe_3 dialogframe_5 dialogframe_7 dialogframe_9"
+  },
+  "game/engines/default/data/gfx/emote": {
+    "1x10": "2",
+    "1x6": "8",
+    "6x1": "4 6",
+    "6x10": "1 3",
+    "6x6": "7 9"
+  },
+  "game/engines/default/data/gfx/invisible-ui": {
+    "2x2": "dialogframe_1 dialogframe_2 dialogframe_3 dialogframe_4 dialogframe_5 dialogframe_6 dialogframe_7 dialogframe_8 dialogframe_9"
+  },
+  "game/engines/default/data/gfx/metal-ui": {
+    "16x16": "minus plus scrollbar scrollbar_bottom scrollbar_top",
+    "16x32": "border_vert_bottom border_vert_middle border_vert_top",
+    "24x24": "scrollbar-sel",
+    "26x26": "checkbox checkbox-ok",
+    "32x16": "border_hor_left border_hor_middle border_hor_right",
+    "64x64": "bar_title_left bar_title_right dialogframe_1 dialogframe_2 dialogframe_3 dialogframe_4 dialogframe_5 dialogframe_6 dialogframe_7 dialogframe_8 dialogframe_9 title_dialogframe_7 title_dialogframe_8 title_dialogframe_9",
+    "8x16": "textbox-cursor",
+    "8x64": "bar_title_middle",
+    "8x8": "button1 button2 button3 button4 button5 button6 button7 button8 button9 button_sel1 button_sel2 button_sel3 button_sel4 button_sel5 button_sel6 button_sel7 button_sel8 button_sel9 heading-sel1 heading-sel2 heading-sel3 heading-sel4 heading-sel5 heading-sel6 heading-sel7 heading-sel8 heading-sel9 heading1 heading2 heading3 heading4 heading5 heading6 heading7 heading8 heading9 selector-green1 selector-green2 selector-green3 selector-green4 selector-green5 selector-green6 selector-green7 selector-green8 selector-green9 selector-sel1 selector-sel2 selector-sel3 selector-sel4 selector-sel5 selector-sel6 selector-sel7 selector-sel8 selector-sel9 selector1 selector2 selector3 selector4 selector5 selector6 selector7 selector8 selector9 textbox-sel1 textbox-sel2 textbox-sel3 textbox-sel4 textbox-sel5 textbox-sel6 textbox-sel7 textbox-sel8 textbox-sel9 textbox1 textbox2 textbox3 textbox4 textbox5 textbox6 textbox7 textbox8 textbox9"
+  },
+  "game/engines/default/data/gfx/metal-ui/emote": {
+    "16x16": "1 2 3 4 5 6 7 8 9"
+  },
+  "game/engines/default/data/gfx/metal-ui/equipdoll": {
+    "48x48": "itemframe-sel48 itemframe48"
+  },
+  "game/engines/default/data/gfx/metal-ui/icon-frame": {
+    "16x1": "frame4 frame6",
+    "16x16": "frame1 frame3 frame5 frame7 frame9",
+    "1x16": "frame2 frame8"
+  },
+  "game/engines/default/data/gfx/metal-ui/tooltip": {
+    "16x16": "1 2 3 4 5 6 7 8 9"
+  },
+  "game/engines/default/data/gfx/metal-ui/waiter": {
+    "28x28": "loading",
+    "32x32": "middle",
+    "4x32": "bar",
+    "62x47": "left_basic right_basic",
+    "86x54": "left right"
+  },
+  "game/engines/default/data/gfx/parchment-ui": {
+    "32x32": "parchmentblood1 parchmentblood2 parchmentblood3 parchmentblood4",
+    "64x64": "dialogframe_1 dialogframe_2 dialogframe_3 dialogframe_4 dialogframe_5 dialogframe_6 dialogframe_7 dialogframe_8 dialogframe_9 parchmentblood5",
+    "70x70": "lore_frame_entity"
+  },
+  "game/engines/default/data/gfx/simple-ui": {
+    "16x16": "minus plus",
+    "16x24": "border_hor_left",
+    "1x3": "border_hor_middle",
+    "1x8": "dialogframe_2 dialogframe_8",
+    "24x16": "border_vert_bottom",
+    "24x8": "border_vert_top",
+    "32x32": "checkbox checkbox-ok",
+    "3x1": "border_vert_middle",
+    "3x5": "scrollbar_bottom",
+    "4x7": "scrollbar_top",
+    "8x1": "dialogframe_4 dialogframe_6 scrollbar",
+    "8x24": "border_hor_right",
+    "8x5": "scrollbar-sel",
+    "8x8": "button1 button2 button3 button4 button5 button6 button7 button8 button9 button_sel1 button_sel2 button_sel3 button_sel4 button_sel5 button_sel6 button_sel7 button_sel8 button_sel9 dialogframe_1 dialogframe_3 dialogframe_5 dialogframe_7 dialogframe_9 heading-sel1 heading-sel2 heading-sel3 heading-sel4 heading-sel5 heading-sel6 heading-sel7 heading-sel8 heading-sel9 heading1 heading2 heading3 heading4 heading5 heading6 heading7 heading8 heading9 selector-sel1 selector-sel2 selector-sel3 selector-sel4 selector-sel5 selector-sel6 selector-sel7 selector-sel8 selector-sel9 selector1 selector2 selector3 selector4 selector5 selector6 selector7 selector8 selector9"
+  },
+  "game/engines/default/data/gfx/stone-ui": {
+    "16x16": "minus plus",
+    "16x24": "border_hor_left",
+    "24x16": "border_vert_bottom",
+    "24x19": "scrollbar-sel",
+    "24x8": "border_vert_middle border_vert_top",
+    "32x32": "checkbox checkbox-ok",
+    "64x64": "dialogframe_1 dialogframe_2 dialogframe_3 dialogframe_4 dialogframe_5 dialogframe_6 dialogframe_7 dialogframe_8 dialogframe_9",
+    "8x14": "scrollbar_bottom scrollbar_top",
+    "8x16": "textbox-cursor",
+    "8x24": "border_hor_middle border_hor_right",
+    "8x8": "button1 button2 button3 button4 button5 button6 button7 button8 button9 button_sel1 button_sel2 button_sel3 button_sel4 button_sel5 button_sel6 button_sel7 button_sel8 button_sel9 heading-sel1 heading-sel2 heading-sel3 heading-sel4 heading-sel5 heading-sel6 heading-sel7 heading-sel8 heading-sel9 heading1 heading2 heading3 heading4 heading5 heading6 heading7 heading8 heading9 scrollbar selector-sel1 selector-sel2 selector-sel3 selector-sel4 selector-sel5 selector-sel6 selector-sel7 selector-sel8 selector-sel9 selector1 selector2 selector3 selector4 selector5 selector6 selector7 selector8 selector9 textbox-sel1 textbox-sel2 textbox-sel3 textbox-sel4 textbox-sel5 textbox-sel6 textbox-sel7 textbox-sel8 textbox-sel9 textbox1 textbox2 textbox3 textbox4 textbox5 textbox6 textbox7 textbox8 textbox9"
+  },
+  "game/engines/default/data/gfx/tombstone-ui": {
+    "64x64": "dialogframe_1 dialogframe_2 dialogframe_3 dialogframe_4 dialogframe_5 dialogframe_6 dialogframe_7 dialogframe_8 dialogframe_9 red_rose"
+  },
+  "game/engines/default/data/gfx/ui": {
+    "200x47": "patreon paypal",
+    "2x2": "empty-ui",
+    "64x64": "mouse mouse-down",
+    "70x70": "talent_frame_cooldown talent_frame_disabled talent_frame_ok talent_frame_sustain"
+  },
+  "game/engines/default/modules/boot/data/gfx": {
+    "114x30": "discord facebook forums twitter",
+    "32x32": "invis"
+  },
+  "game/engines/default/modules/boot/data/gfx/attacks": {
+    "64x64": "attack_white_01 attack_white_02 attack_white_03 attack_white_04 attack_white_05 attack_white_06 attack_white_07 attack_white_08 attack_white_09 attack_white_10 attack_white_11 attack_white_12 attack_white_13 attack_white_14 attack_white_15 attack_white_16 attack_white_17 attack_white_18 attack_white_19"
+  },
+  "game/engines/default/modules/boot/data/gfx/dlcs-icons": {
+    "467x181": "ashes-banner cults-banner embers-banner",
+    "64x64": "ashes cults embers no-ashes no-cults no-embers"
+  },
+  "game/engines/default/modules/boot/data/gfx/npc": {
+    "64x64": "armored_skeleton_warrior canine_fox canine_w canine_warg canine_ww degenerated_skeleton_warrior skeleton_mage skeleton_warrior troll_c troll_f troll_m troll_mt troll_s"
+  },
+  "game/engines/default/modules/boot/data/gfx/particles_images": {
+    "32x32": "beam"
+  },
+  "game/engines/default/modules/boot/data/gfx/player": {
+    "64x64": "humanoid_dwarf_dwarven_summoner humanoid_elf_high_chronomancer_zemekkys humanoid_halfling_protector_myssil humanoid_human_riala_shalarak"
+  },
+  "game/engines/default/modules/boot/data/gfx/terrain": {
+    "64x64": "crystal_alpha1 crystal_alpha2 crystal_alpha3 crystal_alpha4 crystal_alpha5 crystal_alpha6 crystal_floor1 crystal_floor2 crystal_floor3 crystal_floor4 crystal_floor5 crystal_floor6 crystal_floor7 crystal_floor8 granite_door1 granite_door1_open granite_door1_open_vert granite_door1_open_vert_north granite_door1_vert granite_door1_vert_north granite_wall1 granite_wall1_1 granite_wall1_2 granite_wall1_3 granite_wall1_4 granite_wall1_5 granite_wall2 granite_wall2_1 granite_wall2_10 granite_wall2_11 granite_wall2_12 granite_wall2_13 granite_wall2_14 granite_wall2_15 granite_wall2_16 granite_wall2_17 granite_wall2_2 granite_wall2_3 granite_wall2_4 granite_wall2_5 granite_wall2_6 granite_wall2_7 granite_wall2_8 granite_wall2_9 granite_wall3 granite_wall_lichen_1 granite_wall_lichen_2 granite_wall_lichen_3 granite_wall_pillar_1 granite_wall_pillar_2 granite_wall_pillar_3 granite_wall_pillar_7 granite_wall_pillar_8 granite_wall_pillar_9 granite_wall_pillar_small granite_wall_pillar_small_top grass marble_floor water_grass_5_1"
+  },
+  "game/engines/default/modules/boot/data/gfx/terrain/grass": {
+    "64x64": "grass_1_01 grass_2_01 grass_2_02 grass_3_01 grass_4_01 grass_4_02 grass_6_01 grass_6_02 grass_7_01 grass_8_01 grass_8_02 grass_9_01 grass_inner_1_01 grass_inner_1_02 grass_inner_3_01 grass_inner_3_02 grass_inner_7_01 grass_inner_7_02 grass_inner_9_01 grass_inner_9_02 grass_main_01 grass_main_02 grass_main_03 grass_main_04 grass_main_05 grass_main_06 grass_main_07 grass_main_08 grass_main_09 grass_main_10 grass_main_11 grass_main_12 grass_main_13 grass_main_14"
+  },
+  "game/engines/default/modules/boot/data/gfx/terrain/trees": {
+    "64x128": "cypress_foliage_01 cypress_foliage_02 cypress_foliage_03 cypress_foliage_04 elm_foliage_bare elm_foliage_summer light_pine_foliage_01 light_pine_foliage_02 light_pine_foliage_03 light_pine_foliage_04 light_pine_shadow narrow_cypress_foliage_01 narrow_cypress_foliage_02 narrow_cypress_foliage_03 narrow_cypress_foliage_04 oak_foliage_bare_01 oak_foliage_bare_02 oak_foliage_bare_03 oak_foliage_summer_01 oak_foliage_summer_02 oak_foliage_summer_03 oak_foliage_summer_04 pine_foliage_01 pine_foliage_02 pine_foliage_03 pine_foliage_04 pine_shadow small_cypress_foliage_01 small_cypress_foliage_02 small_cypress_foliage_03 small_cypress_foliage_04",
+    "64x64": "cypress_shadow cypress_trunk elm_shadow elm_trunk light_pine_trunk light_small_narrow_pine_foliage_01 light_small_narrow_pine_foliage_02 light_small_narrow_pine_foliage_03 light_small_narrow_pine_foliage_04 light_small_narrow_pine_shadow light_small_pine_trunk light_small_wider_pine_foliage_01 light_small_wider_pine_foliage_02 light_small_wider_pine_foliage_03 light_small_wider_pine_foliage_04 light_small_wider_pine_shadow narrow_cypress_shadow narrow_cypress_trunk oak_shadow oak_trunk_01 oak_trunk_02 pine_trunk small_cypress_shadow small_cypress_trunk small_elm_foliage_bare small_elm_foliage_summer small_elm_shadow small_elm_trunk small_narrow_pine_foliage_01 small_narrow_pine_foliage_02 small_narrow_pine_foliage_03 small_narrow_pine_foliage_04 small_narrow_pine_shadow small_narrow_pine_trunk small_oak_foliage_bare_01 small_oak_foliage_bare_03 small_oak_foliage_summer_01 small_oak_foliage_summer_02 small_oak_foliage_summer_03 small_oak_foliage_summer_04 small_oak_shadow small_oak_trunk_01 small_oak_trunk_02 small_wider_pine_foliage_01 small_wider_pine_foliage_02 small_wider_pine_foliage_03 small_wider_pine_foliage_04 small_wider_pine_shadow small_wider_pine_trunk tiny_cypress_foliage_01 tiny_cypress_foliage_02 tiny_cypress_foliage_03 tiny_cypress_foliage_04 tiny_cypress_shadow tiny_cypress_trunk"
+  },
+  "game/modules/tome/data/gfx/chat-ui": {
+    "128x192": "chat_talents_bg",
+    "160x16": "chat_ui_deco_padding_left_down_16 chat_ui_deco_padding_right_down_16",
+    "160x256": "portrait_frame_back portrait_frame_front",
+    "160x32": "chat_ui_deco_padding_left_down_32 chat_ui_deco_padding_right_down_32",
+    "160x48": "chat_ui_deco_padding_left_down_48 chat_ui_deco_padding_right_down_48",
+    "160x64": "chat_ui_deco_padding_left_down_64 chat_ui_deco_padding_right_down_64",
+    "160x80": "chat_ui_deco_padding_left_down_80 chat_ui_deco_padding_right_down_80",
+    "160x92": "chat_ui_deco_padding_left_down chat_ui_deco_padding_right_down",
+    "172x66": "chat_ui_deco_padding_left_up chat_ui_deco_padding_right_up",
+    "64x64": "dialogframe_1 dialogframe_2 dialogframe_3 dialogframe_4 dialogframe_5 dialogframe_6 dialogframe_7 dialogframe_8 dialogframe_9",
+    "64x8": "textbox1 textbox2 textbox3 textbox4 textbox5 textbox6 textbox7 textbox8 textbox9"
+  },
+  "game/modules/tome/data/gfx/dark-ui/equipdoll": {
+    "48x48": "ammo_inv amulet_inv belt_inv body_inv boots_inv cloak_inv gem_inv hands_inv head_inv light_inv mainhand_inv offhand_inv psionic_inv ring_inv tool_inv"
+  },
+  "game/modules/tome/data/gfx/dark-ui/inven_tabs": {
+    "64x64": "all armors chest gems inscriptions jewelry misc misc_armors quests tinkers transmo weapons"
+  },
+  "game/modules/tome/data/gfx/dark-ui/minimalist": {
+    "27x29": "move_handle",
+    "40x40": "party-portrait party-portrait-lev party-portrait-unselect party-portrait-unselect-lev",
+    "64x48": "padlock_closed padlock_open"
+  },
+  "game/modules/tome/data/gfx/dark-ui/minimalist/hotkeys": {
+    "64x48": "icons_bg inventory lore mainmenu quest talents",
+    "64x64": "hotkey_1 hotkey_2 hotkey_3 hotkey_4 hotkey_5 hotkey_6 hotkey_7 hotkey_8 hotkey_9"
+  },
+  "game/modules/tome/data/gfx/dark-ui/minimalist/minimap": {
+    "150x150": "transp",
+    "242x244": "back",
+    "255x251": "shadow",
+    "36x35": "compass"
+  },
+  "game/modules/tome/data/gfx/dark-ui/minimalist/playerframe": {
+    "132x8": "exp",
+    "151x30": "exp_levelup",
+    "352x141": "shadow",
+    "35x64": "defend",
+    "35x93": "attack",
+    "381x191": "back",
+    "39x40": "levelup",
+    "62x53": "encumber"
+  },
+  "game/modules/tome/data/gfx/dark-ui/minimalist/resources": {
+    "100x54": "ammo_shadow_arrow ammo_shadow_default",
+    "100x55": "ammo_shadow_alchemist-gem",
+    "100x56": "ammo_shadow_shot",
+    "256x40": "front front_air front_air_dark front_fortress front_fortress_dark front_hate front_hate_dark front_life front_life_armored front_life_armored_dark front_life_dark front_mana front_mana_dark front_nature front_nature_dark front_negative front_negative_dark front_paradox front_paradox_dark front_positive front_positive_dark front_psi front_psi_dark front_souls front_souls_dark front_stamina front_stamina_dark front_steam front_steam_dark front_vim front_vim_dark",
+    "40x40": "hourglass_bottom",
+    "42x42": "hourglass_top",
+    "64x128": "hourglass_front",
+    "68x121": "hourglass_shadow",
+    "92x48": "ammo_alchemist-gem ammo_arrow ammo_default ammo_shot"
+  },
+  "game/modules/tome/data/gfx/deathbox-ui": {
+    "250x300": "active_blood_life active_consume active_skeleton dialogframe_1 dialogframe_3 dialogframe_7 dialogframe_9 inactive_blood_life inactive_consume inactive_skeleton",
+    "250x64": "dialogframe_4 dialogframe_6",
+    "32x16": "border_hor_left border_hor_right",
+    "64x16": "border_hor_middle",
+    "64x300": "dialogframe_2 dialogframe_8",
+    "64x64": "dialogframe_5"
+  },
+  "game/modules/tome/data/gfx/loadtiles": {
+    "106x106": "alchemist_golem",
+    "128x128": "farportal lava toknor_mirvenia",
+    "95x100": "summoner"
+  },
+  "game/modules/tome/data/gfx/metal-ui/equipdoll": {
+    "42x42": "ammo_inv amulet_inv belt_inv body_inv boots_inv cloak_inv gem_inv hands_inv head_inv light_inv mainhand_inv offhand_inv psionic_inv ring_inv tool_inv"
+  },
+  "game/modules/tome/data/gfx/metal-ui/inven_tabs": {
+    "64x64": "all armors chest gems inscriptions jewelry misc misc_armors quests tinkers transmo weapons"
+  },
+  "game/modules/tome/data/gfx/quest-escort-ui": {
+    "16x16": "textbox1 textbox2 textbox3 textbox7 textbox8 textbox9",
+    "16x4": "textbox4 textbox5 textbox6",
+    "174x154": "antimagic_complete_dialogframe_8_middle dialogframe_8_middle normal_complete_dialogframe_8_middle",
+    "174x64": "dialogframe_2_middle",
+    "64x154": "dialogframe_7 dialogframe_8_left dialogframe_8_right dialogframe_9",
+    "64x64": "dialogframe_1 dialogframe_2_left dialogframe_2_right dialogframe_3",
+    "64x8": "dialogframe_4 dialogframe_6",
+    "800x512": "dialogframe_backglow",
+    "8x8": "dialogframe_5"
+  },
+  "game/modules/tome/data/gfx/quest-fail-ui": {
+    "16x16": "textbox1 textbox2 textbox3 textbox7 textbox8 textbox9",
+    "16x4": "textbox4 textbox5 textbox6",
+    "174x154": "dialogframe_8_middle",
+    "174x64": "dialogframe_2_middle",
+    "64x154": "dialogframe_7 dialogframe_8_left dialogframe_8_right dialogframe_9",
+    "64x64": "dialogframe_1 dialogframe_2_left dialogframe_2_right dialogframe_3",
+    "64x8": "dialogframe_4 dialogframe_6",
+    "800x512": "dialogframe_backglow",
+    "8x8": "dialogframe_5"
+  },
+  "game/modules/tome/data/gfx/quest-idchallenge-ui": {
+    "16x16": "textbox1 textbox2 textbox3 textbox7 textbox8 textbox9",
+    "16x4": "textbox4 textbox5 textbox6",
+    "174x154": "complete_dialogframe_8_middle dialogframe_8_middle",
+    "174x64": "dialogframe_2_middle",
+    "64x154": "dialogframe_7 dialogframe_8_left dialogframe_8_right dialogframe_9",
+    "64x64": "dialogframe_1 dialogframe_2_left dialogframe_2_right dialogframe_3",
+    "64x8": "dialogframe_4 dialogframe_6",
+    "800x512": "dialogframe_backglow",
+    "8x8": "dialogframe_5"
+  },
+  "game/modules/tome/data/gfx/quest-main-ui": {
+    "16x16": "textbox1 textbox2 textbox3 textbox7 textbox8 textbox9",
+    "16x4": "textbox4 textbox5 textbox6",
+    "174x154": "complete_dialogframe_8_middle dialogframe_8_middle",
+    "174x64": "dialogframe_2_middle",
+    "64x154": "dialogframe_7 dialogframe_8_left dialogframe_8_right dialogframe_9",
+    "64x64": "dialogframe_1 dialogframe_2_left dialogframe_2_right dialogframe_3",
+    "64x8": "dialogframe_4 dialogframe_6",
+    "800x512": "dialogframe_backglow",
+    "8x8": "dialogframe_5"
+  },
+  "game/modules/tome/data/gfx/quest-ui": {
+    "16x16": "textbox1 textbox2 textbox3 textbox7 textbox8 textbox9",
+    "16x4": "textbox4 textbox5 textbox6",
+    "174x154": "complete_dialogframe_8_middle dialogframe_8_middle",
+    "174x64": "dialogframe_2_middle",
+    "64x154": "dialogframe_7 dialogframe_8_left dialogframe_8_right dialogframe_9",
+    "64x64": "dialogframe_1 dialogframe_2_left dialogframe_2_right dialogframe_3",
+    "64x8": "dialogframe_4 dialogframe_6",
+    "800x512": "dialogframe_backglow",
+    "8x8": "dialogframe_5"
+  },
+  "game/modules/tome/data/gfx/quest-win-ui": {
+    "16x16": "textbox1 textbox2 textbox3 textbox7 textbox8 textbox9",
+    "16x4": "textbox4 textbox5 textbox6",
+    "174x154": "dialogframe_8_middle",
+    "174x64": "dialogframe_2_middle",
+    "64x154": "dialogframe_7 dialogframe_8_left dialogframe_8_right dialogframe_9",
+    "64x64": "dialogframe_1 dialogframe_2_left dialogframe_2_right dialogframe_3",
+    "64x8": "dialogframe_4 dialogframe_6",
+    "800x512": "dialogframe_backglow",
+    "8x8": "dialogframe_5"
+  },
+  "game/modules/tome/data/gfx/ui": {
+    "15x64": "separator-vert",
+    "200x150": "group_bg talents-list",
+    "200x19": "party_end",
+    "200x28": "party_top",
+    "200x6": "player-display-top",
+    "256x256": "message-log minimap player-display targetshader wood-bg",
+    "27x29": "move_handle",
+    "29x30": "separator-left_line_end separator-right_line_end",
+    "30x29": "separator-bottom_line_end separator-top_line_end",
+    "32x32": "actors-icon aggressive-icon charsheet-icon chat-icon icon-select inventory-icon log-icon main-menu-icon passive-icon talents-icon",
+    "40x40": "party-portrait party-portrait-lev party-portrait-unselect party-portrait-unselect-lev",
+    "41x50": "separator-left separator-right",
+    "50x41": "separator-bottom separator-top",
+    "64x128": "resources",
+    "64x15": "separator-hori",
+    "64x48": "padlock_closed padlock_open"
+  },
+  "game/modules/tome/data/gfx/ui/hotkeys": {
+    "148x127": "back",
+    "256x25": "separator",
+    "256x35": "separator_vines",
+    "64x48": "icons_bg inventory lore mainmenu quest talents",
+    "64x64": "hotkey_5",
+    "64x8": "hotkey_2 hotkey_8",
+    "8x64": "hotkey_4 hotkey_6",
+    "8x8": "hotkey_1 hotkey_3 hotkey_7 hotkey_9"
+  },
+  "game/modules/tome/data/gfx/ui/minimap": {
+    "150x150": "transp",
+    "239x204": "back",
+    "246x211": "shadow",
+    "36x36": "compass"
+  },
+  "game/modules/tome/data/gfx/ui/playerframe": {
+    "132x8": "exp",
+    "151x30": "exp_levelup",
+    "17x19": "levelup",
+    "32x32": "mtx_coin_button_framed",
+    "334x111": "back",
+    "338x114": "shadow",
+    "41x42": "attack defend",
+    "62x53": "encumber",
+    "64x64": "mtx_coin_button mtx_coin_button_sel"
+  },
+  "game/modules/tome/data/gfx/ui/resources": {
+    "100x54": "ammo_shadow_arrow ammo_shadow_default",
+    "100x55": "ammo_shadow_alchemist-gem",
+    "100x56": "ammo_shadow_shot",
+    "145x21": "fill",
+    "256x40": "back front front_air front_air_dark front_fortress front_fortress_dark front_hate front_hate_dark front_life front_life_armored front_life_armored_dark front_life_dark front_mana front_mana_dark front_nature front_nature_dark front_negative front_negative_dark front_paradox front_paradox_dark front_positive front_positive_dark front_psi front_psi_dark front_souls front_souls_dark front_stamina front_stamina_dark front_vim front_vim_dark shadow",
+    "40x40": "hourglass_bottom",
+    "42x42": "hourglass_top",
+    "64x128": "hourglass_front",
+    "68x121": "hourglass_shadow",
+    "92x48": "ammo_alchemist-gem ammo_arrow ammo_default ammo_shot"
+  },
+  "game/modules/tome/data/gfx/weather": {
+    "128x128": "dark_cloud_03 dark_cloud_04 grey_cloud_02 grey_cloud_04 sand_light_02 sand_light_04 spore_mist_03 spore_mist_04",
+    "192x192": "dark_cloud_02",
+    "248x256": "sand_light_01",
+    "256x256": "dark_cloud_01 dark_cloud_05 dark_cloud_06 grey_cloud_01 grey_cloud_03 grey_cloud_05 grey_cloud_06 grey_cloud_07 sand_light_03 sand_light_05 sand_light_06 sand_light_07 spore_mist_01 spore_mist_02",
+    "64x64": "snowflake"
+  }
+}

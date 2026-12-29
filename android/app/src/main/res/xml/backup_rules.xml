@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <include domain="file" path=".t-engine/4.0/" />
+    <exclude domain="file" path=".t-engine/4.0/tmp/" />
+    <exclude domain="file" path=".t-engine/4.0/tome/tmp/" />
+    <exclude domain="file" path=".t-engine/4.0/cache/" />
+    <exclude domain="file" path=".t-engine/4.0/log/" />
+    <exclude domain="file" path=".t-engine/4.0/te4_log.txt" />
+    <!-- game/ and bootstrap/ are outside the included .t-engine/4.0/ prefix and are excluded automatically. -->
+</full-backup-content>
