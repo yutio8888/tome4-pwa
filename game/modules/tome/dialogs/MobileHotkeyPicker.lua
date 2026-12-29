@@ -356,8 +356,18 @@ function TalentIconGrid:setItems(items, selected_idx, empty_text)
 	self.content_h = self.rows * (self.tile or 36) + math.max(0, self.rows - 1) * (self.gap or 4) + 4
 	if self.scrollbar then
 		self.scrollbar.max = math.max(0, self.content_h - self.h)
-		self.scrollbar.pos = 0
+		-- Reveal the selected row on open, filtering and reflow only. Leave
+		-- ordinary taps stationary so a second tap hits the same item.
+		local row = math.floor(((selected_idx or 1) - 1) / self.cols)
+		local top = row * (self.tile + self.gap)
+		local offset = self.tile - self.h
+		if offset > 0 then offset = math.floor(offset / 2) end
+		self.scrollbar.pos = util.bound(top + offset, 0, self.scrollbar.max)
 	end
+end
+
+local function gridMetrics()
+	return math.max(36, math.floor(dp(48))), math.max(4, math.floor(dp(5)))
 end
 
 function TalentIconGrid:generate()
@@ -366,17 +376,12 @@ function TalentIconGrid:generate()
 
 	self.scrollbar = Slider.new{ size = self.h, max = 0 }
 	local sb_w = (self.scrollbar and self.scrollbar.w) or 16
-	self.gap = math.max(4, math.floor(dp(5)))
-	local desired_tile = math.max(36, math.floor(dp(48)))
+	local desired_tile, spacing = gridMetrics()
+	self.gap = spacing
 	self.avail_w = math.max(24, self.w - sb_w)
 	self.tile = math.min(desired_tile, self.avail_w)
 	self.cols = math.max(1, math.floor((self.avail_w + self.gap) / (self.tile + self.gap)))
-	self.rows = math.max(1, math.ceil(#self.items / self.cols))
-	self.content_h = self.rows * self.tile + math.max(0, self.rows - 1) * self.gap + 4
-	if self.scrollbar then
-		self.scrollbar.max = math.max(0, self.content_h - self.h)
-		self.scrollbar.pos = util.bound(self.scrollbar.pos or 0, 0, self.scrollbar.max)
-	end
+	self:setItems(self.items, self.selected_idx)
 
 	-- Create/reuse a single Tiles instance once (never per frame)
 	if not self.tiles then
@@ -819,6 +824,7 @@ end
 function _M:_formatFilterLabel(def, compact)
 	local base = mtr(compact and def.en_short or def.en, def.zh)
 	if self.active_filter == def.key then
+		if self._filter_plain then return "#GOLD#" .. base .. "#LAST#" end
 		return "#GOLD#[" .. base .. "]#LAST#"
 	end
 	return base
@@ -885,7 +891,7 @@ function _M:reclampToSafeArea()
 		end
 	end
 	if self.iw ~= self._last_layout_iw or self.ih ~= self._last_layout_ih
-		or sw ~= self._last_safe_w or sh ~= self._last_safe_h or overflow then
+		or sw ~= self._last_safe_w or sh ~= self._last_safe_h or self._picker_scale ~= dp(100) or overflow then
 		self.user_tapped_idx = nil
 		self:_buildLayout()
 		self:setupUI(false, false)
@@ -1242,6 +1248,7 @@ function _M:commitUnbind()
 end
 
 function _M:_buildLayout()
+	self._picker_scale = dp(100)
 	local gap = math.max(4, math.floor(dp(6)))
 	local wide = (self.iw >= math.max(360, math.floor(dp(460))))
 	local want_footer_h = math.max(42, math.floor(dp(44) + 0.5))
@@ -1402,13 +1409,31 @@ function _M:_buildLayout()
 
 	-- Build compact single-row category filter bar above grid when vertical space allows
 	self.filter_btns = nil
+	self._filter_plain = false
+	local fgap = math.max(3, math.floor(dp(4)))
+	local function labelWidth(compact, brackets)
+		local font = probe_c.font
+		if not font or not font.size then return 0 end
+		local widest = 0
+		font:setStyle("bold")
+		for _, def in ipairs(FILTER_DEFS) do
+			local label = mtr(compact and def.en_short or def.en, def.zh)
+			local w = font:size(brackets and "[" .. label .. "]" or label)
+			widest = math.max(widest, w + chrome_w)
+		end
+		font:setStyle("normal")
+		return widest
+	end
 	local function addFilterBar(bar_w, bar_top, max_bar_h)
 		local fn = #FILTER_DEFS
-		local fgap = math.max(3, math.floor(dp(4)))
 		local per_outer = math.floor((bar_w - fgap * (fn - 1)) / fn)
 		if per_outer < math.max(32, chrome_w + 16) then return 0 end
 		local filter_h = math.max(28, math.min(want_filter_h, max_bar_h or want_filter_h))
 		local compact = (per_outer < math.max(66, math.floor(dp(64))))
+		if wide then
+			compact = compact or per_outer < labelWidth(false, true)
+			self._filter_plain = per_outer < labelWidth(compact, true)
+		end
 		local pending = {}
 		local pending_map = {}
 		local max_bh = 0
@@ -1451,14 +1476,39 @@ function _M:_buildLayout()
 	end
 
 	if wide then
-		local vsep = Separator.new{ dir = "vertical", size = body_h }
-		local sep_w = (vsep and vsep.w) or 8
-		local grid_w = math.max(120, math.floor((self.iw - sep_w - gap * 2) * 0.62))
-		local desc_w = math.max(100, self.iw - grid_w - sep_w - gap * 2)
-		local grid_top = 0
+		-- Separator names the layout axis. Horizontal places a tall divider
+		-- between siblings, whereas vertical consumes body_h pixels of width.
+		local vsep = Separator.new{ dir = "horizontal", size = body_h }
+		-- Separator:display stretches the middle between the skin's end caps.
+		if vsep.h ~= body_h or not vsep.top or not vsep.bottom or body_h < vsep.top.h + vsep.bottom.h then
+			vsep = nil
+		end
+		local sep_w = vsep and vsep.w or 0
+		local space = self.iw - sep_w - gap * 2
+		local tile, spacing = gridMetrics()
+		local bar_w = Slider.new{size=body_h, max=0}.w or 16
+		local filter_space = 0
 		local min_grid_h = math.max(48, math.floor(dp(48)))
+		local max_fb_h
 		if body_h >= math.max(84, math.floor(dp(32)) + gap + min_grid_h) then
-			local max_fb_h = math.max(28, body_h - gap - min_grid_h)
+			max_fb_h = math.max(28, body_h - gap - min_grid_h)
+		end
+		local min_w = tile + bar_w
+		if max_fb_h and probe_c.h <= max_fb_h then
+			local button_w = math.max(44, math.floor(dp(48)), labelWidth(true, false))
+			min_w = math.min(math.floor(space * 0.54), button_w * #FILTER_DEFS + fgap * (#FILTER_DEFS - 1))
+			filter_space = math.max(probe_c.h, math.min(want_filter_h, max_fb_h)) + gap
+		end
+		-- Fit complete columns for the unfiltered inventory. Keep the split
+		-- stable across taps and filters, and scroll dense grids vertically.
+		local step = tile + spacing
+		local rows = math.max(1, math.floor((body_h - filter_space - 4 + spacing) / step))
+		local limit = math.floor((space * 0.47 - bar_w + spacing) / step)
+		local cols = math.max(1, math.min(limit, math.ceil(#self.all_items / rows)))
+		local grid_w = math.max(min_w, bar_w + cols * step - spacing)
+		local desc_w = space - grid_w
+		local grid_top = 0
+		if max_fb_h then
 			local fbar_h = addFilterBar(grid_w, 0, max_fb_h)
 			if fbar_h > 0 then grid_top = fbar_h + gap end
 		end
@@ -1483,7 +1533,7 @@ function _M:_buildLayout()
 		}
 		self.c_narrow_hdr = nil
 		uis[#uis + 1] = { left = 0, top = grid_top, ui = self.c_grid }
-		uis[#uis + 1] = { left = grid_w + gap, top = 0, ui = vsep }
+		if vsep then uis[#uis + 1] = { left = grid_w + gap, top = 0, ui = vsep } end
 		uis[#uis + 1] = { left = grid_w + gap + sep_w + gap, top = 0, ui = self.c_desc }
 	else
 		if body_h < 36 then
