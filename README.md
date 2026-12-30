@@ -24,6 +24,12 @@
 
 开启着色器后可调整亮度（60% 至 180%，默认 100%）。网页版支持游戏内置的着色器，扩展自带的其他 GLSL 程序暂不支持。
 
+## 汉化补充
+
+新角色默认启用 [汉化补充 chn-mod 0.3.24](https://github.com/yutio8888/tome4-chn-mod/releases/tag/v0.3.24)。进入游戏后，在「游戏选项 → 汉化」中设置随机首领和神器的中文名称。在主菜单「设置与管理 → 扩展管理」中可以停用或重新启用内置版，重启后生效。
+
+已有角色按建角时的插件清单加载。原先没有启用 `chn-mod` 的角色继续使用基础中文。使用过该插件的角色需要保留可用版本。本地导入的同名插件优先，停用本地版也会跳过内置版。移除本地版后可以恢复内置版。安全模式 `?safe=1` 会跳过所有扩展。
+
 ## 使用自己的原版音效
 
 在主菜单点击「设置与管理 → 扩展管理 → 导入本地文件」。从自己拥有的 1.7.6 安装目录选择文件，无需解压。手机可以先把文件复制到本机。
@@ -41,6 +47,7 @@
 本镜像从一次独立的源码快照开始。Git 保存引擎、游戏逻辑、地图定义、网页端代码、生成与测试工具和许可说明。原版图片、音乐、音效、字体、玩家数据以及编译产物均不入库。`gfx` 下保留了 Lua、着色器及许可文本。文件名和资源路由供游戏逻辑使用。
 
 - [Open Art v1](https://github.com/yutio8888/tome4-pwa/releases/download/open-art-v1/open-art-v1.tar.gz) 单独发布，提供 3,424 张替代图块和图标、PWA 图标及相应的素材来源与许可。构建时按 SHA-256 核验整个归档，再按[逐文件清单](tools/open-art/asset_manifest.json)核对图块。缓存命中时也会重新检查。
+- [汉化打包脚本](web/translation.py)从独立 Release 取得 GPLv3+ 的汉化补充，核对原包与运行脚本的 SHA-256。游戏包和可下载的源码包均包含 36 份原始 Lua 文件，Git 不保存插件压缩包。
 - [资源加载器](web/media.py)从 Debian 的上游源包取得文泉驿微米黑。[界面生成器](web/ui.py)绘制控件和背景，[音效代码](web/effects.js)在浏览器中即时合成音效。网页不附带背景音乐。
 - [源码检查](web/tests/source_only.py)从 Git 暂存区读取实际文件内容。[打包脚本](web/pack.py)仅接收允许的源码类型和经检查或生成的资源。[发布脚本](web/public.py)从文件清单生成静态站点及对应源码包。
 
@@ -73,6 +80,8 @@ env PATH="$PWD/build/venv/bin:$PATH" python3 -B -m unittest discover -s web/test
 ```
 
 安装 Playwright 和对应浏览器后，可用 `node web/tests/addons.cjs firefox --seams` 检查放大后的地图接缝和技能栏上下边缘。将 `firefox` 换成 `chromium` 可在另一款浏览器复测。追加 `--deflate` 可验证压缩的 GFX 包。测试只用临时生成的色块，无需原版素材。
+
+运行 `node web/tests/addons.cjs chromium --translation` 和 `node web/tests/addons.cjs firefox --translation` 检查内置汉化、同名导入、启停持久化、建角、补充译文、技能列表选择与取消，以及「网页设置」和「汉化」之间的切换。
 
 运行 `node web/tests/web-menu.cjs firefox` 和 `node web/tests/web-menu.cjs chromium --touch` 检查桌面及触屏的原生菜单、画面设置、音效、存档与扩展入口。运行 `node web/tests/touch.cjs chromium` 检查实际角色的保存、返回、扩展只读及重启保护。
 

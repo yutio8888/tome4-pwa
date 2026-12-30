@@ -56,7 +56,8 @@ class PublicBuildTests(unittest.TestCase):
                    *('third-party/' + name for name in public.LIB_NOTICES),
                    *('web/' + name for name in package.SCRIPTS if name != 'tome.js')}
         text = {path: size for path, size in manifest['files'] if Path(path).suffix in public.pack.TEXT}
-        self.assertEqual(set(text), set(public.pack.source_files()))
+        translations = public.pack.translation.files()
+        self.assertEqual(set(text), set(public.pack.source_files()) | translations.keys())
         with tarfile.open(self.site / public.SOURCE) as bundle:
             prefix = package.TITLE + '/'
             for entry in bundle:
@@ -71,7 +72,8 @@ class PublicBuildTests(unittest.TestCase):
             for path, size in text.items():
                 data = bundle.extractfile(prefix + path).read()
                 self.assertEqual(len(data), size)
-                self.assertEqual(data, (public.ROOT / path).read_bytes())
+                source = translations[path] if path in translations else (public.ROOT / path).read_bytes()
+                self.assertEqual(data, source)
 
 
 if __name__ == '__main__':

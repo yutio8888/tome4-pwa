@@ -29,8 +29,8 @@ function readBuild(id) {
   }
   const revision = read('index.html').toString().match(/data-revision="([a-f0-9]{10})"/)[1];
   const shell = read('offline-worker.js').toString().match(/const release = '([a-f0-9]{64})'/)[1];
-  const {version, integrity} = JSON.parse(read('assets.json'));
-  return {id, dir, revision, shell, pack:'pack:' + version + ':' + integrity};
+  const {version, integrity, translation} = JSON.parse(read('assets.json'));
+  return {id, dir, revision, shell, translation, pack:'pack:' + version + ':' + integrity};
 }
 
 async function run() {
@@ -141,7 +141,7 @@ async function run() {
       };
     });
     assert.equal(result.slots.length, 1);
-    assert.deepEqual(result.dependencies, ['upgradeprobe']);
+    assert.deepEqual(result.dependencies.sort(), old.translation ? ['chn-mod','upgradeprobe'] : ['upgradeprobe']);
     assert.equal(result.addon, sha256(sample));
     assert.equal(result.history[0]?.hash, result.hash, 'latest automatic backup differs from the campaign');
     return result;
@@ -162,7 +162,8 @@ async function run() {
     await log(/QA hook tome upgradeprobe/, start);
     if (shaders) await log(new RegExp('QA hook shader ' + phase), start);
     await page.waitForFunction(() => scene === 2 && !saves.pending);
-    assert.ok(await page.evaluate(() => addons.loaded.get('tome').has('upgradeprobe')));
+    assert.deepEqual(await page.evaluate(() => [...addons.loaded.get('tome')].sort()),
+      old.translation ? ['chn-mod','upgradeprobe'] : ['upgradeprobe']);
     await page.waitForTimeout(500);
   };
   const movement = /Actor:move.*渡鸦\s+move from\s+(\d+)\s+(\d+)\s+to\s+(\d+)\s+(\d+)/;

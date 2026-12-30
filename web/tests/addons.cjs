@@ -36,6 +36,7 @@ const badBoot = file('boot-test.teaa', {
 async function run() {
   const portable = process.argv.includes('--standalone');
   const remote = deployedUrl(portable);
+  const translation = process.argv.includes('--translation');
   const graphics = process.argv.includes('--gfx');
   const seams = process.argv.includes('--seams');
   const deflate = process.argv.includes('--deflate');
@@ -66,7 +67,7 @@ async function run() {
   assert.ok([turns, travel, levels, mobileActions].filter(Boolean).length <= 1,
     'Choose one wait-button scenario, --turns, --travel, --levels or --mobile-actions');
   const server = portable || remote ? null : serve(process.env.WEB_SITE);
-  const scenario = seams ? 'seams' : graphics ? 'gfx' : music ? 'music' : sfx ? 'sfx' :
+  const scenario = translation ? 'translation' : seams ? 'seams' : graphics ? 'gfx' : music ? 'music' : sfx ? 'sfx' :
     turns ? 'turns' : travel ? 'travel' : levels ? 'levels' : 'addons';
   const out = path.join(root, 'build/web/tests', (remote ? 'deployed-' : '') +
     scenario + '-' + browserName + (forceTouch && !turns && !travel && !levels ? '-touch' : '') +
@@ -80,7 +81,7 @@ async function run() {
     const url = portable ? pathToFileURL(path.join(root, 'build/web/ToME4-1.7.6-OpenArt.html')).href :
       remote || await server.url;
     browser = await launch(browserName, rate);
-    const viewport = desktop ? {width:1280, height:keyboard || seams ? 800 : 720} : {width:884, height:430};
+    const viewport = desktop ? {width:1280, height:translation || keyboard || seams ? 800 : 720} : {width:884, height:430};
     page = await browser.newPage(desktop ? {viewport, deviceScaleFactor:display === '2160' ? 2 : 1} :
       {isMobile:!forceTouch, hasTouch:true, viewport});
     page.setDefaultTimeout(remote || large ? 120000 : 30000);
@@ -186,6 +187,13 @@ async function run() {
     await tool('#addons');
     assert.equal(await rows(), 0);
     await checkLayout();
+    if (translation) {
+      await require('./translation.cjs')({page, desktop, prompts, log, wait, snap, tap,
+        tool, stored, select, finish, apply, restart});
+      assert.deepEqual(prompts, []);
+      assert.deepEqual(errors, []);
+      return;
+    }
     if (media) {
       const test = require(seams ? './seams.cjs' : graphics ? './graphics.cjs' :
         music ? './music.cjs' : './sound-import.cjs');
@@ -208,7 +216,8 @@ async function run() {
     await apply();
     assert.match(await result(), /已导入 2/);
     assert.deepEqual(await stored(), installed);
-    assert.ok(await noMount());
+    assert.deepEqual(await page.evaluate(() => ['/game/addons','/game/dlcs'].map(dir =>
+      Module.FS.readdir(dir).filter(name => !name.startsWith('.')))), [['tome-chn-mod'], []]);
     await checkLayout();
     await snap('imported');
     await select(revised);
@@ -290,7 +299,7 @@ async function run() {
         return {dependencies:[...Characters.addonIds(fs)].sort(), count:entries.size,
           files:[...entries.values()].flatMap(files => [...files.keys()])};
       });
-      assert.deepEqual(save.dependencies, ['hourglass','sundial']);
+      assert.deepEqual(save.dependencies, ['chn-mod','hourglass','sundial']);
       assert.equal(save.count, 1);
       assert.ok(save.files.includes('game.teag') && !save.files.some(name => /\.(?:teaac?|team)$/i.test(name)));
       await tool('#addons');

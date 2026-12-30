@@ -197,17 +197,20 @@ end
 
 -- A legacy superload may translate hook rows and build a desktop tree
 -- instead of delegating to switchTo. Keep those rows and run only the
--- mobile layout step. Tabs.new selects its first page synchronously.
+-- platform layout step. Tabs.new selects its first page synchronously.
 local function adaptLegacyTabs(self, switch)
 	local function finish(dialog, kind, previous, ...)
 		local list = dialog.c_list
 		if list and list ~= previous and list.tree == dialog.list and not list.mobile_split_col
 			and list.getClass and list:getClass() == TreeList then
+			setOptionsTab(dialog, kind)
+			-- Desktop options can keep the translated tree. The Web tab
+			-- needs its live preference refresh even with a legacy superload.
+			if not dialog.is_mobile and kind ~= "web" then return ... end
 			-- The old column widths may have armed horizontal scrolling.
 			for _, item in ipairs(list.list) do
 				item.displayx_offset, item.dir, item.autoscroll = nil, nil, nil
 			end
-			setOptionsTab(dialog, kind)
 			installOptionsList(dialog, kind)
 		end
 		return ...
@@ -250,6 +253,10 @@ function _M:init(initial_tab)
 	self.is_mobile = mobile
 	self._mobile_list_picker_enabled = mobile
 	self._mobile_desc_list = false
+	if offline and self.switchTo ~= nativeSwitchTo and
+		((core and core.browser) or (mobile and util.isAndroid and util.isAndroid())) then
+		adaptLegacyTabs(self, self.switchTo)
+	end
 
 	if not mobile then
 		Dialog.init(self, _t"Game Options", game.w * 0.8, game.h * 0.8)
@@ -289,9 +296,6 @@ function _M:init(initial_tab)
 		return
 	end
 
-	if offline and util.isAndroid and util.isAndroid() and self.switchTo ~= nativeSwitchTo then
-		adaptLegacyTabs(self, self.switchTo)
-	end
 	self:_mobile_reflow(initial_tab, true)
 	-- Dialog:reclampToSafeArea invokes the camel-case hook on live resize.
 	self._mobileReflow = self._mobile_reflow

@@ -414,16 +414,23 @@ local function engineMethod(fn, path)
 	return source == "@" .. path or source == "@game/engines/default" .. path
 end
 
-local function matchesScript(path, digest)
+local function scriptDigest(path)
 	local file = fs.open(path, "r")
 	if not file then return false end
 	local ok, bytes = pcall(file.read, file, 8192)
 	file:close()
-	return ok and bytes and require("md5").sumhexa(bytes) == digest
+	return ok and bytes and require("md5").sumhexa(bytes)
 end
 
--- chn-mod 0.3.22 wraps function descriptions before engine registration.
--- Its overload mounts at the VFS root. Never run replaceFormat here: it
+-- Both reviewed chn-mod helpers wrap info at lines 5-23 with one func
+-- upvalue. Their formatting differs, but the registration superload is identical.
+local talentSuperload = "f97afa6ebc976b3d9a9771d3368c1a19"
+local helperSuperloads = {
+	["e96c0652ee96ce4eded78c7936fcb361"] = talentSuperload, -- 0.3.22
+	["2c20fb258b9101750e5204b0900b1260"] = talentSuperload, -- 0.3.24
+}
+
+-- The overload mounts at the VFS root. Never run replaceFormat here: it
 -- temporarily replaces string.format. Pass only its input to levelFormula.
 local function originalInfo(info)
 	local meta = debug.getinfo(info, "Su")
@@ -431,8 +438,8 @@ local function originalInfo(info)
 	if meta.linedefined ~= 5 or meta.lastlinedefined ~= 23 or meta.nups ~= 1 then return end
 	local key, fn = debug.getupvalue(info, 1)
 	if key ~= "func" or type(fn) ~= "function" then return end
-	if not matchesScript("/engine/i18nhelper.lua", "e96c0652ee96ce4eded78c7936fcb361")
-		or not matchesScript("/mod/addons/chn-mod/superload/engine/interface/ActorTalents.lua", "f97afa6ebc976b3d9a9771d3368c1a19") then return end
+	local expected = helperSuperloads[scriptDigest("/engine/i18nhelper.lua")]
+	if not expected or scriptDigest("/mod/addons/chn-mod/superload/engine/interface/ActorTalents.lua") ~= expected then return end
 	return fn
 end
 

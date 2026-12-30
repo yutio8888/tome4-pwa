@@ -137,13 +137,16 @@ tip(enemy, "T_PRECISE_STRIKES", unavailable) -- requires Dexterity
 local original = Talents.talents_def[cleave]
 local damage = original.getDamage
 local oldEnv = getfenv(damage)
--- chn-mod 0.3.22 wraps the definition before ActorTalents:newTalent.
+-- Both reviewed chn-mod helpers wrap the definition before ActorTalents:newTalent.
 -- Simulate only its closure shape. Calling the wrapper is always a failure.
-do
+for _, helperDigest in ipairs{
+	"e96c0652ee96ce4eded78c7936fcb361", -- 0.3.22
+	"2c20fb258b9101750e5204b0900b1260", -- 0.3.24
+} do
 	local helper = "/engine/i18nhelper.lua"
 	local super = "/mod/addons/chn-mod/superload/engine/interface/ActorTalents.lua"
 	local files = {
-		[helper]="e96c0652ee96ce4eded78c7936fcb361",
+		[helper]=helperDigest,
 		[super]="f97afa6ebc976b3d9a9771d3368c1a19",
 	}
 	local prevOpen, prevMd5 = fs.open, package.loaded.md5
@@ -152,8 +155,8 @@ do
 	end
 	package.loaded.md5 = {sumhexa=function(path) return files[path] end}
 	local calls, format = 0, string.format
-	local function wrap(func, source, capture, extra, lines)
-		local chunk = "local " .. (capture or "func") .. ", extra = ...\n\n\n\nreturn function(...)\n"
+	local function wrap(func, source, capture, extra, lines, start)
+		local chunk = "local " .. (capture or "func") .. ", extra = ..." .. ("\n"):rep((start or 5) - 1) .. "return function(...)\n"
 			.. "unexpected()\nreturn " .. (capture or "func") .. "(..." .. (extra and ", extra" or "") .. ")"
 			.. ("\n"):rep(lines or 16) .. "end"
 		return setfenv(assert(loadstring(chunk, "@" .. (source or helper))), {
@@ -184,6 +187,12 @@ do
 		def.info = previous
 	end
 	local wrapped = original.info
+	local superDigest = files[super]
+	files[super] = helperDigest
+	tip(enemy, cleave, unavailable)
+	files[helper], files[super] = superDigest, helperDigest
+	tip(enemy, cleave, unavailable)
+	files[helper], files[super] = helperDigest, superDigest
 	for _, path in ipairs{helper, super} do
 		local digest = files[path]
 		files[path] = nil
@@ -198,7 +207,8 @@ do
 	assert(original.info == wrapped)
 	for _, fn in ipairs{
 		wrap(base, "/engine/other.lua"), wrap(base, nil, "other"), wrap(base, nil, nil, true),
-		wrap(base, nil, nil, false, 15),
+		wrap(base, nil, nil, false, 15), wrap(base, nil, nil, false, 17),
+		wrap(base, nil, nil, false, 15, 6), wrap(base, "/overload/engine/i18nhelper.lua"),
 		wrap("PRIVATE"), wrap(function() reads = reads + 1 return "PRIVATE" end), wrap(wrap(base)),
 	} do
 		install(original, fn)

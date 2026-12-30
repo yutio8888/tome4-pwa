@@ -6,6 +6,8 @@ class WebAddonManager {
     this.store = new WebAddons.Store();
     this.dialog = byId('addon-manager');
     this.installed = [];
+    this.translationEnabled = true;
+    this.translationMounted = false;
     this.effects = new Map();
     this.started = new Map();
     this.loaded = new Map();
@@ -26,10 +28,15 @@ class WebAddonManager {
     };
     byId('addon-cancel').onclick = () => this.select([]);
     byId('addon-confirm').onclick = () => this.run(() => this.install());
+    byId('translation-toggle').onclick = () => {
+      if (this.localTranslation) return;
+      this.run(() => this.commit([], this.translationEnabled ? '已停用汉化补充。' : '已启用汉化补充。',
+        undefined, !this.translationEnabled));
+    };
     byId('addon-disable').onclick = () => {
       if (confirm('停用全部扩展？文件会保留，依赖它们的角色暂时不能继续。')) {
         this.run(() => this.commit(this.installed.filter(item => item.enabled)
-          .map(item => ({item:{...item, enabled:false}})), '已全部停用。'));
+          .map(item => ({item:{...item, enabled:false}})), '已全部停用。', undefined, false));
       }
     };
     byId('addon-restart').onclick = () => this.restart(this.marked);
@@ -65,10 +72,23 @@ class WebAddonManager {
     this.marked = value;
   }
 
+  // An imported module, including one in a collection, owns its ID even
+  // when disabled. Only removing it restores the built-in preference.
+  get localTranslation() {
+    return this.installed.find(item =>
+      item.modules.some(m => m.module === 'tome' && m.id === 'chn-mod'));
+  }
+
+  get useTranslation() {
+    return !!this.translationVersion && this.translationEnabled && !this.localTranslation;
+  }
+
   async mount(fs, progress) {
     try { this.safe ||= localStorage.getItem(this.bootKey) === '1'; } catch {}
     try {
-      this.installed = await this.store.list();
+      [this.installed, this.translationEnabled] = await Promise.all([
+        this.store.list(), this.store.translationEnabled()
+      ]);
       if (!this.safe && this.installed.some(item => item.enabled)) {
         this.guard(true);
         const media = await this.store.mount(fs, this.installed, progress);
@@ -87,12 +107,18 @@ class WebAddonManager {
       // The base game can still start when optional storage is unavailable.
       if (this.marked) this.safe = true;
     }
+    // Only the chosen source enters the engine's discovery path. The usual
+    // game-version, config and per-character save filters still apply.
+    if (!this.safe && this.useTranslation) {
+      fs.rename('/bundled/tome-chn-mod', '/game/addons/tome-chn-mod');
+      this.translationMounted = true;
+    }
     this.ready = true;
   }
 
   get changed() {
     const enabled = this.installed.filter(item => item.enabled);
-    return this.started.size !== enabled.length ||
+    return this.useTranslation !== this.translationMounted || this.started.size !== enabled.length ||
       enabled.some(item => this.started.get(item.key) !== item.installed);
   }
 
@@ -105,7 +131,7 @@ class WebAddonManager {
         if (!document.querySelector('dialog[open]')) this.open();
       });
     }
-    byId('safe-start').hidden = !recovery || !(this.marked || this.started.size);
+    byId('safe-start').hidden = !recovery || !(this.marked || this.started.size || this.translationMounted);
     byId('safe-start').disabled = pending;
     byId('addons').disabled = !this.ready || transfer;
     if (!this.dialog.open) return;
@@ -113,6 +139,7 @@ class WebAddonManager {
     byId('addon-locked').hidden = !locked;
     byId('addon-select').disabled = locked || this.busy;
     byId('addon-confirm').disabled = locked || this.busy;
+    byId('translation-toggle').disabled = locked || this.busy;
     byId('addon-disable').disabled = locked || this.busy;
     byId('addon-restart').disabled = locked || pending || this.busy;
     byId('addon-cancel').disabled = this.busy;
@@ -193,10 +220,11 @@ class WebAddonManager {
       (count ? '已提取 ' + count + ' 个音效。' : ''), count ? '重启后点「音效」开启。' : undefined);
   }
 
-  async commit(batch, message, restartHint = '重启游戏后生效。') {
+  async commit(batch, message, restartHint = '重启游戏后生效。', translationEnabled) {
     if (!this.editable) throw new Error('请先回到主菜单。');
     this.report('正在写入本地扩展…');
-    await this.store.change(this.installed, batch);
+    await this.store.change(this.installed, batch, translationEnabled);
+    if (translationEnabled !== undefined) this.translationEnabled = translationEnabled;
     this.installed = await this.store.list();
     this.failure = null;
     return message + (this.changed ? restartHint : '');
@@ -216,11 +244,13 @@ class WebAddonManager {
     const used = enabled.reduce((n, item) => n + item.bytes, 0);
     const reviewing = this.selected.length > 0;
     const {menu} = this.state();
+    if (this.useTranslation) ids.add('tome:chn-mod');
     const missing = [], disabled = new Set();
     for (const id of this.required) {
       if (ids.has('tome:' + id)) continue;
       const item = rows.find(row => row.modules.some(m => m.module === 'tome' && m.id === id));
       if (item) disabled.add(item.name);
+      else if (id === 'chn-mod' && this.translationVersion) disabled.add('内置汉化补充');
       else missing.push(id);
     }
     const message = byId('addon-required');
@@ -228,7 +258,7 @@ class WebAddonManager {
     message.textContent = '部分角色需要以下扩展才能继续。' +
       (disabled.size ? '请启用 ' + [...disabled].join('、') + '。' : '') +
       (missing.length ? '请重新导入 ' + missing.join('、') + '。' : '');
-    byId('addon-count').textContent = rows.length ? '已启用 ' + enabled.length + ' / ' + rows.length : '尚未安装扩展';
+    byId('addon-count').textContent = rows.length ? '本地已启用 ' + enabled.length + ' / ' + rows.length : '尚未导入本地扩展';
     byId('addon-size').textContent = WebAddons.size(used) + ' / 2 GiB' +
       (used < total ? ' · 本地共 ' + WebAddons.size(total) : '');
     byId('addon-safe').hidden = !this.safe;
@@ -239,7 +269,22 @@ class WebAddonManager {
     byId('addon-extract').hidden = !sources.length;
     byId('addon-trust').hidden = onlySounds;
     byId('addon-confirm').textContent = onlySounds ? '提取并启用音效' : '导入并启用';
-    byId('addon-disable').hidden = reviewing || !enabled.length || !this.editable;
+    byId('addon-disable').hidden = reviewing || !(enabled.length || this.useTranslation) || !this.editable;
+    byId('translation').hidden = reviewing || !this.translationVersion;
+    const local = this.localTranslation;
+    const status = local ? (local.enabled ? '本地版优先' : '本地版已停用') : !this.translationEnabled ? '已停用' :
+      this.safe ? '已跳过' : !this.translationMounted ? '待重启' :
+      !menu && this.loaded.has('tome') ? (this.loaded.get('tome').has('chn-mod') ? '已加载' : '本局未加载') : '已启用';
+    const translationState = byId('translation-state');
+    translationState.textContent = 'v' + this.translationVersion + ' · ' + status;
+    translationState.classList.toggle('addon-enabled', this.useTranslation && !this.safe);
+    byId('translation-note').textContent = local ?
+      '移除本地 chn-mod 后可使用内置版。' : '新角色可用，已有角色沿用原插件清单。';
+    const toggle = byId('translation-toggle');
+    toggle.hidden = !!local;
+    toggle.textContent = this.translationEnabled ? '停用' : '启用';
+    toggle.className = this.translationEnabled ? 'secondary' : '';
+    toggle.setAttribute('aria-label', toggle.textContent + ' 内置汉化补充');
     byId('addon-selection').replaceChildren(...this.selected.map(file => {
       const li = make('li', file.name);
       li.append(make('small', WebAddons.size(file.size)));
@@ -278,7 +323,9 @@ class WebAddonManager {
       const remove = make('button', '移除', 'remove');
       remove.setAttribute('aria-label', '移除 ' + item.name);
       remove.onclick = () => {
-        if (confirm(sfx ? '移除“' + item.name + '”？重启后对应声音恢复为合成音效，音乐和角色不受影响。' :
+        if (confirm(local === item && item.type === 'addon' && this.translationEnabled ?
+            '移除本地汉化补充？重启后将改用内置版，角色会保留。' :
+            sfx ? '移除“' + item.name + '”？重启后对应声音恢复为合成音效，音乐和角色不受影响。' :
             music ? '移除本地音乐包？重启后不再播放背景音乐，音效和角色不受影响。' :
             gfx ? '移除原版图形包？重启后将使用 Open Art，角色不受影响。' :
             '移除“' + item.name + '”的本地扩展文件？角色不会被删除，依赖它的存档需要重新导入扩展才能继续。'))

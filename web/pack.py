@@ -9,6 +9,7 @@ from pathlib import Path
 
 import media
 import shaders
+import translation
 
 ROOT = media.ROOT
 GFX = 'game/modules/tome/data/gfx'
@@ -53,8 +54,8 @@ def inputs(site):
         if b'\0' in data:
             raise ValueError('Binary input disguised as source: ' + rel)
         yield rel, data
-    for rel, data in sorted(media.collect(site).items()):
-        yield rel, data
+    yield from sorted(media.collect(site).items())
+    yield from translation.files().items()
 
 
 def pack(site):
@@ -71,7 +72,7 @@ def pack(site):
             digest.update(data)
     size = tmp.stat().st_size
     compressed = hashlib.sha256(tmp.read_bytes()).digest()
-    manifest = dict(version=digest.hexdigest(), bytes=size, files=files,
+    manifest = dict(version=digest.hexdigest(), bytes=size, files=files, translation=translation.VERSION,
                     integrity='sha256-' + base64.b64encode(compressed).decode('ascii'))
     tmp.replace(site / 'assets.bin')
     (site / 'assets.json').write_text(json.dumps(manifest, separators=(',', ':')), encoding='utf-8')

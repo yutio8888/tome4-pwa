@@ -37,6 +37,8 @@ class BrowserPackTests(unittest.TestCase):
         self.assertEqual(index['bytes'], data.stat().st_size)
         digest = hashlib.sha256(data.read_bytes()).digest()
         self.assertEqual(index['integrity'], 'sha256-' + base64.b64encode(digest).decode('ascii'))
+        self.assertEqual(index['translation'], pack.translation.VERSION)
+        translations = pack.translation.files()
         paths = [path for path, _ in index['files']]
         self.assertEqual(len(paths), len(set(paths)))
         ordinary = list(pack.source_files())
@@ -44,7 +46,7 @@ class BrowserPackTests(unittest.TestCase):
             assets = media.collect(Path(tmp))
             for item in Path(tmp).iterdir():
                 self.assertEqual(item.read_bytes(), (site / item.name).read_bytes())
-        self.assertEqual(paths, ordinary + sorted(assets))
+        self.assertEqual(paths, ordinary + sorted(assets) + list(translations))
         self.assertEqual(sum(path.startswith(media.ART) and path.endswith('.png') for path in paths), 3424)
         self.assertEqual(len(list(ui.layout())), 1283)
         self.assertTrue(all('/sound/' not in path and '/music/' not in path and '/shockbolt/' not in path
@@ -63,7 +65,9 @@ class BrowserPackTests(unittest.TestCase):
                 self.assertNotIn('music', name.parts)
                 content = stream.read(size)
                 self.assertIn(name.suffix.lower(), {*pack.TEXT, '.ttc', '.png'})
-                if rel in assets:
+                if rel in translations:
+                    self.assertEqual(content, translations[rel], rel)
+                elif rel in assets:
                     self.assertEqual(content, assets[rel], rel)
                 else:
                     self.assertIn(name.suffix, pack.TEXT)

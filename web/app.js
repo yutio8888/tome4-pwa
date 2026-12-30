@@ -889,6 +889,7 @@ async function assets(fs) {
     }
     offset += size;
   }
+  addons.translationVersion = manifest.translation;
   fs.mkdirTree('/game/addons');
   fs.mkdirTree('/game/dlcs');
 }

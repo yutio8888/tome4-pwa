@@ -276,7 +276,7 @@ body.touch #type { color: var(--gold); background: #3d3222; }
 #addon-body { padding: 14px var(--pad); overflow-y: auto; overscroll-behavior: contain; }
 #addon-manager p { margin: 8px 0 2px; font-size: 13px; }
 #addon-manager ul { padding: 0; margin: 0; list-style: none; }
-#addon-actions, #addon-bottom, #addon-list li, .addon-buttons, #addon-selection li {
+#addon-actions, #addon-bottom, #translation, #addon-list li, .addon-buttons, #addon-selection li {
   display: flex; justify-content: space-between; align-items: center; gap: 10px;
 }
 #addon-actions { margin-bottom: 12px; }
@@ -294,6 +294,8 @@ body.touch #type { color: var(--gold); background: #3d3222; }
 #addon-review .addon-buttons { justify-content: end; margin-top: 10px; }
 #addon-selection li { font-size: 14px; overflow-wrap: anywhere; }
 #addon-selection small { white-space: nowrap; color: var(--muted); }
+#translation { padding: 12px 0; border-top: 1px solid var(--line); }
+#translation-toggle { flex: none; }
 #addon-list li { padding: 12px 0; border-bottom: 1px solid var(--line); }
 #addon-list li:first-child { border-top: 1px solid var(--line); }
 .addon-details { min-width: 0; overflow-wrap: anywhere; }

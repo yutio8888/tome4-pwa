@@ -84,7 +84,7 @@ module.exports = async function testMusic({page, url, desktop, errors, log, prom
     await tap(853,30);
     await tap(385,87);
     await page.waitForFunction(() => !saves.pending && saves.lastSave && !saves.failure);
-    assert.deepEqual(await page.evaluate(() => [...Characters.addonIds(Module.FS)]), []);
+    assert.deepEqual(await page.evaluate(() => [...Characters.addonIds(Module.FS)]), ['chn-mod']);
     await page.reload();
     await ready();
     await tool('#music');
@@ -109,7 +109,7 @@ module.exports = async function testMusic({page, url, desktop, errors, log, prom
     await tap(853,30);
     await tap(385,87);
     await page.waitForFunction(() => !saves.pending && saves.lastSave && !saves.failure);
-    assert.deepEqual(await page.evaluate(() => [...Characters.addonIds(Module.FS)]), []);
+    assert.deepEqual(await page.evaluate(() => [...Characters.addonIds(Module.FS)]), ['chn-mod']);
     await page.reload();
     await ready();
   }

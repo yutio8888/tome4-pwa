@@ -487,6 +487,9 @@ const WebAddons = (() => {
     };
   }
 
+  // Keep the preference outside the package list. Older releases must never
+  // see a synthetic package, and the built-in files stay out of user storage.
+  const translationKey = 'builtin:tome:chn-mod';
   class Store {
     constructor(name = 'te4-1.7.6-addons') {
       this.name = name;
@@ -530,6 +533,10 @@ const WebAddons = (() => {
       return this.transaction('readonly', packages => packages.getAll());
     }
 
+    async translationEnabled() {
+      return await this.read(translationKey) !== false;
+    }
+
     read(key) {
       return this.transaction('readonly', (_, files) => files.get(key));
     }
@@ -557,7 +564,7 @@ const WebAddons = (() => {
 
     // Compare the snapshot again inside the transaction for browsers without
     // Web Locks. A cancelled replacement or quota failure keeps every old blob.
-    change(snapshot, changes) {
+    change(snapshot, changes, translationEnabled) {
       return this.transaction('readwrite', (packages, files, abort) => {
         const req = packages.getAll();
         req.onsuccess = () => {
@@ -580,6 +587,8 @@ const WebAddons = (() => {
               }
             }
             validate([...next.values()]);
+            // Commit "disable all" together with the local package changes.
+            if (translationEnabled !== undefined) files.put(translationEnabled, translationKey);
           } catch (error) {
             abort(error);
           }

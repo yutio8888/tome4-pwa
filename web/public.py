@@ -26,7 +26,7 @@ COPYING COPYING-MEDIA CREDITS
 src/bzip2/LICENSE src/utf8proc/LICENSE src/zlib/README
 tests/renderer_sdl_gpu_pixel_test.c
 web/shaders.py tools/renderer-shader-profile/shader_profile_probe.c
-web/CMakeLists.txt web/build.sh web/deps.sh web/pack.py web/package.py web/public.py
+web/CMakeLists.txt web/build.sh web/deps.sh web/pack.py web/translation.py web/package.py web/public.py
 web/serve.py web/standalone.js web/index.html web/style.css web/offline-worker.js
 web/platform.c web/save_clone.c web/addon_manifest.c web/vorbis.c web/renderer/webgl2_backend.c web/renderer/webgl2_backend.h
 web/tests/pixels.html web/tests/web_stream_test.h web/XIPH-LICENSE.txt web/media.py web/ui.py web/ui_layout.json
@@ -67,6 +67,11 @@ in tools/open-art/asset_manifest.json. The pack and its graphics sources are
 available from https://github.com/yutio8888/tome4-pwa/releases/tag/open-art-v1
 Portions of this software are copyright © The FreeType Project
 (https://freetype.org/). All rights reserved.
+
+The supplemental Chinese translation in bundled/tome-chn-mod is the
+unmodified runtime Lua from chn-mod v0.3.24, copyright (C) 2026 yutio888,
+GPL v3 or later. See COPYING and https://github.com/yutio8888/tome4-chn-mod/releases/tag/v0.3.24
+The build verifies the archive and the source files with web/translation.py.
 """
 
 
@@ -112,6 +117,8 @@ def source_archive(target):
             archive.addfile(member, io.BytesIO(data))
 
         add('README.txt', README.encode())
+        for name, content in pack.translation.files().items():
+            add(name, content)
         for name in sorted(names):
             src = ROOT / name
             if src.resolve() != src or not src.is_file():
