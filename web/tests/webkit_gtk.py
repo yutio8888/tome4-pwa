@@ -69,7 +69,7 @@ class Game:
         self.out = BUILD / 'tests' / ('webkit-file' if mode == 'standalone' else 'webkit')
         self.out.mkdir(parents=True, exist_ok=True)
         self.window = Gtk.Window()
-        self.window.set_default_size(*((884, 430) if mode in ('pinch', 'pwa') else (1280, 848)))
+        self.window.set_default_size(*((884, 430) if mode in ('pinch', 'pwa') else (1280, 800)))
         if profile:
             manager = Web.WebsiteDataManager(base_data_directory=str(profile / 'data'),
                                              base_cache_directory=str(profile / 'cache'))
@@ -329,7 +329,9 @@ class Game:
         self.screen('pinch-end')
         tap(852, 30)
         tap(385, 123)
-        self.wait("document.getElementById('tools').open")
+        self.wait("scene === 1 && toolsInMenu && !tools.open")
+        tap(380, 238)
+        self.wait("effects.enabled")
         self.check_log()
 
     def play(self):

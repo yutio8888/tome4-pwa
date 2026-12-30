@@ -3,7 +3,7 @@
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const {pathToFileURL} = require('node:url');
-const {root, serve, launch, waitForAsync} = require('./driver.cjs');
+const {root, serve, launch, waitForAsync, clickTool} = require('./driver.cjs');
 const name = process.argv[2] || 'chromium';
 
 async function run() {
@@ -140,7 +140,7 @@ async function run() {
         return key && (await (await caches.open(key)).keys()).length === 1;
       });
       if (installed) {
-        await page.click('#files');
+        await clickTool(page, 'files');
         await page.click('#cache-game');
         await page.waitForFunction(() => navigator.serviceWorker.controller &&
           document.getElementById('cache-game').dataset.installed === 'true');

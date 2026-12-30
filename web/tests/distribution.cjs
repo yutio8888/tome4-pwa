@@ -7,7 +7,7 @@ const {execFileSync} = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const {root, servePackage, launch} = require('./driver.cjs');
+const {root, servePackage, launch, openTools, clickTool} = require('./driver.cjs');
 
 async function run(name) {
   const out = path.join(root, 'build/web/tests', name + '-zip');
@@ -50,13 +50,13 @@ async function run(name) {
       await page.goto(url + suffix);
       await page.waitForFunction(() => running && scene === 0 && !saves.pending);
       assert.equal(await page.evaluate(() => touch), mobile);
-      assert.equal(await page.locator('header').isVisible(), !mobile);
-      assert.equal(await page.locator('#tool-open').isVisible(), mobile);
+      assert.equal(await page.locator('header').isVisible(), false);
+      assert.equal(await page.locator('#tool-open').isVisible(), false);
       assert.equal(await page.locator('#save').isDisabled(), true);
       await fitted(false);
-      if (mobile) await page.locator('#tool-open').click();
+      await openTools(page);
       assert.equal(await page.locator('#back').isVisible(), mobile);
-      await page.locator('#help').click();
+      await clickTool(page, 'help');
       assert.ok(!await page.locator('#tools').isVisible());
       assert.equal(await page.locator('dl.keyboard-guide').isVisible(), !mobile);
       assert.equal(await page.locator('.touch-guide').isVisible(), mobile);
@@ -79,7 +79,7 @@ async function run(name) {
           return granted = requests > 1;
         }});
       });
-      await page.locator('#files').click();
+      await clickTool(page, 'files');
       await page.waitForSelector('#protect:enabled');
       assert.equal(await page.evaluate(() => requests), 0);
       await page.locator('#protect').click();
@@ -87,7 +87,7 @@ async function run(name) {
       await page.locator('#protect').click();
       await page.waitForSelector('#protection-state.protected');
       await page.locator('#archive .close').click();
-      await page.locator('#files').click();
+      await clickTool(page, 'files');
       await page.waitForSelector('#protection-state.protected');
       assert.equal(await page.evaluate(() => requests), 2);
       assert.ok(await page.locator('#protect').isHidden());
@@ -96,15 +96,15 @@ async function run(name) {
       await page.evaluate(() => {
         Object.defineProperty(navigator.storage, 'persisted', {value:undefined});
       });
-      await page.locator('#files').click();
+      await clickTool(page, 'files');
       await page.waitForFunction(() => document.querySelector('#protection-state').textContent.includes('未提供'));
       assert.ok(await page.locator('#protect').isHidden());
       await page.locator('#archive .close').click();
       console.log(name, 'PASS user-initiated storage protection, denial, grant and unsupported status');
     };
     await checkProtection();
-    if (await page.locator('#full').isVisible()) {
-      await page.locator('#full').click();
+    if (await page.evaluate(() => document.fullscreenEnabled)) {
+      await clickTool(page, 'full');
       await fitted(true);
       await page.screenshot({path:path.join(out, 'fullscreen.png')});
       await page.locator('#exit-full').click();
@@ -114,17 +114,15 @@ async function run(name) {
     await page.setViewportSize({width:844,height:390});
     await boot('?touch=1', true);
     if (await page.evaluate(() => document.fullscreenEnabled)) {
-      await page.locator('#tool-open').click();
-      await page.locator('#full').click();
+      await clickTool(page, 'full');
       await fitted(true);
       assert.ok(await page.locator('#exit-full').isHidden());
-      await page.locator('#tool-open').click();
+      await openTools(page);
       assert.equal(await page.locator('#full').getAttribute('aria-label'), '退出全屏');
-      await page.locator('#files').click();
+      await clickTool(page, 'files');
       assert.ok(await page.locator('#archive').isVisible());
       await page.locator('#archive .close').click();
-      await page.locator('#tool-open').click();
-      await page.locator('#full').click();
+      await clickTool(page, 'full');
       await fitted(false);
       console.log(name, 'PASS touch tools, archive and exit in fullscreen');
     }

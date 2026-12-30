@@ -8,7 +8,7 @@ const {execFileSync} = require('node:child_process');
 const {createHash} = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
-const {root, serve, launchPersistent} = require('./driver.cjs');
+const {root, serve, launchPersistent, openTools} = require('./driver.cjs');
 const {addon, zip} = require('./addon-fixtures.cjs');
 const createBerserker = require('./mobile-birth.cjs');
 
@@ -201,14 +201,14 @@ async function run() {
     url = await server.url + 'tome4/';
     await open(false);
     await menu(old);
-    await page.locator('#tool-open').tap();
+    await openTools(page);
     await page.locator('#files').tap();
     await page.locator('#cache-game').tap();
     await page.waitForFunction(() => navigator.serviceWorker.controller &&
       document.querySelector('#cache-game').dataset.installed === 'true');
     await cache(old);
     await page.locator('#archive .close').tap();
-    await page.locator('#tool-open').tap();
+    await openTools(page);
     await page.locator('#addons').tap();
     await page.locator('#addon-picker').setInputFiles({name:'probe.teaa',
       mimeType:'application/octet-stream', buffer:sample});
@@ -235,8 +235,11 @@ async function run() {
       await context.setOffline(false);
       await page.waitForFunction(() => document.querySelector('#check-update').textContent === '立即更新');
       await cache(old, next);
-      await tap(853,30);
-      await tap(385,123);
+      if (await page.evaluate(() => !!Module.webSetting)) await openTools(page);
+      else {
+        await tap(853,30);
+        await tap(385,123);
+      }
       await page.locator('#files').tap();
       await page.locator('#check-update').tap();
       assert.match(await page.locator('#update-state').textContent(), /回到主菜单/);

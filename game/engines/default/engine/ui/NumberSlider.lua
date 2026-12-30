@@ -261,6 +261,12 @@ function _M:on_focus(v)
 	self:onChange()
 end
 
+function _M:on_dialog_cleanup()
+	-- Dialog cleans up top-level widgets only. Accepting with Enter can
+	-- leave the nested number box owning the browser's text input.
+	if core and core.browser and self.nbox then self.nbox:on_dialog_cleanup() end
+end
+
 function _M:onChange()
 	self.value = util.bound(self.nbox.number, self.min, self.max)
 	if self.on_change then self.on_change(self.value) end

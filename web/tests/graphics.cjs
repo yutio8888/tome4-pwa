@@ -99,9 +99,7 @@ module.exports = async function testGraphics({page, url, desktop, out, large, lo
       await tap(385,87);
       await page.waitForFunction(() => !saves.pending && saves.lastSave && !saves.failure);
       assert.deepEqual(await page.evaluate(() => [...Characters.addonIds(Module.FS)]), ['tileprobe']);
-      await tap(853,30);
-      await tap(385,123);
-      await click('#addons');
+      await tool('#addons');
       assert.match(await page.locator('#addon-list').innerText(), /已挂载/);
       await snap('in-game');
     }

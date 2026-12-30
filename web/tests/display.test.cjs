@@ -5,11 +5,11 @@ const test = require('node:test');
 const {desktopSize, shaderOptions} = require('../display.js');
 
 test('shader presets default to light and validate independent fog and gamma settings', () => {
-  for (const saved of [undefined, null, false, 'high', {}, {quality:3, weather:-1, gamma:111}])
+  for (const saved of [undefined, null, false, 'high', {}, {quality:3, weather:-1, gamma:101.5}])
     assert.deepEqual(shaderOptions(saved), {quality:1, weather:1, gamma:100});
   for (const quality of [0,1,2]) {
     assert.deepEqual(shaderOptions({quality}), {quality, weather:quality, gamma:100});
-    for (const weather of [0,1,2]) for (const gamma of [60,95,100,180]) {
+    for (const weather of [0,1,2]) for (const gamma of [60,95,100,101,180]) {
       const saved = {quality,weather,gamma};
       assert.deepEqual(shaderOptions(saved), saved);
     }

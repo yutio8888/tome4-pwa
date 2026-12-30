@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');
 const {pathToFileURL} = require('node:url');
-const {root, serve, launch, deployedUrl} = require('./driver.cjs');
+const {root, serve, launch, deployedUrl, openTools} = require('./driver.cjs');
 const {requestedRate, save30fps} = require('./cadence.cjs');
 const {zip, manifest, addon, collection} = require('./addon-fixtures.cjs');
 
@@ -80,7 +80,7 @@ async function run() {
     const url = portable ? pathToFileURL(path.join(root, 'build/web/ToME4-1.7.6-OpenArt.html')).href :
       remote || await server.url;
     browser = await launch(browserName, rate);
-    const viewport = desktop ? {width:1280, height:keyboard || seams ? 848 : 720} : {width:884, height:430};
+    const viewport = desktop ? {width:1280, height:keyboard || seams ? 800 : 720} : {width:884, height:430};
     page = await browser.newPage(desktop ? {viewport, deviceScaleFactor:display === '2160' ? 2 : 1} :
       {isMobile:!forceTouch, hasTouch:true, viewport});
     page.setDefaultTimeout(remote || large ? 120000 : 30000);
@@ -129,7 +129,7 @@ async function run() {
       assert.deepEqual(errors, []);
     };
     const tool = async selector => {
-      if (!desktop) await click('#tool-open');
+      await openTools(page);
       await click(selector);
     };
     const result = () => page.locator('#addon-result').textContent();
@@ -263,12 +263,12 @@ async function run() {
       if (keyboard) await require('./desktop-birth.cjs')({page, log, name:'Extension'});
       else await require('./mobile-birth.cjs')({page, tap, log, name:'Extension'});
       if (display) {
-        await page.setViewportSize({width:1920,height:1128});
+        await page.setViewportSize({width:1920,height:1080});
         const fitted = h => page.waitForFunction(expected => scene === 2 && canvas.height === expected &&
           canvas.width === expected * 16 / 9 && document.activeElement === canvas, h);
         await fitted(Number(display));
         if (quality) {
-          await click('#display-button');
+          await tool('#display-button');
           await click('input[name=quality][value="' + quality + '"]');
           await click('#display-options .close');
           await fitted(display * quality / 100);
@@ -293,9 +293,7 @@ async function run() {
       assert.deepEqual(save.dependencies, ['hourglass','sundial']);
       assert.equal(save.count, 1);
       assert.ok(save.files.includes('game.teag') && !save.files.some(name => /\.(?:teaac?|team)$/i.test(name)));
-      await tap(853,30);
-      await tap(385,123);
-      await click('#addons');
+      await tool('#addons');
       assert.equal(await page.locator('#addon-list .addon-enabled').allTextContents().then(a => a.join(',')),
         '已加载,已加载');
       assert.ok(await page.locator('#addon-select').isDisabled());
@@ -326,9 +324,7 @@ async function run() {
         assert.equal(cooldown('QA hook resumed cooldown'), cooldown('QA hook cooldown'));
         console.log('PASS bound talent and remaining cooldown preserved on resume');
       }
-      await tap(853,30);
-      await tap(385,123);
-      await click('#addons');
+      await tool('#addons');
       assert.match(await page.locator('#addon-list').innerText(), /本局未加载/);
       console.log('PASS save, portable backup, dependency warning and original add-ons on resume');
     }

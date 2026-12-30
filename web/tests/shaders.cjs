@@ -4,7 +4,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const {root, serve, launch, deployedUrl} = require('./driver.cjs');
+const {root, serve, launch, deployedUrl, clickTool} = require('./driver.cjs');
 const {addon, zip} = require('./addon-fixtures.cjs');
 const birth = require('./desktop-birth.cjs');
 const engine = process.argv.includes('firefox') ? 'firefox' : 'chromium';
@@ -66,7 +66,7 @@ async function run() {
     const url = (remote || await server.url) + (touch ? '?debug=1&touch=1' : '?debug=1');
     page = await browser.newPage(touch ?
       {viewport:{width:884,height:430}, isMobile:engine === 'chromium', hasTouch:true} :
-      {viewport:{width:1280,height:848}});
+      {viewport:{width:1280,height:800}});
     page.setDefaultTimeout(remote ? 120000 : 35000);
     await page.addInitScript(observe);
     page.on('pageerror', error => errors.push(error.message));
@@ -103,8 +103,7 @@ async function run() {
     await ready();
     if (touch) {
       const open = async () => {
-        await click('#tool-open');
-        await click('#display-button');
+        await clickTool(page, 'display-button');
         assert.ok(await page.locator('#display-options').isVisible());
         assert.ok(await page.locator('#render-quality').isHidden());
         assert.ok(await page.locator('#display-zoom').isHidden());
@@ -137,19 +136,19 @@ async function run() {
       console.log('PASS',engine,'touch settings, safe startup and restore');
       return;
     }
-    await click('#addons');
+    await clickTool(page, 'addons');
     await page.locator('#addon-picker').setInputFiles(fixture());
     await click('#addon-confirm');
     await page.waitForFunction(() => !addons.busy && !addons.selected.length);
     await restart('#addon-restart');
     const gamma = quality === 2 ? 125 : 100;
-    await click('#display-button');
+    await clickTool(page, 'display-button');
     assert.ok(await page.locator('input[name=shaders][value="1"]').isChecked());
     if (quality !== 1) {
       await select(quality);
       if (quality === 2) {
         await page.locator('#shader-gamma').focus();
-        for (let i=0; i<5; ++i) await key('ArrowRight');
+        for (let i=0; i<gamma-100; ++i) await key('ArrowRight');
       }
       await snap('apply-'+quality);
       await restart('#shader-reload');
@@ -211,7 +210,7 @@ async function run() {
         await page.waitForFunction(n => trace.draws['weather_vapours@1280x800'] > n, before);
       }
     }
-    await click('#display-button');
+    await clickTool(page, 'display-button');
     await select(quality === 0 ? 1 : 0);
     assert.ok(await page.locator('#shader-reload').isHidden(), 'never reload a live character');
     await snap('in-game-'+quality);

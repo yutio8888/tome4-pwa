@@ -84,11 +84,11 @@ end
 -- their own ordering, including legacy entries without action IDs.
 local offline_rank = {}
 for i, key in ipairs{
-	"resume", "save", "web_tools", "mobile_charsheet", "mobile_quests", "mobile_swap", "mobile_party",
+	"resume", "save", "web_settings", "mobile_charsheet", "mobile_quests", "mobile_swap", "mobile_party",
 	"mobile_settings", "mobile_touch_help", "mobile_dpad", "quit", "exit",
 	"lore", "ingredients", "achievements", "mobile_inventory", "mobile_talents",
 	"mobile_minimap", "mobile_map_zoom", "mobile_hotbar_config",
-	"game_options", "video", "sound", "language",
+	"game_options", "web_files", "web_addons", "web_help", "video", "sound", "language",
 	"export_saves", "import_saves", "rollback_saves", "export_log",
 } do offline_rank[key] = i end
 
@@ -169,7 +169,8 @@ function _M:init(actions, offline_game)
 		w = math.min(max_w, target_w)
 	end
 
-	Dialog.init(self, _t"Game Menu", w, 20)
+	local web_boot = self.__web_tools and game.__mod_info.short_name == "boot"
+	Dialog.init(self, web_boot and mtr("Settings & Tools", "设置与管理") or _t"Game Menu", w, 20)
 
 	self.key:addBinds{
 		EXIT = function() game:unregisterDialog(self) end,
@@ -190,6 +191,13 @@ function _M:init(actions, offline_game)
 		end
 	end
 	self.c_list = List.new(list_opts)
+	if self.__web_tools and not mobile then
+		local rows = math.max(1, math.floor((game.h - self.iy - self.font_h - 24) / self.c_list.fh))
+		if rows < #self.list then
+			list_opts.height, list_opts.scrollbar = rows * self.c_list.fh, true
+			self.c_list = List.new(list_opts)
+		end
+	end
 
 	self:loadUI{
 		{left=0, top=0, ui=self.c_list},
@@ -217,6 +225,26 @@ end
 
 function _M:use(item)
 	item.fct()
+end
+
+local function webEntries(self, list, open_options)
+	local function panel(key, label)
+		list[#list+1] = {name=label, _key="web_"..key, fct=function()
+			game:unregisterDialog(self)
+			core.browser.showPanel(key)
+		end}
+	end
+	list[#list+1] = {name=mtr("Web Settings", "网页设置"), _key="web_settings", fct=function()
+		open_options("web")
+	end}
+	panel("files", mtr("Manage Saves", "存档管理"))
+	panel("addons", mtr("Manage Add-ons", "扩展管理"))
+	if game.__mod_info.short_name == "boot" then
+		if core.browser.webSetting("offline") == 1 then panel("offline", mtr("Offline & Updates", "离线与更新")) end
+		if core.browser.webSetting("install") == 1 then panel("install", mtr("Install Game", "安装游戏")) end
+	end
+	panel("help", mtr("Controls", "操作指南"))
+	self.__web_tools = true
 end
 
 function _M:generateList(actions, offline_game)
@@ -418,9 +446,22 @@ When activated you will have access to special commands:
 	local has_import_saves = false
 	local has_rollback_saves = false
 	local has_patch_manager = false
+	-- Reuse the game's options factory, including the temporary ToME mount
+	-- and its unload hook when these actions are invoked from the title.
+	local web_options
+	if browser and core.browser and core.browser.webSetting then
+		if game.__mod_info.short_name == "boot" then
+			default_actions.resume[1] = mtr("Back", "返回主菜单")
+		end
+		for _, act in ipairs(actions) do
+			if type(act) == "table" and act.key == "game_options" then web_options = act[2] end
+		end
+	end
 	for _, act in ipairs(actions) do
 		if type(act) == "string" then
-			if browser and not mobile and act == "video" and core.browser and core.browser.showDisplayOptions then
+			if web_options and act == "video" then
+				webEntries(self, list, web_options)
+			elseif browser and not mobile and act == "video" and core.browser and core.browser.showDisplayOptions then
 				list[#list+1] = { name=mtr("Display settings", "画面设置"), _key=act, fct=function()
 					game:unregisterDialog(self)
 					core.browser.showDisplayOptions()
@@ -450,14 +491,6 @@ When activated you will have access to special commands:
 			local a = act
 			list[#list+1] = { name=a[1], fct=a[2], _key=a.key }
 		end
-	end
-	local web_tools = browser and mobile and offline_game and core and core.browser and core.browser.showTools
-	self.__web_tools = not not web_tools
-	if web_tools then
-		list[#list+1] = {name=mtr("Web Tools", "网页工具"), _key="web_tools", fct=function()
-			game:unregisterDialog(self)
-			web_tools()
-		end}
 	end
 	if mobile and not has_mobile_settings and game and game.__mod_info and game.__mod_info.short_name == "tome" then
 		local a = default_actions.mobile_settings
@@ -499,6 +532,12 @@ When activated you will have access to special commands:
 			mobile_swap = 22,
 			mobile_party = 24,
 			mobile_settings = 30,
+			web_settings = 43,
+			web_files = 44,
+			web_addons = 45,
+			web_offline = 46,
+			web_install = 47,
+			web_help = 47.5,
 			mobile_touch_help = 32,
 			mobile_dpad = 34,
 			mobile_minimap = 34.2,
@@ -530,8 +569,8 @@ When activated you will have access to special commands:
 			return false
 		end
 		local function itemRank(item)
-			-- Leave the usual rows for Quit and Exit when adding Web Tools.
-			if web_tools and item._key == "mobile_dpad" then return offline_rank.exit + 0.5 end
+			-- Preserve the existing Quit and Exit positions on the touch HUD.
+			if web_options and offline_game and item._key == "mobile_dpad" then return offline_rank.exit + 0.5 end
 			if offline_game then return offline_rank[item._key] or math.huge end
 			if item._key and KEY_RANK[item._key] then return KEY_RANK[item._key] end
 			local n = tostring(item.name or ""):gsub("#[^#]*#", "")

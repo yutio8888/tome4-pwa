@@ -219,6 +219,28 @@ local function adaptLegacyTabs(self, switch)
 	end
 end
 
+local function optionTabs(self, mobile, offline)
+	-- The boot module has not loaded the ToME translation catalog yet.
+	local web = core and core.browser and core.browser.webSetting
+	local tabs = {
+		{title=web and mtr("UI", "界面") or _t"UI", kind="ui"},
+		{title=web and mtr("Gameplay", "游戏玩法") or _t"Gameplay", kind="gameplay"},
+	}
+	if not offline then tabs[#tabs+1] = {title=_t"Online", kind="online"} end
+	tabs[#tabs+1] = {title=web and mtr("Misc", "其他") or _t"Misc", kind="misc"}
+	if mobile then tabs[#tabs+1] = {title=mtr("Mobile", "移动端"), kind="mobile", id="mobile"} end
+	if web then
+		self.__web_tools = true
+		tabs[#tabs+1] = {title=mtr("Web Settings", "网页设置"), kind="web"}
+	end
+	self:triggerHook{"GameOptions:tabs", tab=function(title, fct)
+		local id = #tabs+1
+		tabs[id] = {title=title, kind="hooktab"..id}
+		self['generateListHooktab'..id] = fct
+	end}
+	return tabs
+end
+
 function _M:init(initial_tab)
 	-- we can be called from the boot menu, so make sure to load initial settings in this case
 	dofile("/mod/settings.lua")
@@ -235,19 +257,7 @@ function _M:init(initial_tab)
 		self.vsep = Separator.new{dir="horizontal", size=math.max(20, self.ih - 10)}
 		self.c_desc = Textzone.new{width=math.floor((self.iw - self.vsep.w)/2), height=self.ih, text=""}
 
-		local tabs = {
-			{title=_t"UI", kind="ui"},
-			{title=_t"Gameplay", kind="gameplay"},
-		}
-		if not offline then
-			tabs[#tabs+1] = {title=_t"Online", kind="online"}
-		end
-		tabs[#tabs+1] = {title=_t"Misc", kind="misc"}
-		self:triggerHook{"GameOptions:tabs", tab=function(title, fct)
-			local id = #tabs+1
-			tabs[id] = {title=title, kind="hooktab"..id}
-			self['generateListHooktab'..id] = fct
-		end}
+		local tabs = optionTabs(self, false, offline)
 
 		self.c_tabs = Tabs.new{width=self.iw - 5, tabs=tabs, on_change=function(kind) self:switchTo(kind) end}
 		if initial_tab then
@@ -271,6 +281,7 @@ function _M:init(initial_tab)
 		}
 		self:setFocus(self.c_list)
 		self:setupUI()
+		if self.current_tab == "web" then self:select(self.list[1]) end
 
 		self.key:addBinds{
 			EXIT = function() game:unregisterDialog(self) end,
@@ -400,20 +411,7 @@ function _M:_mobile_reflow(initial_tab, initializing)
 	local tabs = self._all_tabs
 	if not tabs then
 		local offline = util.isOfflineBuild and util.isOfflineBuild()
-		tabs = {
-			{title=_t"UI", kind="ui"},
-			{title=_t"Gameplay", kind="gameplay"},
-		}
-		if not offline then
-			tabs[#tabs+1] = {title=_t"Online", kind="online"}
-		end
-		tabs[#tabs+1] = {title=_t"Misc", kind="misc"}
-		tabs[#tabs+1] = {title=mtr("Mobile", "移动端"), kind="mobile", id="mobile"}
-		self:triggerHook{"GameOptions:tabs", tab=function(title, fct)
-			local id = #tabs+1
-			tabs[id] = {title=title, kind="hooktab"..id}
-			self['generateListHooktab'..id] = fct
-		end}
+		tabs = optionTabs(self, true, offline)
 		self._all_tabs = tabs
 	end
 	self._tabs_overflow_mode = false
@@ -805,6 +803,19 @@ installOptionsList = function(self, kind)
 			{width=40, display_prop="status"},
 		}, tree=self.list, fct=function(item) end, select=function(item, sel) self:select(item) end}
 	end
+	if kind == "web" then
+		-- Only the visible browser tab needs to track changes made with F11
+		-- or the quick tools. TreeList caches each row as a texture.
+		local display, revision = self.c_list.display, core.browser.webSetting("revision")
+		function self.c_list:display(...)
+			local current = core.browser.webSetting("revision")
+			if current ~= revision then
+				revision = current
+				for _, item in ipairs(self.list) do self:drawItem(item) end
+			end
+			return display(self, ...)
+		end
+	end
 	if kind == "mobile" then require("engine.dialogs.SaveImport").watch(self, true, updateImport) end
 	if self.uis and self.uis[2] then
 		self:replaceUI(self.uis[2].ui, self.c_list)
@@ -812,6 +823,10 @@ installOptionsList = function(self, kind)
 			self.c_list:setFocus(true)
 		end
 	end
+end
+
+function _M:generateListWeb()
+	self.list = require("mod.dialogs.WebOptions")(self, mtr, openMobileChoicePicker)
 end
 
 function _M:generateListUi()

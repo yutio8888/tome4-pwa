@@ -285,11 +285,14 @@ function _M:init()
 	if not util.isBrowser() then
 		l[#l+1] = {name=_t"Addons", fct=function() game:registerDialog(require("mod.dialogs.Addons").new()) end}
 	end
-	l[#l+1] = {name=_t"Options", fct=function()
+	local browser = util.isBrowser() and core.browser and core.browser.webSetting
+	local options_title = browser and (util.isZhHans() and "设置与管理" or "Settings & Tools") or _t"Options"
+	l[#l+1] = {name=options_title, fct=function()
+		local menu
 		local list = {
 			"resume",
 			"keybinds_all",
-			{_t"Game Options", function()
+			{_t"Game Options", function(initial_tab)
 				-- OMFG this is such a nasty hack, I'm nearly pround of it !
 				local mod = Module:listModules().tome
 				if not mod then return end
@@ -304,7 +307,7 @@ function _M:init()
 					else
 						fs.mount(fs.getRealPath(mod.team), "/", false)
 					end
-					return require("mod.dialogs.GameOptions").new()
+					return require("mod.dialogs.GameOptions").new(initial_tab)
 				end)
 				if not ok_opt then
 					fs.reset()
@@ -316,8 +319,9 @@ function _M:init()
 					fs.reset()
 					fs.mountAll(allmounts)
 				end
+				if browser then game:unregisterDialog(menu) end
 				game:registerDialog(d)
-			end},
+			end, key=browser and "game_options" or nil},
 			"language",
 			"video",
 			"sound",
@@ -330,7 +334,7 @@ function _M:init()
 				function() self:switchBackground() end,
 			})
 		end
-		local menu = require("engine.dialogs.GameMenu").new(list)
+		menu = require("engine.dialogs.GameMenu").new(list)
 		game:registerDialog(menu)
 	end}
 	l[#l+1] = {name=_t"Credits", fct=function() game:registerDialog(require("mod.dialogs.Credits").new()) end}

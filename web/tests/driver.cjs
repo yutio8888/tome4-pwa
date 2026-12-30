@@ -91,4 +91,21 @@ async function waitForAsync(page, check, arg) {
   }
 }
 
-module.exports = {root, serve, servePackage, serveStatic, launch, launchPersistent, waitForAsync, deployedUrl};
+// The same toolbar is now a modal. This also supports old releases in
+// upgrade tests and the emergency tab when the canvas cannot take input.
+async function openTools(page) {
+  if (await page.locator('#tools').isVisible()) return;
+  if (await page.locator('#tool-open').isVisible()) await page.locator('#tool-open').click();
+  else {
+    await page.waitForFunction(() => document.activeElement === canvas || document.activeElement === ime);
+    await page.keyboard.press('Control+Comma');
+  }
+  await page.waitForSelector('#tools[open]');
+}
+
+async function clickTool(page, id) {
+  await openTools(page);
+  await page.locator('#' + id).click();
+}
+
+module.exports = {root, serve, servePackage, serveStatic, launch, launchPersistent, waitForAsync, deployedUrl, openTools, clickTool};

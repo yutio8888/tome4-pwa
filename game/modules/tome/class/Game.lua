@@ -3235,7 +3235,7 @@ do return end
 				{ _t"Character Sheet", function() self:unregisterDialog(menu) self.key:triggerVirtual("SHOW_CHARACTER_SHEET") end, key=offline and "mobile_charsheet" or nil },
 				"keybinds",
 				"language",
-				{_t"Game Options", function() self:unregisterDialog(menu) self:registerDialog(require("mod.dialogs.GameOptions").new()) end, key=offline and "game_options" or nil },
+				{_t"Game Options", function(tab) self:unregisterDialog(menu) self:registerDialog(require("mod.dialogs.GameOptions").new(tab)) end, key=(offline or core.browser) and "game_options" or nil },
 				"video",
 				"sound",
 				"save",

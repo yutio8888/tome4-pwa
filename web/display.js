@@ -56,6 +56,16 @@ class DesktopDisplay {
     return Number(this.dialog.querySelector('input[name=' + name + ']:checked').value);
   }
 
+  // The in-game settings tab and the accessible browser dialog share
+  // these controls. Leave Wasm before sending a resize back to the engine.
+  set(name, value) {
+    const option = [...this.dialog.querySelectorAll('input[name=' + name + ']')]
+      .find(input => Number(input.value) === value);
+    if (!option || option.checked) return;
+    option.checked = true;
+    queueMicrotask(() => this.change());
+  }
+
   change() {
     try {
       localStorage.setItem(this.key, JSON.stringify({quality:this.value('quality'), zoom:this.value('zoom')}));
@@ -150,8 +160,8 @@ class DesktopDisplay {
 function shaderOptions(saved) {
   const quality = [0, 1, 2].includes(saved?.quality) ? saved.quality : 1;
   const weather = [0, 1, 2].includes(saved?.weather) ? saved.weather : quality;
-  const gamma = Number.isInteger(saved?.gamma) && saved.gamma >= 60 && saved.gamma <= 180 &&
-    saved.gamma % 5 === 0 ? saved.gamma : 100;
+  // The native touch slider's +/- buttons adjust by one percent.
+  const gamma = Number.isInteger(saved?.gamma) && saved.gamma >= 60 && saved.gamma <= 180 ? saved.gamma : 100;
   return {quality, weather, gamma};
 }
 
@@ -165,6 +175,7 @@ class ShaderSettings {
     this.forcedOff = new URLSearchParams(location.search).get('shaders') === 'off';
     if (this.forcedOff) this.current.quality = 0;
     this.group = document.getElementById('display-shaders');
+    this.group.disabled = this.forcedOff;
     this.weather = document.getElementById('shader-weather');
     this.gamma = document.getElementById('shader-gamma');
     this.reload = document.getElementById('shader-reload');
@@ -177,6 +188,7 @@ class ShaderSettings {
       this.save();
     });
     document.getElementById('display-reset').addEventListener('click', () => {
+      if (this.forcedOff) return;
       this.select(shaderOptions());
       this.save();
     });
@@ -195,6 +207,21 @@ class ShaderSettings {
       weather:Number(this.weather.value), gamma:Number(this.gamma.value)};
   }
 
+  set(name, value) {
+    if (this.forcedOff) return;
+    const next = this.values();
+    next[name] = value;
+    if (shaderOptions(next)[name] !== value) return;
+    if (name === 'quality') next.weather = value;
+    this.select(next);
+    this.save();
+  }
+
+  changed(next = this.values()) {
+    return next.quality !== this.current.quality || (next.quality > 0 &&
+      (next.weather !== this.current.weather || next.gamma !== this.current.gamma));
+  }
+
   save() {
     try {
       localStorage.setItem(this.key, JSON.stringify(this.values()));
@@ -205,8 +232,7 @@ class ShaderSettings {
 
   update() {
     const next = this.values();
-    const changed = next.quality !== this.current.quality || (next.quality > 0 &&
-      (next.weather !== this.current.weather || next.gamma !== this.current.gamma));
+    const changed = this.changed(next);
     document.getElementById('shader-description').textContent = [
       '使用基础绘制。适合显卡负载过高或特效显示异常时使用。',
       '保留水面、树木和法术效果，地图和文字保持清晰。',

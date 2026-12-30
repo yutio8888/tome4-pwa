@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const {pathToFileURL} = require('node:url');
-const {root, serve, launch, deployedUrl} = require('./driver.cjs');
+const {root, serve, launch, deployedUrl, openTools:openBrowserTools} = require('./driver.cjs');
 
 async function run() {
   const file = process.argv.includes('--standalone');
@@ -69,16 +69,7 @@ async function run() {
       firstSkill:[735,168], golem:[843,168], bomb:[735,222],
       explore:[731,393], autoAttack:[845,393]
     };
-    const openTools = async () => {
-      if (await page.locator('#tool-open').isVisible()) {
-        await page.locator('#tool-open').tap();
-      } else {
-        await tap(...hud.menu);
-        assert.ok(!await page.locator('#tool-open').isVisible(), 'duplicate game menu shortcut');
-        await tap(390,123); // Web Tools follows Save, even if the hero has a companion
-      }
-      await page.waitForSelector('#tools[open]');
-    };
+    const openTools = () => openBrowserTools(page);
     const tool = async id => {
       await openTools();
       await page.locator('#' + id).tap();
@@ -96,7 +87,7 @@ async function run() {
     await ready();
     await waitLog(/mobile input active/);
     assert.deepEqual(await page.evaluate(() => [canvas.width,canvas.height]), [1266,616]);
-    assert.ok(await page.locator('#tool-open').isVisible());
+    assert.ok(!await page.locator('#tool-open').isVisible());
     await screen('01-menu');
     const openBirth = async hasSaves => {
       const start = lines.length;
@@ -459,6 +450,31 @@ async function run() {
     await screen('04-tools');
     await page.locator('#tools .close').tap();
     await page.waitForFunction(() => document.activeElement === canvas && scene === 2);
+    await tap(...hud.menu);
+    assert.ok(!await page.locator('#tool-open').isVisible(), 'duplicate game menu shortcut');
+    await tap(390,123); // Web Settings follows Save.
+    await screen('04-native');
+    await tap(380,238);
+    await page.waitForFunction(() => effects.enabled && toolsInMenu && !tools.open);
+    await tap(380,238);
+    await tap(380,93);
+    await tap(370,243);
+    await page.waitForFunction(() => shaders.values().quality === 2);
+    await tap(380,202); // Restart must never discard a live character.
+    await page.waitForFunction(() => scene === 1 && !toolsInMenu && !shaders.canReload());
+    await screen('04-must-save');
+    await tool('back');
+    await page.waitForFunction(() => toolsInMenu);
+    await tap(380,93);
+    await tap(370,193);
+    await page.waitForFunction(() => !shaders.changed() && !effects.enabled);
+    await tap(380,274); // No music installed. Add-ons must be read-only.
+    await page.waitForSelector('#addon-manager[open]');
+    assert.ok(await page.locator('#addon-locked').isVisible());
+    assert.ok(!await page.locator('#addon-select:visible:enabled').count());
+    await page.locator('#addon-manager .close').tap();
+    await onMap();
+    console.log('PASS in-game Web Settings, protected restart and read-only add-ons');
     await tap(...hud.map);
     await inspectDialog('04b-map-overview');
     await tap(...hud.skills);

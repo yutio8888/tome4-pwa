@@ -14,7 +14,7 @@ function fixture(name, stored) {
   return {name, mimeType:'application/octet-stream', buffer:zip(files, {stored, descriptor:!stored})};
 }
 
-module.exports = async function testMusic({page, url, desktop, errors, log, prompts, wait, snap, click,
+module.exports = async function testMusic({page, url, desktop, errors, log, prompts, wait, snap,
     tap, ready, tool, result, stored, select, finish, apply, restart, checkLayout}) {
   const hidden = () => page.evaluate(() => document.querySelector('#music').hidden);
   const playing = name => page.waitForFunction(cue => {
@@ -35,10 +35,14 @@ module.exports = async function testMusic({page, url, desktop, errors, log, prom
   assert.ok(await page.evaluate(() => !music.context && !effects.context &&
     !Module.FS.analyzePath('/game/tome-music.team').exists));
   if (!desktop) {
-    await click('#tool-open');
-    await snap('tools');
-    await click('#music');
-  } else await click('#music');
+    await tap(402,186); // Settings & Tools
+    await tap(382,123); // Web Settings
+    await tap(380,274); // Music
+    await page.waitForFunction(() => music.enabled && !effects.enabled && toolsInMenu);
+    await snap('web-settings');
+    await tap(735,380);
+    await page.waitForFunction(() => scene === 0);
+  } else await tool('#music');
   await playing('The saga begins.ogg');
   assert.deepEqual(errors, []);
   // Verify actual samples, two concurrent layers, continuity and looping.

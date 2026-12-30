@@ -4,6 +4,7 @@
 #include "music.h"
 #include "te4web.h"
 #include <stdbool.h>
+#include <string.h>
 #include "main.h"
 #include "renderer/compat/legacy_state_adapter.h"
 #include "renderer/compat/legacy_texture_draw.h"
@@ -35,6 +36,7 @@ int browsers_count;
 void te4_web_load(void) {}
 static int scene = -1;
 static int tools_in_menu;
+static char pending_panel[24];
 static int desktop_width, desktop_height, resize_pending;
 static double desktop_zoom;
 
@@ -67,6 +69,29 @@ static int show_display(lua_State *L)
 {
     (void)L;
     EM_ASM({ Module['onDisplayOptions']?.(); });
+    return 0;
+}
+
+/* The page owns device preferences, including pending changes that take
+ * effect on the next launch. Lua reads them when drawing an option row. */
+static int web_setting(lua_State *L)
+{
+    const char *name = luaL_checkstring(L, 1);
+    int write = !lua_isnoneornil(L, 2);
+    int value = write ? luaL_checkint(L, 2) : 0;
+    int result = EM_ASM_INT({
+        return Module['webSetting'](UTF8ToString($0), $1 ? $2 : undefined) | 0;
+    }, name, write, value);
+    lua_pushinteger(L, result);
+    return 1;
+}
+
+static int show_panel(lua_State *L)
+{
+    size_t len;
+    const char *name = luaL_checklstring(L, 1, &len);
+    if (len >= sizeof(pending_panel)) return luaL_argerror(L, 1, "Invalid browser panel");
+    memcpy(pending_panel, name, len + 1);
     return 0;
 }
 
@@ -151,6 +176,12 @@ static int set_scene(lua_State *L)
         scene = next;
         tools_in_menu = in_menu;
         EM_ASM({ Module['onScene']?.($0, $1); }, scene, tools_in_menu);
+    }
+    /* Closing a Lua dialog can return to the boot menu or uncover a live
+     * character. Publish that distinction before opening a page dialog. */
+    if (pending_panel[0]) {
+        EM_ASM({ Module['onWebPanel'](UTF8ToString($0)); }, pending_panel);
+        pending_panel[0] = 0;
     }
     /* A UI-only zoom can be waiting behind a dialog even when the canvas
      * dimensions are already correct. Notify the page only at transitions. */
@@ -316,6 +347,7 @@ void te4_web_init(lua_State *L)
 {
     static const luaL_Reg browser[] = {
         {"setScene", set_scene}, {"textFocus", text_focus},
+        {"webSetting", web_setting}, {"showPanel", show_panel},
         {"displaySize", display_size}, {"showDisplayOptions", show_display},
         {"drawShaderLayer", draw_shader_layer},
         {"padTile", pad_tile},
@@ -323,6 +355,7 @@ void te4_web_init(lua_State *L)
         {"loadedAddons", loaded_addons}, {NULL, NULL}
     };
     scene = -1;
+    pending_panel[0] = 0;
     luaL_register(L, "core.browser", browser);
     register_builtin_pairs(L);
     te4_web_register_save_clone(L);

@@ -1,4 +1,5 @@
 'use strict';
+const {clickTool} = require('./driver.cjs');
 
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -79,9 +80,9 @@ module.exports = async function testSeams({page, log, snap, wait, click, select,
   const failures = [];
   for (const [i,ui] of [100,100,100,125,150].entries()) {
     if (ui !== 100) {
-      await page.setViewportSize({width:1280*ui/100, height:800*ui/100+48});
+      await page.setViewportSize({width:1280*ui/100, height:800*ui/100});
       await page.waitForFunction(n => canvas.width === 1280*n/100, ui);
-      await click('#display-button');
+      await clickTool(page, 'display-button');
       await click('input[name="zoom"][value="'+ui+'"]');
       await wait(420);
       await key('Escape');

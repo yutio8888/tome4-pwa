@@ -6,7 +6,7 @@ const {strict: assert} = require('node:assert');
 const fs = require('node:fs');
 const path = require('node:path');
 const {pathToFileURL} = require('node:url');
-const {root, serve, launch, deployedUrl} = require('./driver.cjs');
+const {root, serve, launch, deployedUrl, clickTool, openTools} = require('./driver.cjs');
 
 const browserName = process.argv[2] || 'chromium';
 const suffix = process.argv.includes('--unicode') ? '暮色中的白桦林' : '';
@@ -43,7 +43,7 @@ async function run() {
     const start = performance.now();
     browser = await launch(browserName);
     const freshProfile = async () => {
-      const context = await browser.newContext({viewport:{width:1280,height:848}, acceptDownloads:true});
+      const context = await browser.newContext({viewport:{width:1280,height:800}, acceptDownloads:true});
       await context.route('**/*', route => {
         const request = route.request().url();
         if (request.startsWith(url) || request.startsWith('blob:') || request.startsWith('data:')) {
@@ -177,7 +177,7 @@ async function run() {
     await page.waitForFunction(() => scene === 1);
     await key('Escape');
     await page.waitForFunction(() => scene === 2);
-    await page.locator('#help').click();
+    await clickTool(page, 'help');
     assert.ok(await page.locator('#guide').isVisible());
     const dialogIndex = lines.length;
     await key('ArrowRight');
@@ -239,11 +239,13 @@ async function run() {
     const saveStart = performance.now();
     await key('Control+s');
     if (recovery) {
+      await page.waitForSelector('#tool-open.failure');
+      await openTools(page);
       await page.waitForSelector('#retry:visible');
       assert.equal(await page.locator('#state').innerText(), '写入失败');
       assert.ok(await page.evaluate(() => saves.pending && !saves.lastSave));
       assert.deepEqual(await history(), [], 'failed primary write rotated history');
-      await page.locator('#files').click();
+      await clickTool(page, 'files');
       assert.ok(await page.locator('#storage-warning').isVisible());
       assert.ok(await page.locator('#export').isEnabled());
       const event = page.waitForEvent('download');
@@ -252,7 +254,7 @@ async function run() {
       await page.waitForFunction(() => !transferring);
       await screen('04a-storage-full');
       await key('Escape');
-      await page.locator('#retry').click();
+      await clickTool(page, 'retry');
     }
     await saved();
     await waitLog(/checked validity of type\s+game\s+.*all fine/);
@@ -286,10 +288,10 @@ async function run() {
     await wait(520);
     await screen('07-reloaded');
     await step(reverse);
-    await page.locator('#save').click();
+    await clickTool(page, 'save');
     await saved();
 
-    await page.locator('#files').click();
+    await clickTool(page, 'files');
     assert.ok(!await page.locator('#import').isVisible());
     if (recovery) {
       assert.equal((await history()).length, 2);
@@ -320,7 +322,7 @@ async function run() {
     await freshProfile();
     await page.goto(url + '?debug=1');
     await boot();
-    await page.locator('#files').click();
+    await clickTool(page, 'files');
     assert.ok(await page.locator('#import').isVisible());
     assert.ok(await page.locator('#export').isDisabled());
     if (recovery) {
@@ -349,7 +351,7 @@ async function run() {
       });
       await page.reload();
       await boot();
-      await page.locator('#files').click();
+      await clickTool(page, 'files');
       await page.waitForSelector('#history-list > div:nth-child(2) [data-restore]');
       assert.deepEqual((await history()).map(x => x.id), ids);
       await screen('07b-recover');
@@ -407,7 +409,7 @@ async function run() {
       for (let i = 0; i < 4; ++i) await key('ArrowDown');
       await travel('Shift+Comma', 'town-derth');
       await screen('09a-derth');
-      await page.locator('#files').click();
+      await clickTool(page, 'files');
       const download = page.waitForEvent('download');
       await page.locator('#export').click();
       await (await download).saveAs(path.join(out, 'derth.te4web'));
@@ -452,7 +454,7 @@ async function run() {
       // A user must opt in. Cache cleanup must not touch other caches on this origin.
       await page.evaluate(() => caches.open('unrelated-cache').then(() => true));
       assert.ok(await page.evaluate(async () => !(await navigator.serviceWorker.getRegistration())));
-      await page.locator('#files').click();
+      await clickTool(page, 'files');
       // The worker fetches the shell over the network, including the Wasm
       // binary. A previously cached pack should be verified and reused.
       const downloaded = [];
@@ -495,7 +497,7 @@ async function run() {
       await wait(650);
       await step(forward);
       await step(reverse);
-      await page.locator('#save').click();
+      await clickTool(page, 'save');
       await saved(['zone-wilderness.teaz']);
       await screen('14-offline-play');
       const savedCopies = await history();
@@ -525,7 +527,7 @@ async function run() {
         assert.ok(primary.length > 5000 && primary.equals(latest));
         assert.ok(primary.includes(Buffer.from('zone-wilderness.teaz')));
         console.log(browserName, 'PASS • offline startup failed, exported matching saves and backups');
-      } else await page.locator('#files').click();
+      } else await clickTool(page, 'files');
       await page.evaluate(async () => {
         const name = (await caches.keys()).find(name => name.includes(':pack:'));
         window.openPack = await caches.open(name);
@@ -561,7 +563,7 @@ async function run() {
         };
       });
       const failing = lines.length;
-      await page.locator('#save').click();
+      await clickTool(page, 'save');
       await waitLog(/\[SAVEFILE PIPE\] Save failed after retry; preserving previous save:.*\bgame$/, failing);
       assert.equal(lines.slice(failing).filter(line =>
         /\[SAVEFILE\] checked validity of type\s+game\s+=> path not found/.test(line)).length, 2,

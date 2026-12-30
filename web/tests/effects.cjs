@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 const assert = require('node:assert/strict');
-const {root, serve, launch} = require('./driver.cjs');
+const {root, serve, launch, clickTool} = require('./driver.cjs');
 const path = require('node:path');
 const {pathToFileURL} = require('node:url');
 const name = process.argv[2] || 'chromium';
@@ -31,10 +31,10 @@ async function run() {
     });
     await page.goto(url + '?debug=1');
     const sound = page.locator('#sound');
-    await page.waitForSelector('#sound:enabled');
+    await page.waitForSelector('#sound:enabled', {state:'attached'});
     assert.equal(await sound.getAttribute('aria-pressed'), 'false');
     assert.ok(await page.evaluate(() => !effects.context));
-    await sound.click();
+    await clickTool(page, 'sound');
     await page.waitForFunction(() => effects.cache.size || sound.disabled, null, {timeout:12000});
     assert.deepEqual(errors, []);
     await page.waitForFunction(() => !effects.pending);
@@ -73,13 +73,13 @@ async function run() {
     assert.equal(played[0], 'actions/coins');
     assert.match(played[1], /^actions\/punch[1-4]$/);
     assert.equal(played[2], 'talents/chop');
-    await sound.click();
+    await clickTool(page, 'sound');
     assert.ok(await page.evaluate(async () =>
       !effects.enabled && !effects.active.size && !effects.ambient.size && !await effects.play('actions/wear')));
     assert.equal(await page.evaluate(() => document.activeElement.id), 'canvas');
-    await sound.click();
+    await clickTool(page, 'sound');
     await page.waitForFunction(() => effects.context.state === 'running' && !effects.pending);
-    await sound.click();
+    await clickTool(page, 'sound');
     assert.deepEqual(errors, []);
     console.log(name, fallback ? 'decoder blocked' : 'synthesized', 'sound PASS •', count, 'effects rendered, variants, mute, resume');
   } finally {

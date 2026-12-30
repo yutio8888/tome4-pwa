@@ -19,27 +19,25 @@ const tools = byId('tools');
 const toolOpen = byId('tool-open');
 const header = document.querySelector('header');
 document.body.classList.toggle('touch', touch);
+toolOpen.onclick = showTools;
+// Release the modal before the action opens a second dialog or the IME.
+header.addEventListener('click', event => {
+  if (tools.open && event.target.closest('button:enabled')) tools.close();
+}, true);
 if (touch) {
-  // Share the desktop controls (and their enabled states) with the touch dialog.
-  tools.append(header);
-  toolOpen.hidden = false;
-  toolOpen.onclick = showTools;
-  // Release the modal before the action opens a second dialog or the IME.
-  header.addEventListener('click', event => {
-    if (event.target.closest('button:enabled')) tools.close();
-  }, true);
   byId('back').hidden = false;
   byId('help').title = '触控操作指南';
   byId('help').querySelector('span').textContent = '操作';
 }
 // Establish one stable touch layout at boot. Reflowing Lua dialogs while
 // the soft keyboard opens or the browser's address bar moves loses focus.
-const landscapeHeight = Math.max(1, Math.min(innerWidth, innerHeight) - (touch ? 0 : header.offsetHeight));
+const landscapeHeight = Math.max(1, Math.min(innerWidth, innerHeight));
 const ratio = Math.max(innerWidth, innerHeight) / landscapeHeight;
 const touchWidth = 2 * Math.round(308 * Math.max(1.625, Math.min(2.25, ratio)));
 const touchScale = Math.max(1, Math.min(1.55, 616 / landscapeHeight));
 let running = false, scene = -1, transferring = false, ended = false;
 let toolsInMenu = false;
+let settingsRevision = 0;
 let cleanExit = false, startupRecovery = false;
 let noticeTimer, shownSave, shownFailure;
 const desktop = touch ? null : new DesktopDisplay(frame, canvas, (w, h, zoom) => {
@@ -49,15 +47,39 @@ const shaders = new ShaderSettings(() => running && scene === 0 && addons.reache
   !addons.busy && !automatic.busy && !saves.pending && !saves.failure && !saves.aborted);
 if (touch) {
   byId('display-button').hidden = false;
+  byId('display-reset').hidden = shaders.forcedOff;
   byId('display-button').onclick = () => byId('display-options').showModal();
 }
 
 function showTools() {
-  if (touch && !document.querySelector('dialog[open]')) tools.showModal();
+  if (!document.querySelector('dialog[open]')) tools.showModal();
 }
 
-function notifyTouch(text, duration) {
-  if (!touch || !running) return;
+// A keyboard fallback also works while the normal game menu is unavailable.
+let relayControlRelease = false;
+document.addEventListener('keydown', event => {
+  if (!event.ctrlKey || event.altKey || event.metaKey || event.shiftKey || event.code !== 'Comma' ||
+      event.isComposing || event.keyCode === 229 || ime.classList.contains('composing')) return;
+  if (event.target !== ime && event.target !== canvas && !tools.open) return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  if (event.repeat) return;
+  if (tools.open) tools.close();
+  else {
+    relayControlRelease = event.target === canvas;
+    showTools();
+  }
+}, true);
+// SDL saw Control go down on the canvas. Once focus moves to the modal it
+// will miss the matching keyup and treat the next action as Ctrl + key.
+document.addEventListener('keyup', event => {
+  if (!relayControlRelease || event.key !== 'Control') return;
+  relayControlRelease = false;
+  if (event.target !== canvas) canvas.dispatchEvent(new KeyboardEvent('keyup', event));
+}, true);
+
+function notifyPlayer(text, duration) {
+  if (!running) return;
   const notice = byId('notice');
   clearTimeout(noticeTimer);
   notice.textContent = text;
@@ -66,7 +88,7 @@ function notifyTouch(text, duration) {
 }
 
 const offlineState = byId('offline-state');
-offlineState.addEventListener('te4-update', () => notifyTouch(offlineState.dataset.updateReady, 6500));
+offlineState.addEventListener('te4-update', () => notifyPlayer(offlineState.dataset.updateReady, 6500));
 
 function endSession(reason, error) {
   if (ended || panel.dataset.failed) return;
@@ -300,11 +322,11 @@ byId('full').hidden = !document.fullscreenEnabled;
 const displayFull = matchMedia('(display-mode: fullscreen)');
 let hideFullTools;
 function syncFullscreen() {
+  ++settingsRevision;
   const pageFull = !!document.fullscreenElement;
   if (desktop) {
     const full = pageFull || displayFull.matches;
     const strip = byId('full-tools');
-    document.body.classList.toggle('desktop-full', full);
     strip.hidden = !full;
     byId('exit-full').hidden = !pageFull;
     byId('exit-hint').hidden = pageFull;
@@ -382,21 +404,31 @@ if (desktop) {
     }, true);
   }
 }
-byId('full').onclick = async () => {
+async function toggleFullscreen() {
   try {
     if (document.fullscreenElement) await document.exitFullscreen();
+    else if (desktop && displayFull.matches) notifyPlayer('请按 F11 退出浏览器全屏。', 3000);
     else if (touch) await document.documentElement.requestFullscreen();
     else await frame.requestFullscreen({keyboardLock:'browser'});
   } catch (error) {
+    // Some engines no longer have a user gesture when SDL handles a tap.
+    // Offer a direct button the player can press without leaving the game.
+    showTools();
+    byId('full').focus();
     console.warn('Fullscreen unavailable', error);
   }
   focusGame();
-};
+}
+byId('full').onclick = toggleFullscreen;
 byId('exit-full').onclick = () => document.exitFullscreen();
 document.addEventListener('fullscreenchange', syncFullscreen);
 
 for (const dialog of document.querySelectorAll('dialog')) {
-  dialog.addEventListener('close', focusGame);
+  dialog.addEventListener('close', () => {
+    // Ctrl+, can change settings while the game's tab is still open.
+    if (dialog === tools || dialog === byId('display-options')) ++settingsRevision;
+    focusGame();
+  });
   dialog.addEventListener('click', event => {
     if (event.target !== dialog || (dialog === addons.dialog && addons.busy)) return;
     const box = dialog.getBoundingClientRect();
@@ -425,18 +457,19 @@ function soundState() {
   const previousTitle = musicButton.title;
   musicButton.title = music.error || (!globalThis.AudioContext ? '浏览器无法播放音乐' :
     !music.enabled ? '开启背景音乐' : music.wanted.size ? '关闭背景音乐' : '音乐已开启，当前场景暂无匹配曲目');
-  if (music.error && previousTitle !== music.error && !shownFailure) notifyTouch(music.error, 4500);
+  if (music.error && previousTitle !== music.error && !shownFailure) notifyPlayer(music.error, 4500);
   musicButton.classList.toggle('error', !!music.error);
   musicButton.setAttribute('aria-pressed', String(music.enabled));
 }
 musicButton.onclick = () => {
   if (music.enabled) music.disable();
   else music.enable().then(() => {
-    if (music.enabled && !music.wanted.size && !shownFailure) notifyTouch(musicButton.title, 3000);
+    if (music.enabled && !music.wanted.size && !shownFailure) notifyPlayer(musicButton.title, 3000);
   }).catch(error => {
     console.warn('Music unavailable', error);
     music.disable();
     music.error = '无法开启背景音乐，请点击重试';
+    ++settingsRevision;
     soundState();
   });
   focusGame();
@@ -447,6 +480,8 @@ sound.onclick = () => {
     console.warn('Audio unavailable', error);
     effects.disable();
     soundSupported = false;
+    ++settingsRevision;
+    notifyPlayer('浏览器无法开启音效。', 3000);
     soundState();
   });
   soundState();
@@ -462,19 +497,87 @@ for (const event of ['pointerdown', 'keydown']) canvas.addEventListener(event, (
   if (music.enabled) music.visibility();
 });
 
+// Numeric values form the small shared interface for the Lua settings tab.
+// Validate against the existing controls. Never let an add-on select a DOM
+// element or invoke an arbitrary method through this interface.
+function webSetting(key, value) {
+  const write = value !== undefined;
+  switch (key) {
+    case 'revision': return settingsRevision;
+    case 'quality': case 'zoom':
+      if (!desktop) return -1;
+      if (write) desktop.set(key, value);
+      return desktop.value(key);
+    case 'width': return canvas.width;
+    case 'height': return canvas.height;
+    case 'shaders': case 'weather': case 'gamma': {
+      const option = key === 'shaders' ? 'quality' : key;
+      if (write) shaders.set(option, value);
+      return shaders.values()[option];
+    }
+    case 'locked': return shaders.forcedOff;
+    case 'changed': return shaders.failed ? -1 : +shaders.changed();
+    case 'reset':
+      if (write) {
+        desktop?.set('quality', 100);
+        desktop?.set('zoom', 100);
+        if (!shaders.forcedOff) {
+          shaders.select(shaderOptions());
+          shaders.save();
+        }
+      }
+      return 0;
+    case 'sound': case 'music': {
+      const button = key === 'sound' ? sound : musicButton;
+      const player = key === 'sound' ? effects : music;
+      if (button.hidden) return -1;
+      if (button.disabled) return -2;
+      if (write && !!value !== player.enabled) button.click();
+      return +player.enabled;
+    }
+    case 'fullscreen':
+      if (!document.fullscreenEnabled && !displayFull.matches) return -1;
+      if (write) queueMicrotask(toggleFullscreen);
+      return +(!!document.fullscreenElement || displayFull.matches);
+    case 'install': return !byId('install').hidden;
+    case 'offline': return !byId('offline').hidden || !byId('updates').hidden;
+    default: return -1;
+  }
+}
+
+function openWebPanel(name) {
+  if (!running || ended || transferring || document.querySelector('dialog[open]')) return;
+  if (name === 'restart') {
+    shaders.update();
+    // Recheck the idle main menu, save queue and add-on transactions.
+    if (!shaders.reload.hidden) shaders.reload.click();
+    else notifyPlayer('请先保存并回到主菜单，等待写入完成后再重启。', 4000);
+    return;
+  }
+  if (name === 'tools') return showTools();
+  if (name === 'offline') {
+    byId('files').click();
+    const section = byId('updates').hidden ? byId('offline') : byId('updates');
+    if (!section.hidden) section.scrollIntoView({block:'start'});
+    return;
+  }
+  if (['files', 'addons', 'install', 'help'].includes(name) && !byId(name).hidden)
+    byId(name).click();
+}
+
 function controls() {
   if (byId('display-options').open) shaders.update();
   soundState();
   addons.controls();
-  if (touch) {
-    // The HUD has its own menu entry. Other screens still need Back and Input.
-    const failure = !!saves.failure;
-    toolOpen.hidden = running && (scene === 2 || toolsInMenu) && !failure;
-    toolOpen.classList.toggle('tab', running && scene === 1 && !failure);
-    toolOpen.classList.toggle('failure', failure);
-    toolOpen.querySelector('span').textContent = failure ? '写入失败' : '网页工具';
-    toolOpen.setAttribute('aria-label', failure ? '写入失败，打开网页工具重试' : '网页工具');
-  }
+  // Safe startup, failed writes and mobile text input must stay accessible
+  // even if there is no Lua menu. Neither playing nor the title needs a bar.
+  const failure = !!saves.failure;
+  const tab = touch && running && scene === 1 && !toolsInMenu && !failure;
+  toolOpen.hidden = !failure && !tab && !ended;
+  toolOpen.classList.toggle('tab', tab);
+  toolOpen.classList.toggle('failure', failure);
+  toolOpen.querySelector('span').textContent = failure ? '写入失败' : '快捷工具';
+  toolOpen.setAttribute('aria-label', failure ? '写入失败，打开快捷工具重试' : '快捷工具');
   byId('back').disabled = byId('full-menu').disabled = !running || transferring;
   byId('refresh').disabled = saves.pending || transferring;
   byId('save').disabled = !running || scene !== 2 || saves.saving || transferring;
@@ -506,10 +609,10 @@ const saves = new LocalSaves(state => {
     statusLabel.className = state.failure ? 'failure' : saving ? 'pending' : '';
     byId('retry').hidden = !state.failure;
     byId('storage-warning').hidden = !state.failure;
-    if (state.failure && !shownFailure) notifyTouch('存档写入失败，请备份角色并重试。', 6000);
+    if (state.failure && !shownFailure) notifyPlayer('存档写入失败，请备份角色并重试。', 6000);
     if (shownFailure && !state.failure) byId('notice').hidden = true;
     if (state.lastSave && state.lastSave !== shownSave && !state.failure && !saving) {
-      notifyTouch(statusLabel.textContent, 2000);
+      notifyPlayer(statusLabel.textContent, 2000);
     }
     shownFailure = !!state.failure;
     shownSave = state.lastSave;
@@ -833,7 +936,7 @@ async function start() {
   document.body.classList.add('playing');
   saves.update(saves);
   panel.hidden = true;
-  if (offlineState.dataset.updateReady) notifyTouch(offlineState.dataset.updateReady, 6500);
+  if (offlineState.dataset.updateReady) notifyPlayer(offlineState.dataset.updateReady, 6500);
   focusGame();
 }
 
@@ -861,6 +964,8 @@ var Module = {
     if (module === 'boot') queueMicrotask(() => addons.controls());
   },
   onTools() { queueMicrotask(showTools); },
+  webSetting,
+  onWebPanel(name) { queueMicrotask(() => openWebPanel(name)); },
   onDisplayOptions() { if (desktop) queueMicrotask(() => desktop.open()); },
   onDisplayPending(waiting) {
     if (!desktop) return;

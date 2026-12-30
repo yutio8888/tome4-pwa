@@ -12,46 +12,49 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header>
-    <div id="brand"><img src="crest.png" width="32" height="32" alt=""><strong>ToME4</strong><span>OPEN ART</span></div>
-    <div id="state" role="status">准备启动</div>
-    <button id="retry" hidden>重试</button>
-    <nav aria-label="游戏工具">
-      <button id="type" title="显示输入键盘" aria-label="显示输入键盘" hidden>
-        <svg viewBox="0 0 24 24"><path d="M5 20 4 16 16 4 20 8 8 20 Z M14 6 18 10 M12 20H21"/></svg><span>输入</span>
-      </button>
-      <button id="back" title="返回 (Esc)" aria-label="返回或关闭游戏窗口" hidden disabled>
-        <svg viewBox="0 0 24 24"><path d="M10 5 3 11 10 17 M4 11H15Q21 11 21 17V19"/></svg><span>返回</span>
-      </button>
-      <button id="save" title="保存游戏 (Ctrl+S)" aria-label="保存游戏" disabled>
-        <svg viewBox="0 0 24 24"><path d="M4 3h12l5 5v13H3V3h1m3 0v6h9V3M7 21v-8h10v8"/></svg><span>保存</span>
-      </button>
-      <button id="files" title="备份与恢复" aria-label="备份与恢复" disabled>
-        <svg viewBox="0 0 24 24"><path d="M2 4h20v5H2zM4 9v11h16V9m-11 4h6"/></svg><span>存档</span>
-      </button>
-      <button id="addons" title="插件、DLC、图形包与音乐包" aria-label="插件、DLC、图形包与音乐包" aria-controls="addon-manager" aria-haspopup="dialog" disabled>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h5a3 3 0 1 1 6 0h5v5a3 3 0 1 0 0 6v5h-5a3 3 0 1 0-6 0H4v-5a3 3 0 1 0 0-6z"/></svg><span>扩展</span>
-      </button>
-      <button id="sound" title="开启音效" aria-label="游戏音效" aria-pressed="false" disabled>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9H7L13 4V20L7 15H3Z"/><path class="off" d="M17 10L21 14M21 10L17 14"/><path class="on" d="M16 9Q19 12 16 15M19 6Q25 12 19 18"/></svg><span>音效</span>
-      </button>
-      <button id="music" title="开启音乐" aria-label="背景音乐" aria-pressed="false" hidden disabled>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l12-3v13M9 10l12-3"/><ellipse cx="6" cy="18" rx="3" ry="2.5"/><ellipse cx="18" cy="16" rx="3" ry="2.5"/></svg><span>音乐</span>
-      </button>
-      <button id="install" title="安装到桌面或主屏幕" aria-label="安装到桌面或主屏幕" hidden>
-        <svg viewBox="0 0 24 24"><path d="M12 3v11m-5-5 5 5 5-5M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></svg><span>安装</span>
-      </button>
-      <button id="display-button" title="画面设置" aria-label="画面设置" aria-controls="display-options" aria-haspopup="dialog" hidden>
-        <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8m-4-4v4M6 8h4m-4 3h8"/></svg><span>画面</span>
-      </button>
-      <button id="help" title="操作指南" aria-label="操作指南">
-        <svg viewBox="0 0 24 24"><rect x="1.5" y="5" width="21" height="14" rx="2"/><path d="M5 9h.2m4.4 0h.2m4.4 0h.2m4.4 0h.2M5 12h.2m4.4 0h.2m4.4 0h.2m4.4 0h.2M8 15h8"/></svg><span>按键</span>
-      </button>
-      <button id="full" title="全屏" aria-label="全屏">
-        <svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg><span>全屏</span>
-      </button>
-    </nav>
-  </header>
+  <dialog id="tools" aria-labelledby="tools-title">
+    <form method="dialog"><button aria-label="关闭" class="close">×</button></form>
+    <h2 id="tools-title"><img src="crest.png" width="28" height="28" alt="">快捷工具</h2>
+    <header>
+      <div id="state" role="status">准备启动</div>
+      <button id="retry" hidden>重试</button>
+      <nav aria-label="游戏工具">
+        <button id="type" title="显示输入键盘" aria-label="显示输入键盘" hidden>
+          <svg viewBox="0 0 24 24"><path d="M5 20 4 16 16 4 20 8 8 20 Z M14 6 18 10 M12 20H21"/></svg><span>输入</span>
+        </button>
+        <button id="back" title="返回 (Esc)" aria-label="返回或关闭游戏窗口" hidden disabled>
+          <svg viewBox="0 0 24 24"><path d="M10 5 3 11 10 17 M4 11H15Q21 11 21 17V19"/></svg><span>返回</span>
+        </button>
+        <button id="save" title="保存游戏 (Ctrl+S)" aria-label="保存游戏" disabled>
+          <svg viewBox="0 0 24 24"><path d="M4 3h12l5 5v13H3V3h1m3 0v6h9V3M7 21v-8h10v8"/></svg><span>保存</span>
+        </button>
+        <button id="files" title="备份与恢复" aria-label="备份与恢复" disabled>
+          <svg viewBox="0 0 24 24"><path d="M2 4h20v5H2zM4 9v11h16V9m-11 4h6"/></svg><span>存档</span>
+        </button>
+        <button id="addons" title="插件、DLC、图形包与音乐包" aria-label="插件、DLC、图形包与音乐包" aria-controls="addon-manager" aria-haspopup="dialog" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h5a3 3 0 1 1 6 0h5v5a3 3 0 1 0 0 6v5h-5a3 3 0 1 0-6 0H4v-5a3 3 0 1 0 0-6z"/></svg><span>扩展</span>
+        </button>
+        <button id="sound" title="开启音效" aria-label="游戏音效" aria-pressed="false" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9H7L13 4V20L7 15H3Z"/><path class="off" d="M17 10L21 14M21 10L17 14"/><path class="on" d="M16 9Q19 12 16 15M19 6Q25 12 19 18"/></svg><span>音效</span>
+        </button>
+        <button id="music" title="开启音乐" aria-label="背景音乐" aria-pressed="false" hidden disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l12-3v13M9 10l12-3"/><ellipse cx="6" cy="18" rx="3" ry="2.5"/><ellipse cx="18" cy="16" rx="3" ry="2.5"/></svg><span>音乐</span>
+        </button>
+        <button id="install" title="安装到桌面或主屏幕" aria-label="安装到桌面或主屏幕" hidden>
+          <svg viewBox="0 0 24 24"><path d="M12 3v11m-5-5 5 5 5-5M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></svg><span>安装</span>
+        </button>
+        <button id="display-button" title="画面设置" aria-label="画面设置" aria-controls="display-options" aria-haspopup="dialog" hidden>
+          <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8m-4-4v4M6 8h4m-4 3h8"/></svg><span>画面</span>
+        </button>
+        <button id="help" title="操作指南" aria-label="操作指南">
+          <svg viewBox="0 0 24 24"><rect x="1.5" y="5" width="21" height="14" rx="2"/><path d="M5 9h.2m4.4 0h.2m4.4 0h.2m4.4 0h.2M5 12h.2m4.4 0h.2m4.4 0h.2m4.4 0h.2M8 15h8"/></svg><span>按键</span>
+        </button>
+        <button id="full" title="全屏" aria-label="全屏">
+          <svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg><span>全屏</span>
+        </button>
+      </nav>
+    </header>
+  </dialog>
   <main>
     <div id="rotate">
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M17 3h-5q-6 0-6 5M14 1l3 2-3 3M18 16v.1"/></svg>
@@ -110,7 +113,7 @@
             <option value="2">原生分辨率</option>
           </select>
           <label for="shader-gamma">亮度 <output id="gamma-value" for="shader-gamma"></output></label>
-          <input id="shader-gamma" type="range" min="60" max="180" step="5" value="100">
+          <input id="shader-gamma" type="range" min="60" max="180" step="1" value="100">
         </div>
         <p id="shader-note" role="status"></p>
       </fieldset>
@@ -133,16 +136,11 @@
         <button id="rescue" hidden>备份本地存档</button>
       </div>
     </section>
-    <button id="tool-open" aria-label="网页工具" aria-haspopup="dialog" aria-controls="tools" hidden>
-      <span>网页工具</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg>
+    <button id="tool-open" aria-label="快捷工具" aria-haspopup="dialog" aria-controls="tools" hidden>
+      <span>快捷工具</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg>
     </button>
     <div id="notice" role="status" hidden></div>
   </main>
-
-  <dialog id="tools" aria-labelledby="tools-title">
-    <form method="dialog"><button aria-label="关闭" class="close">×</button></form>
-    <h2 id="tools-title">网页工具</h2>
-  </dialog>
 
   <dialog id="guide" aria-labelledby="guide-title">
     <form method="dialog"><button aria-label="关闭" class="close">×</button></form>
@@ -160,7 +158,8 @@
       <div><dt>确认</dt><dd><kbd>Enter</kbd></dd></div>
       <div><dt>菜单 / 返回</dt><dd><kbd>Esc</kbd> 或 <kbd>F9</kbd></dd></div>
       <div><dt>切换浏览器全屏</dt><dd><kbd>F11</kbd></dd></div>
-      <div><dt>分辨率与界面大小</dt><dd>顶部工具栏的“画面”</dd></div>
+      <div><dt>画面和声音</dt><dd>游戏菜单 → 网页设置</dd></div>
+      <div><dt>快捷工具</dt><dd><kbd>Ctrl</kbd> + <kbd>,</kbd></dd></div>
       <div><dt>保存游戏</dt><dd><kbd>Ctrl</kbd> + <kbd>S</kbd></dd></div>
     </dl>
     <div class="touch-guide">
@@ -173,13 +172,13 @@
         <div><dt>探索和休息</dt><dd>底部“探索”“休息”</dd></div>
         <div><dt>使用技能</dt><dd>点技能，选目标后点“施放”</dd></div>
         <div><dt>背包和技能</dt><dd>右上“包”“技”</dd></div>
-        <div><dt>网页工具</dt><dd>右上“菜单” → “网页工具”</dd></div>
-        <div><dt>关闭窗口</dt><dd>点“关闭”或用网页工具里的“返回”</dd></div>
+        <div><dt>画面和声音</dt><dd>右上“菜单” → “网页设置”</dd></div>
+        <div><dt>关闭窗口</dt><dd>点“关闭”或用快捷工具里的“返回”</dd></div>
       </dl>
-      <p>在主菜单点“网页工具”。建角或打开窗口时，点画面上沿的小箭头也能打开工具。选中姓名栏后，可以点工具里的“输入”唤起键盘。</p>
+      <p>主菜单中点“设置与管理”。建角或打开窗口时，点画面上沿的小箭头也能打开工具。选中姓名栏后，可以点工具里的“输入”唤起键盘。</p>
     </div>
       <p>网页版自带 Open Art 图块，支持本地单机游玩。默认使用合成音效，不含原版图片、音频或字体。</p>
-      <p>在主菜单打开「扩展」，可导入本地插件、DLC、原版图形、音乐或音效。从 tome.team 提取音效，从 tome-music.team 导入背景音乐。重启后分别点「音效」和「音乐」开启。</p>
+      <p>主菜单中选「设置与管理 → 扩展管理」，可导入本地插件、DLC、原版图形、音乐或音效。从 tome.team 提取音效，从 tome-music.team 导入背景音乐。重启后在「网页设置」中分别开启音效和音乐。</p>
     <footer><a href="OPEN-ART-CREDITS.txt" target="_blank" rel="noopener">美术署名</a>
       <a href="OPEN-ART-LICENSE.txt" target="_blank" rel="noopener">图块许可</a>
       <a href="COPYING-MEDIA.txt" target="_blank" rel="noopener">界面与字体许可</a>
@@ -197,7 +196,7 @@
     <button id="install-now" hidden>安装 ToME4</button>
     <section>
       <h3>离线游玩</h3>
-      <p>从桌面图标打开游戏，在“存档”中选择“下载离线包”。显示“离线包已就绪”后即可断网重开。</p>
+      <p>从桌面图标打开游戏，进入“设置与管理 → 离线与更新”，选择“下载离线包”。显示“离线包已就绪”后即可断网重开。</p>
       <p id="install-backup">已有角色请先下载备份。若新窗口中没有原进度，可以在主菜单导入备份。</p>
     </section>
   </dialog>
@@ -231,8 +230,8 @@
       <ul id="addon-list" aria-label="已安装的扩展"></ul>
       <p id="addon-instructions">可多选 <b>.teaa</b> 插件、<b>.teaac</b> DLC、<b>.team</b> 游戏包和 <b>.teae</b> 引擎包，无需解压。启用上限共 2 GiB。</p>
       <p>从原版安装目录的 <b>game/modules</b> 选择文件，支持带 1.7.6 版本号的文件名。</p>
-      <p><b>tome.team</b> 或 <b>tome-1.7.6.team</b> 提供游戏音效。重启后点「音效」开启，缺少的声音自动用合成音效补齐。</p>
-      <p><b>tome-music.team</b> 只提供背景音乐。重启后点「音乐」开启。</p>
+      <p><b>tome.team</b> 或 <b>tome-1.7.6.team</b> 提供游戏音效。重启后点「网页设置 → 音效」开启，缺少的声音自动用合成音效补齐。</p>
+      <p><b>tome-music.team</b> 只提供背景音乐。重启后点「网页设置 → 背景音乐」开启。</p>
       <p><b>tome-gfx.team</b> 启用原版贴图，停用后恢复 Open Art。</p>
       <p>如需原版按钮音效，可再从 <b>game/engines</b> 选择 <b>te4.teae</b> 或 <b>te4-1.7.6.teae</b>。</p>
       <p>只保存在当前浏览器，角色备份不含扩展。请保留原文件，大包需额外空间和内存。</p>

@@ -7,34 +7,37 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const {execFileSync} = require('node:child_process');
-const {root, serveStatic, deployedUrl, launchPersistent} = require('./driver.cjs');
+const {root, serveStatic, deployedUrl, launchPersistent, openTools} = require('./driver.cjs');
 
 async function checkTools(page) {
   const original = page.viewportSize();
   assert.ok(!await page.locator('header').isVisible());
-  await page.locator('#tool-open').tap();
+  await openTools(page);
   await page.waitForSelector('#tools[open]');
   for (const width of [320, 371, 390, 400, 447, 501, 601, 721, 884, 1024]) {
-    await page.setViewportSize({width, height:width >= 501 ? 320 : 800});
+    await page.setViewportSize({width, height:width >= 447 ? 320 : 800});
     const fits = await page.evaluate(()=>{
       const dialog = document.querySelector('#tools');
       const state = dialog.querySelector('#state');
       const type = dialog.querySelector('#type'), retry = dialog.querySelector('#retry');
-      const saved = [state.textContent, type.hidden, retry.hidden];
+      const music = dialog.querySelector('#music'), close = dialog.querySelector('.close');
+      const saved = [state.textContent, type.hidden, retry.hidden, music.hidden];
       try {
-        for (const editing of [false,true]) {
+        for (const withMusic of [false,true]) for (const editing of [false,true]) {
+          music.hidden = !withMusic;
           type.hidden = !editing;
           for (const failure of [false,true]) {
             retry.hidden = !failure;
             state.textContent = failure ? '写入失败' : '已保存 20:08:39';
             const items = [...dialog.querySelectorAll('button:not([hidden])')];
             if (dialog.scrollWidth > dialog.clientWidth || dialog.scrollHeight > dialog.clientHeight ||
+                (failure && retry.getBoundingClientRect().top < close.getBoundingClientRect().bottom) ||
                 items.some(b => b.clientWidth < 42 || b.clientHeight < 38 || b.scrollWidth > b.clientWidth) ||
                 !dialog.querySelector('#install span').clientWidth) return false;
           }
         }
         return true;
-      } finally { [state.textContent, type.hidden, retry.hidden] = saved; }
+      } finally { [state.textContent, type.hidden, retry.hidden, music.hidden] = saved; }
     });
     assert.ok(fits,'Tool dialog overflow at '+width+'px');
   }
@@ -115,7 +118,7 @@ async function run() {
     assert.deepEqual(sizes,[[192,192],[512,512],[512,512],[180,180]]);
     if (!remote) await checkTools(page);
     await capture('01-menu');
-    await page.locator('#tool-open').tap();
+    await openTools(page);
     await page.locator('#install').tap();
     await page.waitForSelector('#install-dialog:visible');
     assert.equal(await page.locator('#install-title').textContent(), '添加到主屏幕');
@@ -148,7 +151,7 @@ async function run() {
     await page.waitForFunction(()=>document.activeElement.id==='canvas');
     assert.equal(await page.evaluate(async()=> (await navigator.serviceWorker.getRegistrations()).length),0);
     assert.equal(requested.filter(r=>r.endsWith('.tar.gz')).length,0);
-    await page.locator('#tool-open').tap();
+    await openTools(page);
     await page.locator('#files').tap();
     const revision = await page.locator('#revision').textContent();
     assert.match(revision, /^[0-9a-f]{10}$/);
@@ -199,7 +202,7 @@ async function run() {
     await page.waitForFunction(()=>running && scene===0);
     await page.waitForFunction(() => document.querySelector('#update-state').textContent.includes('当前离线'));
     assert.equal(await page.locator('#revision').textContent(), revision);
-    await page.locator('#tool-open').tap();
+    await openTools(page);
     await page.locator('#install').tap();
     assert.match(await page.locator('#install-steps').textContent(),/Safari.*添加到主屏幕/);
     assert.ok(await page.locator('#install-now').isHidden());

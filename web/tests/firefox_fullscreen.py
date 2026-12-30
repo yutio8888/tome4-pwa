@@ -46,7 +46,7 @@ setInterval(() => {
   const r = canvas.getBoundingClientRect();
   const mode = document.fullscreenElement ? 'page' :
     matchMedia('(display-mode: fullscreen)').matches ? 'browser' : 'window';
-  const data = {mode, scene, focus:document.activeElement.id, density:devicePixelRatio,
+  const data = {mode, scene, tools:tools.open && b.width > 0, focus:document.activeElement.id, density:devicePixelRatio,
     size:[canvas.width,canvas.height], actual:[r.x,r.y,r.width,r.height],
     viewport:[innerWidth,innerHeight], firefox:navigator.userAgent.split(' ').pop(),
     button:[mozInnerScreenX+b.x+b.width/2,mozInnerScreenY+b.y+b.height/2]};
@@ -156,6 +156,16 @@ def check(server, browser, size, density, out):
         d.sync()
 
     def button():
+        ctrl = d.keysym_to_keycode(XK.string_to_keysym('Control_L'))
+        xtest.fake_input(d, X.KeyPress, ctrl)
+        key('comma')
+        xtest.fake_input(d, X.KeyRelease, ctrl)
+        d.sync()
+        until = time.monotonic() + 5
+        while not server.state.get('tools'):
+            if time.monotonic() >= until:
+                raise AssertionError(('Quick tools did not open', server.state))
+            time.sleep(0.1)
         x, y = (round(n * density) for n in server.state['button'])
         xtest.fake_input(d, X.MotionNotify, x=x, y=y)
         pointer = root.query_pointer()
@@ -179,10 +189,9 @@ def check(server, browser, size, density, out):
                 stable = 0
                 continue
             w, h = s['viewport']
-            y = 48 if mode == 'window' else 0
             # The CSS rect can be fractional at 125%. Fullscreen must
             # match the physical screen exactly, including edge pixels.
-            expected = [0, y, w, h-y]
+            expected = [0, 0, w, h]
             actual = s['actual']
             pixels = [int(n*density + .5) for n in actual[2:]]
             if (s['density'] != density or s['size'] != pixels or
