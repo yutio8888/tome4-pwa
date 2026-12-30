@@ -3628,26 +3628,15 @@ function _M:syncAndroidGestureExclusionRects()
 	return true
 end
 
-local function removeMapButton(self, mouse, name)
-	-- Mouse keeps the last hovered callback even after unregisterZone.
-	if mouse.last_m and mouse.last_m.name == name then mouse.last_m = nil end
-	if mouse.unregisterZone then mouse:unregisterZone(name) end
-	if self._btn_held then self._btn_held[name] = nil end
-	if self._btn_pressed then self._btn_pressed[name] = nil end
-end
-
-function _M:_unregisterPillZones()
-	local mouse = self._pill_mouse
-	if not mouse then return end
-	for _, p in ipairs(self._registered_pills) do
-		removeMapButton(self, mouse, "mobile_pill_" .. p.id)
-	end
-	self._pill_mouse, self._registered_pills = nil, nil
-end
-
 function _M:_clearContextPills()
-	self:_unregisterPillZones()
-	self._active_pills, self._pill_snapshot = {}, nil
+	local mouse = game and game.mouse
+	for _, p in ipairs(self._active_pills or {}) do
+		local name = "mobile_pill_" .. p.id
+		if mouse and mouse.unregisterZone then mouse:unregisterZone(name) end
+		if self._btn_held then self._btn_held[name] = nil end
+		if self._btn_pressed then self._btn_pressed[name] = nil end
+	end
+	self._active_pills, self._pill_snapshot, self._last_zone_sig = {}, nil, nil
 end
 
 -- Compare actual object identities, including the terrain under a stationary
@@ -3719,7 +3708,7 @@ function _M:_placeContextPills(pills)
 	avoid(L.map_effects_rect)
 	avoid(L.zra_rect)
 	avoid(self._last_sustain_toast_rect)
-	avoid(self._map_tap_preview and self._map_tap_preview.tile)
+	avoid(self._map_hint_rect)
 	for _, r in ipairs(self._offscreen_indicators or {}) do avoid(r) end
 	if not L.is_sidebar then
 		avoid(L.tl_rect)
@@ -3757,8 +3746,6 @@ function _M:resetPlaces()
 end
 
 function _M:_resetMobilePlaces(minimap_override)
-	self._last_zone_sig = nil
-	self:_hidePreviewInspect()
 	self:_clearContextPills()
 	local prev_sidebar = self.layout and self.layout.is_sidebar or false
 	local safe = getSafeAreaSafe()
@@ -3874,14 +3861,11 @@ function _M.buildTouchHelpText(opts)
 			"#GOLD##{bold}#一、移动与地图交互#{normal}##LAST#",
 			("• 使用左下角%s移动/攻击；点击中心格原地等待 1 回合。"):format(move_lbl),
 			("• 点击地图：%s；单指拖动地图平移视野；双指捏合缩放地图。"):format(tap_lbl),
-			"• 预览时再点同一格才行动。点「查看」只看详情并清除预览。已知陷阱仍会阻止移动。",
 			("• 长按地图任意格子（%dms）：弹出怪物/物品/地形查看卡。"):format(lp_ms),
 			_t"• Explore (Z) and Rest (R) advance turns. Tap Stop to interrupt. Autofight stops at low HP.",
 			"",
 			"#GOLD##{bold}#二、技能栏与绑定#{normal}##LAST#",
 			"• 单击技能格施放技能；瞄准状态下再次点击同一技能格或点「施放」确认。",
-			"• 原技能格显示 OK（小格为对勾）可确认、! 有警告、X 不可用。长按当前目标查看瞄准详情。",
-			"• 轻点「包」打开背包，长按「包」挑选可使用的物品。选中物品后才会使用。",
 			(_t"• Long-press a skill or empty slot (%dms) to change its binding."):format(lp_ms),
 			"• 绑定面板支持顶部「全部 / 主动 / 持续 / 物品」筛选，可绑定主动/持续技能、普通攻击与装备/背包中的可使用物品。",
 			_t"• Tap the page number to jump to a page. Use the arrows to turn pages.",
@@ -3910,14 +3894,11 @@ function _M.buildTouchHelpText(opts)
 		"#GOLD##{bold}#1. Movement & Map#{normal}##LAST#",
 		("• Move or bump-attack with the bottom-left %s; tap center to wait 1 turn."):format(move_lbl),
 		("• Map tap: %s. Single-finger drag pans the map; two-finger pinch zooms."):format(tap_lbl),
-		"• Tap the same tile again to act. Inspect opens a read-only card and clears the preview. Known traps still block movement.",
 		("• Long-press any map tile (%dms) to open the inspect card for monsters/items."):format(lp_ms),
 		"• Explore (Z) and Rest (R) advance turns. Tap Stop to interrupt. Autofight stops at low HP.",
 		"",
 		"#GOLD##{bold}#2. Hotkeys & Binding#{normal}##LAST#",
 		"• Tap a slot to activate; while targeting, tap the same slot again or [CAST] to confirm.",
-		"• On the original slot, OK (a check mark on small slots) means ready to confirm, ! warns of risk and X means unavailable. Hold the target for aim details.",
-		"• Tap Bag for inventory. Hold Bag to list usable items, then choose one to use it.",
 		("• Long-press a skill or empty slot (%dms) to change its binding."):format(lp_ms),
 		"• Filter by All / Active / Sustained / Items to bind talents, Attack, and usable equipment/backpack items.",
 		"• Tap the page number to jump to a page. Use the arrows to turn pages.",
@@ -8808,21 +8789,7 @@ function _M:openWorldmapGotoDialog()
 		function(item) startTravel(item.dest) end)
 end
 
-function _M:_unregisterPreviewZone()
-	local mouse = self._preview_mouse
-	if not mouse then return end
-	removeMapButton(self, mouse, "mobile_preview_inspect")
-	self._preview_mouse = nil
-end
-
-function _M:_hidePreviewInspect()
-	self:_unregisterPreviewZone()
-	self._preview_inspect = nil
-end
-
 function _M:clearMapTapPreview()
-	self:_hidePreviewInspect()
-	self._map_hint_rect = nil
 	self._map_tap_preview = nil
 end
 
@@ -8947,11 +8914,10 @@ function _M:handleMobileMapTap(mx, my)
 	-- known hostile traps are blocked with preview; hazardous floors (even under a hostile!)
 	-- and adjacent visible hostiles require 2nd tap confirmation with matching kind.
 	if kind == "trap" then
-		self:clearMapTapPreview()
 		self._map_tap_preview = {
 			x = tx, y = ty, kind = "trap",
 			level = level, map = map, turn = game.turn,
-			px = player.x, py = player.y, player = player, mode = mode,
+			px = player.x, py = player.y, player = player,
 		}
 		return true
 	end
@@ -8968,11 +8934,10 @@ function _M:handleMobileMapTap(mx, my)
 			self:clearMapTapPreview()
 			return false
 		end
-		self:clearMapTapPreview()
 		self._map_tap_preview = {
 			x = tx, y = ty, kind = effective_kind,
 			level = level, map = map, turn = game.turn,
-			px = player.x, py = player.y, player = player, mode = mode,
+			px = player.x, py = player.y, player = player,
 		}
 		return true
 	end
@@ -9001,11 +8966,10 @@ function _M:handleMobileMapTap(mx, my)
 		end
 	end
 
-	self:clearMapTapPreview()
 	self._map_tap_preview = {
 		x = tx, y = ty, kind = effective_kind,
 		level = level, map = map, turn = game.turn,
-		px = player.x, py = player.y, player = player, mode = mode,
+		px = player.x, py = player.y, player = player,
 	}
 	return true
 end
@@ -9093,9 +9057,7 @@ function _M:onPlaymapLongPress(gx, gy)
 	if not (tmx and tmy) then return end
 	if self:isTargeting() then
 		-- Allow read-only inspection during targeting without breaking targeting state
-		local spot = game.target.target
-		local current = spot and spot.x == tmx and spot.y == tmy
-		local card = self:openInspectCard(gx, gy, tmx, tmy, { read_only = true, target_details = current })
+		local card = self:openInspectCard(gx, gy, tmx, tmy, { read_only = true })
 		if card and util and util.haptic then util.haptic(2) end
 		return
 	end
@@ -9186,25 +9148,6 @@ function _M:onPlaymapTouchDrag(gx, gy, dx, dy, phase)
 	end
 end
 
--- TouchManager releases the visual press before dispatching a hold or tap.
--- A cancelled drag has no dispatch, so don't retain its scene in the zone.
-local function captureGesture(c)
-	if not game then c.active = false return end
-	c.player, c.level, c.map = game.player, game.level, game.level and game.level.map
-	c.zone, c.session, c.key = game.zone, game._target_session_id, game.key
-	c.active = c.player and not c.player.dead and c.map ~= nil and not game._tick_time_sliced
-		and not (game.dialogs and #game.dialogs > 0)
-end
-
-local function consumeGesture(c)
-	local active = c.active
-	c.active = false
-	return active and game and game.player and not game.player.dead and c.player == game.player
-		and game.level and c.level == game.level and c.map and c.map == game.level.map
-		and c.zone == game.zone and c.session == game._target_session_id and c.key == game.key
-		and not game._tick_time_sliced and not (game.dialogs and #game.dialogs > 0)
-end
-
 function _M:_ensurePlaymapHooks(mouse)
 	local m = mouse or (game and game.mouse)
 	if not (m and m.getZone) then return end
@@ -9212,15 +9155,7 @@ function _M:_ensurePlaymapHooks(mouse)
 	if pz and not pz._mobile_29b_hooked then
 		pz._mobile_29b_hooked = true
 		pz.capture_key = "playmap"
-		local capture = setmetatable({}, {__mode="v"})
-		local press = pz.on_press
-		pz.on_press = function(pressed, ...)
-			if pressed then captureGesture(capture) end
-			if press then press(pressed, ...) end
-		end
-		pz.on_long_press = function(gx, gy)
-			if consumeGesture(capture) then self:onPlaymapLongPress(gx, gy) end
-		end
+		pz.on_long_press = function(gx, gy) self:onPlaymapLongPress(gx, gy) end
 		pz.on_touch_drag = function(gx, gy, dx, dy, phase) self:onPlaymapTouchDrag(gx, gy, dx, dy, phase) end
 	end
 	if pz and not pz._mobile_29c_hooked then
@@ -11928,27 +11863,6 @@ function _M:displayHotkeys(scale, bx, by)
 			hz.allow_down = false
 			hz.touch_drag = false
 			hz.is_active = nil
-			-- A visual release precedes both synthesized taps and long presses.
-			-- Never reinterpret a stale targeting gesture as a new activation.
-			local down
-			local function consumePress(slot)
-				local snap = down
-				down = nil
-				local armed = self._hk_armed_active and self._hk_armed_slot == slot
-					and self._hk_armed_gen == (self._zone_gen or 0)
-				self._hk_armed_active = false
-				self._hk_armed_slot = nil
-				self._hk_armed_finger = nil
-				if not armed or not snap or not game or not hotkeySnapMatches(snap, game.player, slot) then return false end
-				local stage = game.target and game.target.target_type
-				return not game.player.dead and not (game.dialogs and #game.dialogs > 0)
-					and game.mouse and game.mouse:getZone("hotkeys") == hz
-					and snap.level == game.level and snap.map == (game.level and game.level.map)
-					and snap.zone == game.zone and snap.mode == game.target_mode
-					and snap.key == game.key and snap.targeting == self:isTargeting()
-					and (not snap.targeting or (snap.target == game.target and snap.co == game.target_co
-						and snap.stage == stage and snap.talent == (stage and stage.talent) and snap.msg == (stage and stage.msg)))
-			end
 			hz.on_press = function(pressed, gx, gy, _, finger_key)
 				if pressed then
 					-- N3: ignore second finger while another finger owns hotkey press
@@ -11965,19 +11879,6 @@ function _M:displayHotkeys(scale, bx, by)
 					self._hk_armed_slot = slot
 					self._hk_armed_finger = finger_key
 					self._hk_armed_gen = self._zone_gen or 0
-					down = snapshotHotkeyBinding(player, slot)
-					if down then
-						-- Cancelled drags have no dispatch. Do not retain the old scene.
-						setmetatable(down, {__mode="v"})
-						down.level, down.map = game.level, game.level and game.level.map
-						down.zone, down.mode = game.zone, game.target_mode
-						down.key, down.targeting = game.key, self:isTargeting()
-						if down.targeting then
-							local stage = game.target.target_type
-							down.target, down.co, down.stage = game.target, game.target_co, stage
-							down.talent, down.msg = stage and stage.talent, stage and stage.msg
-						end
-					end
 					if slot and page_slot then
 						self._hk_pressed_slot = slot
 						self._hk_pressed_page_slot = page_slot
@@ -12000,15 +11901,13 @@ function _M:displayHotkeys(scale, bx, by)
 				self._hk_pressed_slot = nil
 				self._hk_pressed_page_slot = nil
 				self._hk_pressed_finger = nil
-				local player = game and game.player
-				local slot = player and _M.resolveHotkeySlotAt(gx, gy, self.layout and self.layout.hotkeys,
-					player.hotkey_page or 1, self:_getCurrentHotbarOffset(),
-					{deadzone=true, max_slot=12 * _M.getEffectiveMobileHotkeyPages(player)})
-				if consumePress(slot) then self:onHotkeysLongPress(gx, gy) end
+				self._hk_armed_active = false
+				self._hk_armed_slot = nil
+				self._hk_armed_finger = nil
+				self:onHotkeysLongPress(gx, gy)
 			end
 			hz.fct = function(button, mx, my, xrel, yrel, lbx, lby, event)
 				if event == "out" then
-					down = nil
 					self._hk_pressed_slot = nil
 					self._hk_pressed_page_slot = nil
 					self._hk_pressed_finger = nil
@@ -12036,11 +11935,20 @@ function _M:displayHotkeys(scale, bx, by)
 					local off = self:_getCurrentHotbarOffset()
 					local max_slot = 12 * _M.getEffectiveMobileHotkeyPages(player)
 					local slot = hk and _M.resolveHotkeySlotAt(mx, my, hk, page, off, { deadzone = true, max_slot = max_slot }) or nil
+					local armed_active = self._hk_armed_active
+					local armed_slot = self._hk_armed_slot
+					local armed_gen = self._hk_armed_gen
+					self._hk_armed_active = false
+					self._hk_armed_slot = nil
+					self._hk_armed_finger = nil
+					-- Batch 54 / N3: edge deadzone + same-slot & same-zone_gen release confirmation
+					if not slot then
+						if self.hotkeys_display then self.hotkeys_display.cur_sel = nil end
+						return true
+					end
 					local TouchManager = package.loaded["engine.TouchManager"]
-					local touch = self._hk_armed_active
-					if TouchManager and type(TouchManager.isSynthesizing) == "function" then touch = TouchManager:isSynthesizing() end
-					local captured = consumePress(slot)
-					if not slot or (touch and not captured) then
+					local is_touch_click = (not TouchManager) or (type(TouchManager.isSynthesizing) ~= "function") or TouchManager:isSynthesizing()
+					if is_touch_click and armed_active and (armed_gen ~= (self._zone_gen or 0) or armed_slot ~= slot) then
 						if self.hotkeys_display then self.hotkeys_display.cur_sel = nil end
 						return true
 					end
@@ -12905,60 +12813,23 @@ local function drawTileHighlight(area, x, y, w, h, r, g, b, fill, edge)
 	dq(x1 - bw, y0, bw, th, r, g, b, edge)
 end
 
-local function castStatus(info)
-	if not info.valid then return "X", 0.42, 0.44, 0.48 end
-	if info.warning_text then return "!", 1.0, 0.74, 0.28 end
-	return "OK", 0.34, 0.90, 0.46
-end
-
 function _M:_drawTargetCast(rect, id, info)
-	local _, r, g, b = castStatus(info)
+	local cast_color = { 0.34, 0.90, 0.46 }
+	local cast_alpha = 0.94
+	local cast_tc = { 1, 1, 1 }
+	if not info.valid then
+		cast_color = { 0.42, 0.44, 0.48 }
+		cast_alpha = 0.52
+		cast_tc = { 0.75, 0.75, 0.78 }
+	elseif info.warning_text then
+		cast_color = { 1.0, 0.74, 0.28 }
+	end
 	self:_drawButton(rect, mobileLabel("CAST", "施放"), {
 		id = id,
-		color = {r, g, b},
-		text_color = info.valid and {1, 1, 1} or {0.75, 0.75, 0.78},
-		alpha = info.valid and 0.94 or 0.52,
+		color = cast_color,
+		text_color = cast_tc,
+		alpha = cast_alpha,
 	})
-end
-
-function _M:_drawHotkeyAim(hk, player, info)
-	local slot = self._targeting_hotkey_slot
-	if not hotkeySnapMatches(self._targeting_hotkey_snap, player, slot) then return end
-	local idx = slot - ((player.hotkey_page or 1) - 1) * 12 - self:_getCurrentHotbarOffset() - 1
-	if idx < 0 or idx >= hk.cols * hk.rows or slot > 12 * _M.getEffectiveMobileHotkeyPages(player) then return end
-	local s = hk.slot_s
-	local x, y = hk.x + idx % hk.cols * s, hk.y + math.floor(idx / hk.cols) * s
-	local mark, r, g, b = castStatus(info)
-	local dq = core.display.drawQuad
-	local bw = math.max(2, math.floor(s / 24))
-	r, g, b = math.floor(r * 255), math.floor(g * 255), math.floor(b * 255)
-	dq(x, y, s, bw, r, g, b, 245)
-	dq(x, y + s - bw, s, bw, r, g, b, 245)
-	dq(x, y, bw, s, r, g, b, 245)
-	dq(x + s - bw, y, bw, s, r, g, b, 245)
-	-- Leave the central cooldown and the bottom-right count visible.
-	local w, h = math.max(10, math.floor(s * 0.48)), math.max(8, math.floor(s * 0.32))
-	dq(x + bw, y + s - bw - h, w, h, 10, 14, 20, 245)
-	if s < 32 then
-		-- Pixel strokes stay legible in an 8 by 6 area without a symbol font.
-		local u = x + bw + math.floor((w - 8) / 2)
-		local v = y + s - bw - h + math.floor((h - 6) / 2)
-		if mark == "!" then
-			dq(u+3, v, 2, 4, 255, 255, 255, 255)
-			dq(u+3, v+5, 2, 1, 255, 255, 255, 255)
-		elseif mark == "X" then
-			for i=0,4 do
-				dq(u+1+i, v+i, 2, 2, 255, 255, 255, 255)
-				dq(u+5-i, v+i, 2, 2, 255, 255, 255, 255)
-			end
-		else
-			for i=0,6 do
-				dq(u+i, v+4-math.abs(i-2), 2, 2, 255, 255, 255, 255)
-			end
-		end
-		return
-	end
-	self:_drawCenteredText(mark, x + bw, y + s - bw - h, w, h, false, 1, 1, 1, 1)
 end
 
 function _M:_drawAutoFightButton(rect, plan, has_enemy, targeting, info)
@@ -13166,154 +13037,6 @@ function _M:_drawDirectionCells(dp, now)
 	end
 end
 
-local function previewKnown(p)
-	local map = p.map
-	return not (game.target and game.target.active) and (not game.normal_key or game.key == game.normal_key)
-		and not (p.player.dead or p.player.running or p.player.resting or game._tick_time_sliced)
-		and p.kind ~= "unknown" and (not map.isBound or map:isBound(p.x, p.y))
-		and ((map.seens and map.seens(p.x, p.y)) or (map.remembers and map.remembers(p.x, p.y)))
-end
-
-local function previewStyle(kind, compact)
-	if compact then
-		if kind == "trap" then return 245,155,45, mobileLabel("Trap · D-pad", "陷阱！用方向键") end
-		if kind == "hazard" or kind == "hostile_hazard" then return 250,120,45, mobileLabel("Hazard! Retap tile", "危险！再点同格") end
-		return 170,180,195, mobileLabel("Tap same tile", "再点同格确认")
-	end
-	if kind == "hostile" then return 235,65,65, mobileLabel("Tap same tile to attack", "再点同格攻击") end
-	if kind == "hostile_hazard" then return 250,95,45, mobileLabel("Hazard! Tap same tile to attack", "危险地形！再点同格攻击") end
-	if kind == "trap" then return 245,155,45, mobileLabel("Known trap (use D-pad)", "已知陷阱（请用方向键进入）") end
-	if kind == "hazard" then return 250,120,45, mobileLabel("Hazard! Tap same tile to move", "危险地形！再点同格移动") end
-	if kind == "walk" then return 65,225,195, mobileLabel("Tap same tile to move", "再点同格移动") end
-	return 170,180,195, mobileLabel("Tap same tile to confirm", "再点同格确认")
-end
-
-function _M:_drawPreviewTile(p, L)
-	local map = p.map
-	local project = map.getDisplayedTileToScreen or map.getTileToScreen
-	local tile = p.tile or {}
-	p.tile = nil
-	if not project or not (core and core.display and core.display.drawQuad) then return end
-	local x, y = project(map, p.x, p.y, false)
-	local w, h = getMapZoomedTileSize(map)
-	local area = L.map_rect or L.safe
-	if not x or not y or not rectsOverlap(x,y,w,h,area.x,area.y,area.w,area.h) then return end
-	tile.x, tile.y, tile.w, tile.h = x, y, w, h
-	p.tile = tile
-	p.r, p.g, p.b, p.hint = previewStyle(p.kind)
-	drawTileHighlight(L.map_rect, x, y, w, h, p.r, p.g, p.b, 46, 235)
-end
-
--- Try the bottom center and both edges before moving above a blocker.
--- Only jump to obstacle boundaries, never search individual pixels.
-local function previewPosition(area, obstacles, w, h, gap, compact)
-	local left, right = area.x + gap, area.x + area.w - gap - w
-	if left > right then return end
-	local y = area.y + area.h - gap - h
-	while y >= area.y + gap do
-		local next_y
-		for side = 1, compact and 3 + #obstacles or 3 do
-			local edge = obstacles[side-3]
-			local x = edge and math.ceil(edge.x + edge.w + gap)
-				or side == 1 and math.floor((left + right)/2) or side == 2 and left or right
-			x = util.bound(x, left, right)
-			local above
-			for i = 1, #obstacles do
-				local r = obstacles[i]
-				if r and r.w > 0 and r.h > 0 and rectsOverlap(x-gap,y-gap,w+2*gap,h+2*gap,r.x,r.y,r.w,r.h) then
-					above = math.floor(r.y - h - gap)
-					break
-				end
-			end
-			if not above then return x, y end
-			next_y = math.max(next_y or above, above)
-		end
-		y = next_y
-	end
-end
-
-function _M:_drawPreviewHint(p, L, pills)
-	local area = L.map_rect or L.safe
-	local dp = (L.pill_bounds and L.pill_bounds.dp) or util.dp or identityDp
-	local gap = math.max(3, math.floor(dp(4)))
-	local project = p.map.getDisplayedTileToScreen or p.map.getTileToScreen
-	local player = p.player_tile or {}
-	p.player_tile = player
-	player.x, player.y = project(p.map, p.px, p.py, false)
-	player.w, player.h = p.tile.w, p.tile.h
-	local obs = p.obstacles or {}
-	p.obstacles = obs
-	obs[1], obs[2] = p.tile, player.x and player.y and player or false
-	obs[3], obs[4], obs[5] = L.zra_rect or false, L.map_effects_rect or false, self._last_sustain_toast_rect or false
-	obs[6], obs[7], obs[8], obs[9] = L.tl_rect or false, L.tr_rect or false, L.bl_rect or false, L.br_rect or false
-	obs[10] = L.log_rect or false
-	local n = 10
-	-- Minimalist wraps and clips the portrait row before registering its
-	-- scaled hit boxes. Only live zones correspond to visible portraits.
-	if not L.is_sidebar and self.party and game.mouse then
-		local portraits = p.portraits or {}
-		p.portraits = portraits
-		for actor, entry in pairs(self.party) do
-			local z = not actor.dead and findNamedMouseZone(game.mouse, entry[2])
-			if z then
-				n = n + 1
-				local r = portraits[n] or {}
-				portraits[n], obs[n] = r, r
-				r.x, r.y, r.w, r.h = z.x1, z.y1, z.x2 - z.x1, z.y2 - z.y1
-			end
-		end
-	end
-	for _, r in ipairs(pills) do n=n+1 obs[n]=r end
-	for _, r in ipairs(self._offscreen_indicators) do n=n+1 obs[n]=r end
-	for i=n+1,#obs do obs[i]=nil end
-
-	local h, bw = math.ceil(dp(46)), math.ceil(dp(72))
-	local w = math.min(math.floor(dp(220)), area.w - 2*gap - bw - gap)
-	local x, y
-	local label = p.hint
-	if w >= dp(160) and previewKnown(p) then
-		x, y = previewPosition(area, obs, w + gap + bw, h, gap)
-		if not x and w > dp(160) then
-			w = math.floor(dp(160))
-			x, y = previewPosition(area, obs, w + gap + bw, h, gap)
-		end
-	end
-	if x then
-		local bx = x + w + gap
-		local button = p.button
-		if not button or button ~= self._preview_inspect or button.x ~= bx or button.y ~= y or button.w ~= bw or button.h ~= h then
-			self:_hidePreviewInspect()
-			button = {x=bx, y=y, w=bw, h=h}
-			p.button, self._preview_inspect = button, button
-		end
-		self:_drawButton(button, mobileLabel("Inspect", "查看"), btnOpts("mobile_preview_inspect", 0.90, SYS_BTN_COLOR))
-	else
-		self:_hidePreviewInspect()
-		h = math.max(20, math.floor(dp(26)))
-		w = math.min(math.floor(dp(220)), area.w - 2*gap)
-		x, y = previewPosition(area, obs, w, h, gap)
-		if not x then
-			w = math.min(w, math.floor(dp(128)))
-			x, y = previewPosition(area, obs, w, h, 1)
-		end
-		if not x then
-			-- Keep a warning even between the rails of a very small HUD.
-			w, h = math.min(w, math.floor(dp(72))), math.max(16, math.floor(dp(16)))
-			x, y = previewPosition(area, obs, w, h, 1, true)
-			label = select(4, previewStyle(p.kind, true))
-		end
-		if not x or w < 20 then return end
-	end
-	local hint = p.hint_rect or {}
-	hint.x, hint.y, hint.w, hint.h = x, y, w, h
-	p.hint_rect, self._map_hint_rect = hint, hint
-	local dq = core.display.drawQuad
-	dq(x, y, w, h, 12, 16, 26, 200)
-	dq(x, y, w, 1, p.r, p.g, p.b, 220)
-	dq(x, y+h-1, w, 1, p.r, p.g, p.b, 220)
-	self:_drawCenteredText(label, x+6, y, w-12, h, false, p.r/255, p.g/255, p.b/255, 1)
-end
-
 function _M:drawMobileOverlay(frame_now, guards_synced)
 	if not self.layout then self:resetPlaces() end
 	self:_ensureAssets()
@@ -13432,12 +13155,67 @@ function _M:drawMobileOverlay(frame_now, guards_synced)
 		and self._active_pills_map_panned == (self._map_panned == true)
 	local pills = targeting and {} or (reuse_slice_pills and self._active_pills or _M.getContextPills(player, level, { map_panned = self._map_panned, alert_active = smart_alert_active, uiset = self }))
 	self._map_hint_rect = nil
+	-- Tap-to-confirm map tile preview highlight + compact bottom hint (zero A*/spotHostiles)
 	if self._map_tap_preview then
-		local p = self._map_tap_preview
-		if not self:_isMapTapPreviewValid(p) or p.mode ~= _M.getMapTapMode() then
-			self:clearMapTapPreview()
-		else
-			self:_drawPreviewTile(p, L)
+		if not self:_isMapTapPreviewValid(self._map_tap_preview) then
+			self._map_tap_preview = nil
+		elseif map and (map.getDisplayedTileToScreen or map.getTileToScreen) and type(core) == "table" and core.display and core.display.drawQuad then
+			local p = self._map_tap_preview
+			local tile_to_screen = map.getDisplayedTileToScreen or map.getTileToScreen
+			local sx0, sy0 = tile_to_screen(map, p.x, p.y, false)
+			if sx0 and sy0 then
+				local ztw, zth = 64, 64
+				if map.getZoomedTileSize then
+					ztw, zth = map:getZoomedTileSize()
+				elseif map.tile_w and map.tile_h then
+					local z = (type(map.zoom) == "number" and map.zoom > 0) and map.zoom or 1
+					ztw, zth = map.tile_w * z, map.tile_h * z
+				end
+				local in_vp = true
+				if L.is_sidebar and L.map_rect then
+					local mr = L.map_rect
+					in_vp = (sx0 + ztw > mr.x and sx0 < mr.x + mr.w and sy0 + zth > mr.y and sy0 < mr.y + mr.h)
+				end
+				if in_vp then
+					local r, g, b, hint
+					if p.kind == "hostile" then
+						r, g, b = 235, 65, 65
+						hint = mobileLabel("Attack · Tap again", "攻击 · 再点确认")
+					elseif p.kind == "hostile_hazard" then
+						r, g, b = 250, 95, 45
+						hint = mobileLabel("Attack on hazard · Tap again", "危险地形攻击 · 再点确认")
+					elseif p.kind == "trap" then
+						r, g, b = 245, 155, 45
+						hint = mobileLabel("Known trap (use D-pad)", "已知陷阱（请用方向键进入）")
+					elseif p.kind == "hazard" then
+						r, g, b = 250, 120, 45
+						hint = mobileLabel("Danger floor · Tap again", "危险地形 · 再点确认")
+					elseif p.kind == "walk" then
+						r, g, b = 65, 225, 195
+						hint = mobileLabel("Tap again to move", "再点移动")
+					else
+						r, g, b = 170, 180, 195
+						hint = mobileLabel("Tap again to confirm", "再点确认")
+					end
+					drawTileHighlight(L.map_rect, sx0, sy0, ztw, zth, r, g, b, 46, 235)
+
+					local dp_fn = (util and util.dp) or identityDp
+					local pill_h = math.max(24, math.floor(dp_fn(26)))
+					local area = (L.is_sidebar and L.map_rect) or L.safe
+					local pill_w = math.min(math.max(120, area.w - 16), math.max(160, math.floor(dp_fn(220))))
+					local px = math.floor(area.x + (area.w - pill_w) * 0.5)
+					local py = math.floor(area.y + area.h - pill_h - math.max(6, L.gap or 6))
+					if #pills > 0 then
+						py = math.max(area.y, py - math.ceil(dp_fn(64)))
+					end
+					self._map_hint_rect = { x = px, y = py, w = pill_w, h = pill_h }
+					local dq = core.display.drawQuad
+					dq(px, py, pill_w, pill_h, 12, 16, 26, 200)
+					dq(px, py, pill_w, 1, r, g, b, 220)
+					dq(px, py + pill_h - 1, pill_w, 1, r, g, b, 220)
+					self:_drawCenteredText(hint, px + 6, py, pill_w - 12, pill_h, false, r / 255, g / 255, b / 255, 1)
+				end
+			end
 		end
 	end
 
@@ -13525,8 +13303,25 @@ function _M:drawMobileOverlay(frame_now, guards_synced)
 		self:_drawHotbarOutlines(L.hotkeys, player)
 	end
 
-	if targeting and target_info and self._targeting_hotkey_slot and L.hotkeys and core and core.display and core.display.drawQuad then
-		self:_drawHotkeyAim(L.hotkeys, player, target_info)
+	-- Highlight currently targeting hotkey slot with a bright gold/cyan border
+	if targeting and self._targeting_hotkey_slot and L.hotkeys and type(core) == "table" and core.display and core.display.drawQuad then
+		local hk = L.hotkeys
+		local page = (player and player.hotkey_page) or 1
+		local off = self:_getCurrentHotbarOffset()
+		local in_page = self._targeting_hotkey_slot - (page - 1) * 12
+		local idx = in_page - off - 1
+		if idx >= 0 and idx < hk.cols * hk.rows then
+			local col = idx % hk.cols
+			local row = math.floor(idx / hk.cols)
+			local sx0 = hk.x + col * hk.slot_s
+			local sy0 = hk.y + row * hk.slot_s
+			local s = hk.slot_s
+			local bw = 2
+			core.display.drawQuad(sx0, sy0, s, bw, 255, 215, 70, 245)
+			core.display.drawQuad(sx0, sy0 + s - bw, s, bw, 255, 215, 70, 245)
+			core.display.drawQuad(sx0, sy0, bw, s, 255, 215, 70, 245)
+			core.display.drawQuad(sx0 + s - bw, sy0, bw, s, 255, 215, 70, 245)
+		end
 	end
 
 	if L.levelup_btn and hasLevelupPoints(player) then
@@ -13673,9 +13468,6 @@ function _M:drawMobileOverlay(frame_now, guards_synced)
 		self._active_pills_layout = L
 		self._active_pills_zone_gen = self._zone_gen or 0
 		self._active_pills_map_panned = (self._map_panned == true)
-		local preview = self._map_tap_preview
-		if preview and preview.tile then self:_drawPreviewHint(preview, L, placed) end
-		if not self._map_hint_rect then self:_hidePreviewInspect() end
 		for i = 1, #placed do
 			local p = placed[i]
 			self:_drawButton(p, p.label, { id = "mobile_pill_" .. p.id, color = p.color, alpha = 0.86 })
@@ -13760,8 +13552,6 @@ function _M:_drawJoystick(dp)
 end
 
 function _M:unregisterMobileZones(mouse)
-	if self._preview_mouse then self:_unregisterPreviewZone() end
-	if self._pill_mouse then self:_unregisterPillZones() end
 	self._zone_gen = (self._zone_gen or 0) + 1
 	self._hk_pressed_slot = nil
 	self._hk_pressed_page_slot = nil
@@ -13889,20 +13679,18 @@ function _M:_syncOffscreenIndicatorZones(mouse, indicators)
 	self._offscreen_ind_last_count = count
 end
 
-function _M:_registerTouchButton(mouse, name, rect, on_tap, capture_key, transient)
+function _M:_registerTouchButton(mouse, name, rect, on_tap, capture_key)
 	if not rect or rect.w <= 0 or rect.h <= 0 then return end
 	local zgen = self._zone_gen or 0
-	local z
 	local fct = function(button, mx, my, xrel, yrel, bx, by, event)
 		if button == "left" and event == "button" then
-			if transient and mouse.getZone and mouse:getZone(name) ~= z then return true end
 			if rect.snapshot and (self._pill_snapshot ~= rect.snapshot or self:isTargeting()) then return true end
 			self._btn_pressed[name] = nowMs() + 110
 			on_tap(bx, by)
 		end
 		return true
 	end
-	z = mouse:registerZone(rect.x, rect.y, rect.w, rect.h, fct, nil, name, true)
+	local z = mouse:registerZone(rect.x, rect.y, rect.w, rect.h, fct, nil, name, true)
 	if z then
 		z.capture_key = capture_key or name
 		z.pinchable = false
@@ -13913,81 +13701,12 @@ function _M:_registerTouchButton(mouse, name, rect, on_tap, capture_key, transie
 		end
 		z.on_press = function(pressed)
 			if (self._zone_gen or 0) ~= zgen then return end
-			if transient and mouse.getZone and mouse:getZone(name) ~= z then return end
 			if rect.snapshot and self._pill_snapshot ~= rect.snapshot then return end
 			bumpBtnHeld(self, name, pressed and 1 or -1)
 		end
 	end
-	if not transient then self._mobile_zone_names[#self._mobile_zone_names + 1] = name end
+	self._mobile_zone_names[#self._mobile_zone_names + 1] = name
 	return z
-end
-
-function _M:_registerPreviewInspect(mouse, rect)
-	local capture = setmetatable({}, {__mode="v"})
-	local z
-	local function current()
-		local p = self._map_tap_preview
-		if p and p.button == rect and self._preview_inspect == rect and self:_isMapTapPreviewValid(p)
-			and game.mouse == mouse and mouse:getZone("mobile_preview_inspect") == z
-			and p.mode == _M.getMapTapMode() and previewKnown(p) then return p end
-	end
-	local function begin()
-		captureGesture(capture)
-		capture.preview = current()
-		if capture.preview then capture.x, capture.y = capture.preview.x, capture.preview.y end
-	end
-	z = self:_registerTouchButton(mouse, "mobile_preview_inspect", rect, function()
-		local tm = package.loaded["engine.TouchManager"]
-		if not (tm and tm.isSynthesizing and tm:isSynthesizing()) then begin() end
-		if not consumeGesture(capture) then return end
-		local p = current()
-		if not p or p ~= capture.preview or p.x ~= capture.x or p.y ~= capture.y then return end
-		local project = p.map.getDisplayedTileToScreen or p.map.getTileToScreen
-		if not project then return end
-		local x, y = project(p.map, p.x, p.y, true)
-		if not x or not y then return end
-		self:clearMapTapPreview()
-		self:openInspectCard(x, y, p.x, p.y, {read_only=true})
-	end, nil, true)
-	if not z then return end
-	self._preview_mouse = mouse
-	z.capture_key, z.single_finger_only = z, true
-	local press = z.on_press
-	z.on_press = function(pressed)
-		press(pressed)
-		-- TouchManager releases the visual press before dispatching the tap.
-		if pressed then begin() end
-	end
-	z.on_long_press = function() capture.active = false end
-end
-
-function _M:_registerBagButton(mouse, rect)
-	local generation = self._zone_gen
-	local capture = setmetatable({}, {__mode="v"})
-	local function dispatch(hold)
-		if generation ~= self._zone_gen or not game or self:isTargeting() then return end
-		local tm = package.loaded["engine.TouchManager"]
-		if not hold and not (tm and tm.isSynthesizing and tm:isSynthesizing()) then
-			-- Physical clicks have no touch DOWN callback.
-			captureGesture(capture)
-			capture.moving = false
-		end
-		if not consumeGesture(capture) or stopRunningOrResting() or capture.moving then return end
-		triggerVirtual(hold and "USE_ITEM" or "SHOW_INVENTORY")
-	end
-	local z = self:_registerTouchButton(mouse, "mobile_bag", rect, function() dispatch(false) end)
-	if not z then return end
-	z.capture_key, z.single_finger_only = z, true
-	local press = z.on_press
-	z.on_press = function(pressed)
-		press(pressed)
-		if pressed then
-			captureGesture(capture)
-			capture.active = capture.active and not self:isTargeting() and not capture.player.no_inventory_access
-			capture.moving = capture.active and (capture.player.running or capture.player.resting) and true or false
-		end
-	end
-	z.on_long_press = function() dispatch(true) end
 end
 
 function _M:_registerAutoFightButton(mouse, rect)
@@ -14033,38 +13752,6 @@ function _M:_registerAutoFightButton(mouse, rect)
 	return zone
 end
 
--- Map actions can appear, move or disappear on a joystick step. Keep
--- their lifetimes independent of the fixed HUD and its captured fingers.
-function _M:_syncMapActionZones(mouse, pills)
-	if self._preview_inspect and self._preview_mouse ~= mouse then
-		if self._preview_mouse then self:_unregisterPreviewZone() end
-		self:_registerPreviewInspect(mouse, self._preview_inspect)
-	end
-	local old = self._registered_pills
-	if #pills == 0 then
-		if old then self:_unregisterPillZones() end
-		return
-	end
-	if old and self._pill_mouse == mouse and #old == #pills then
-		local same = true
-		for i, p in ipairs(pills) do
-			local prev = old[i]
-			if prev.capture_key ~= p.capture_key or prev.x ~= p.x or prev.y ~= p.y or prev.w ~= p.w or prev.h ~= p.h then
-				same = false
-				break
-			end
-		end
-		if same then return end
-	end
-	self:_unregisterPillZones()
-	self._registered_pills, self._pill_mouse = pills, mouse
-	for _, p in ipairs(pills) do
-		self:_registerTouchButton(mouse, "mobile_pill_" .. p.id, p, function()
-			self:_activateContextPill(p, p.snapshot)
-		end, p.capture_key, true)
-	end
-end
-
 function _M:syncMobileZones(mouse, force)
 	local m = mouse or (game and game.mouse)
 	if not m or not m.registerZone then return end
@@ -14075,7 +13762,7 @@ function _M:syncMobileZones(mouse, force)
 	local pills = targeting and {} or (self._active_pills or {})
 
 	-- Flat scalar fingerprint of currently active mobile mode, card height,
-	-- and targeting info rect (zero per-frame string allocations).
+	-- targeting info rect & pills (zero per-frame string allocations).
 	local card_h = (L.portrait and L.portrait.h) or 0
 	local is_joy = _M.isJoystickMode() and true or false
 	local ir = (targeting and L.targeting and L.targeting.info_rect) or nil
@@ -14085,18 +13772,34 @@ function _M:syncMobileZones(mouse, force)
 	local ir_h = ir and (ir.h or 0) or -1
 	local has_levelup_points = hasLevelupPoints(game and game.player)
 	syncCardWidth(L.player_card, L.portrait, L.levelup_btn, has_levelup_points)
-	local sig = self._last_zone_sig
-	local same_sig = sig and sig.levelup == has_levelup_points and sig.targeting == targeting and sig.is_joy == is_joy
-		and sig.card_h == card_h and sig.ir_x == ir_x and sig.ir_y == ir_y and sig.ir_w == ir_w and sig.ir_h == ir_h
+	local pill_count = #pills
 
-	-- Re-register if forced or a non-mobile zone was inserted above us.
+	local sig = self._last_zone_sig
+	local same_sig = false
+	if sig and sig.levelup == has_levelup_points and sig.targeting == targeting and sig.is_joy == is_joy and sig.card_h == card_h
+			and sig.ir_x == ir_x and sig.ir_y == ir_y and sig.ir_w == ir_w and sig.ir_h == ir_h
+			and sig.pill_count == pill_count then
+		same_sig = true
+		local sp = sig.pills
+		for i = 1, pill_count do
+			local p = pills[i]
+			local base = (i - 1) * 5
+			if sp[base + 1] ~= (p.capture_key or p.id or "") or sp[base + 2] ~= (p.x or 0)
+					or sp[base + 3] ~= (p.y or 0) or sp[base + 4] ~= (p.w or 0)
+					or sp[base + 5] ~= (p.h or 0) then
+				same_sig = false
+				break
+			end
+		end
+	end
+
+	-- Re-register if forced, pills changed, or a non-mobile zone was inserted above us
 	local top_non_mobile = m.areas and m.areas[1] and (not m.areas[1].name or m.areas[1].name:sub(1, 7) ~= "mobile_")
 	if not force and not top_non_mobile and same_sig and #self._mobile_zone_names > 0 then
-		if not targeting then self:_syncMapActionZones(m, pills) end
 		return
 	end
 	if not sig then
-		sig = {}
+		sig = { pills = {} }
 		self._last_zone_sig = sig
 	end
 	sig.levelup = has_levelup_points
@@ -14107,6 +13810,17 @@ function _M:syncMobileZones(mouse, force)
 	sig.ir_y = ir_y
 	sig.ir_w = ir_w
 	sig.ir_h = ir_h
+	sig.pill_count = pill_count
+	local sp = sig.pills
+	for i = 1, pill_count do
+		local p = pills[i]
+		local base = (i - 1) * 5
+		sp[base + 1] = p.capture_key or p.id or ""
+		sp[base + 2] = p.x or 0
+		sp[base + 3] = p.y or 0
+		sp[base + 4] = p.w or 0
+		sp[base + 5] = p.h or 0
+	end
 	self:unregisterMobileZones(m)
 
 	-- Keep playmap strictly bounded to map_rect in sidebar mode (full screen in floating)
@@ -14208,7 +13922,9 @@ function _M:syncMobileZones(mouse, force)
 		self:_registerTouchButton(m, "mobile_menu", L.menu_btn, function()
 			triggerVirtual("EXIT")
 		end)
-		self:_registerBagButton(m, L.bag_btn)
+		self:_registerTouchButton(m, "mobile_bag", L.bag_btn, function()
+			triggerVirtual("SHOW_INVENTORY")
+		end)
 		self:_registerTouchButton(m, "mobile_skills", L.skills_btn, function()
 			triggerVirtual("USE_TALENTS")
 		end)
@@ -14575,7 +14291,13 @@ function _M:syncMobileZones(mouse, force)
 			self:_castMobileTarget()
 		end)
 	else
-		self:_syncMapActionZones(m, pills)
+		-- Active context pills
+		for i = 1, #pills do
+			local p = pills[i]
+			self:_registerTouchButton(m, "mobile_pill_" .. p.id, p, function()
+				self:_activateContextPill(p, p.snapshot)
+			end, p.capture_key)
+		end
 	end
 
 	-- Re-sync active offscreen hostile indicator zones after full mobile zone rebuild so there is zero 1-frame dropout
