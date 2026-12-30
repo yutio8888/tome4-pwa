@@ -254,17 +254,44 @@ function _M:listPopup(title, text, list, w, h, fct, select_fct)
 	local dp = (util and util.dp) or function(v) return v end
 	local d = new(title, 1, 1)
 	d._mobileScrim = true
-	local l
-	d.key:addBind("EXIT", function()
-		game:unregisterDialog(d)
-		if fct then fct() end
-	end)
+	local l, busy, using_item
+	local function finish(...)
+		if busy then return end
+		local stack = game.dialogs
+		if stack and stack[#stack] ~= d then
+			-- Some hosts track registration separately from an empty public stack.
+			if #stack > 0 or not game.hasDialog or not game:hasDialog(d) then return end
+		end
+		local it = ...
+		if it and it.fct then
+			-- Block recursive ACCEPT but let the item dismiss itself via EXIT.
+			using_item = true
+			local ok, err = pcall(it.fct, it)
+			using_item = false
+			if not ok then error(err, 0) end
+			return
+		end
+		busy = true
+		local talents = package.loaded["engine.interface.ActorTalents"]
+		if fct and talents and talents.talentDialogGet and talents:talentDialogGet() == d then
+			-- Unload resumes the waiting talent synchronously. Even a callback
+			-- that closes its own popup must finish publishing to this wait first.
+			local unload, closed = d.unload, false
+			d.unload = function() closed = true end
+			local ok, err = pcall(fct, ...)
+			d.unload = unload
+			if closed then d:unload() else game:unregisterDialog(d) end
+			if not ok then error(err, 0) end
+		else
+			game:unregisterDialog(d)
+			if fct then fct(...) end
+		end
+	end
+	d.key:addBind("EXIT", function() finish() end)
 	d.key:addBind("ACCEPT", function()
+		if using_item then return end
 		local it = l.sel and list[l.sel] or nil
-		if not it then return end
-		if it.fct then it.fct(it) return end
-		game:unregisterDialog(d)
-		if fct then fct(it) end
+		if it then finish(it) end
 	end)
 	local cancel = require("engine.ui.Button").new{text=_t"Cancel", height=math.max(44, dp(44)), fct=function() d.key:triggerVirtual("EXIT") end}
 	local natural = cancel.w
