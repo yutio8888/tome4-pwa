@@ -300,6 +300,7 @@ newTalent{
 		return true
 	end,
 	callbackOnArcheryAttack = function(self, t, target, hitted)
+		if self.dead then return end
 		if hitted then
 			if self.turn_procs.wardens_call then
 				return
@@ -352,6 +353,7 @@ newTalent{
 		end
 	end,
 	callbackOnMeleeAttack = function(self, t, target, hitted)
+		if self.dead then return end
 		if hitted then
 			if self.turn_procs.wardens_call then
 				return
