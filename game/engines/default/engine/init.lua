@@ -134,7 +134,14 @@ if util.isBrowser and util.isBrowser() then
 	settings.upload_charsheet = false
 	settings.no_auto_update_addons = true
 	settings.audio.enable = false
-	settings.shaders_active = false
+	-- Read once per page load. Existing Lua effects and serialized instances
+	-- can then share one consistent capability set, including during reloads.
+	local quality = core.browser.shaderQuality or 0
+	settings.shaders_active = quality > 0
+	settings.shaders_kind_adv = quality > 0
+	settings.shaders_kind_distort = quality == 2
+	settings.shaders_kind_volumetric = quality == 2
+	settings.gamma_correction = core.browser.shaderGamma or 100
 	-- Yield between serialization batches. C drains the queue on this thread.
 	settings.background_saves = true
 	settings.upgrades = { v1_0_5=true }

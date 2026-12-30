@@ -40,7 +40,9 @@ class DesktopDisplay {
       this.select(100, 100);
       this.change();
     };
-    this.dialog.addEventListener('change', () => this.change());
+    this.dialog.addEventListener('change', event => {
+      if (['zoom', 'quality'].includes(event.target.name)) this.change();
+    });
   }
 
   select(quality, zoom) {
@@ -143,4 +145,83 @@ class DesktopDisplay {
   }
 }
 
-if (typeof module !== 'undefined') module.exports = {desktopSize};
+// Program caches, map targets and saved Lua effects must all see the same
+// settings for the lifetime of the engine. Resize controls remain live.
+function shaderOptions(saved) {
+  const quality = [0, 1, 2].includes(saved?.quality) ? saved.quality : 1;
+  const weather = [0, 1, 2].includes(saved?.weather) ? saved.weather : quality;
+  const gamma = Number.isInteger(saved?.gamma) && saved.gamma >= 60 && saved.gamma <= 180 &&
+    saved.gamma % 5 === 0 ? saved.gamma : 100;
+  return {quality, weather, gamma};
+}
+
+class ShaderSettings {
+  constructor(canReload) {
+    this.canReload = canReload;
+    this.key = 'te4.shaders.' + new URL('.', location.href).pathname;
+    let saved;
+    try { saved = JSON.parse(localStorage.getItem(this.key)); } catch {}
+    this.current = shaderOptions(saved);
+    this.forcedOff = new URLSearchParams(location.search).get('shaders') === 'off';
+    if (this.forcedOff) this.current.quality = 0;
+    this.group = document.getElementById('display-shaders');
+    this.weather = document.getElementById('shader-weather');
+    this.gamma = document.getElementById('shader-gamma');
+    this.reload = document.getElementById('shader-reload');
+    this.reload.onclick = () => {
+      if (this.canReload() && !this.reload.hidden) location.reload();
+    };
+    this.select(this.current);
+    this.group.addEventListener('input', event => {
+      if (event.target.name === 'shaders') this.weather.value = event.target.value;
+      this.save();
+    });
+    document.getElementById('display-reset').addEventListener('click', () => {
+      this.select(shaderOptions());
+      this.save();
+    });
+    document.getElementById('display-options').addEventListener('toggle', () => this.update());
+    this.update();
+  }
+
+  select(options) {
+    this.group.querySelector('input[name=shaders][value="' + options.quality + '"]').checked = true;
+    this.weather.value = options.weather;
+    this.gamma.value = options.gamma;
+  }
+
+  values() {
+    return {quality:Number(this.group.querySelector('input[name=shaders]:checked').value),
+      weather:Number(this.weather.value), gamma:Number(this.gamma.value)};
+  }
+
+  save() {
+    try {
+      localStorage.setItem(this.key, JSON.stringify(this.values()));
+      this.failed = false;
+    } catch { this.failed = true; }
+    this.update();
+  }
+
+  update() {
+    const next = this.values();
+    const changed = next.quality !== this.current.quality || (next.quality > 0 &&
+      (next.weather !== this.current.weather || next.gamma !== this.current.gamma));
+    document.getElementById('shader-description').textContent = [
+      '使用基础绘制。适合显卡负载过高或特效显示异常时使用。',
+      '保留水面、树木和法术效果，地图和文字保持清晰。',
+      '增加全屏扭曲、模糊与体积特效。高分辨率下建议使用独立显卡。'
+    ][next.quality] + (!next.quality || !next.weather ? '' : next.weather === 1 ?
+      '雾效宽高减半，长边最多 960 像素。' : '休息和自动移动期间，雾效临时切换为轻量。');
+    document.getElementById('shader-tuning').hidden = !next.quality;
+    document.getElementById('gamma-value').textContent = next.gamma + '%';
+    this.reload.hidden = !changed || this.failed || this.forcedOff || !this.canReload();
+    document.getElementById('shader-note').textContent = this.failed ? '浏览器无法保存设置，当前画面保持不变。' :
+      this.forcedOff ? '网址参数已停用着色器。移除 shaders=off 后重新打开即可使用已保存的设置。' :
+      !changed ? '着色器设置在重新载入游戏后生效。' :
+      this.reload.hidden ? '已保存。请先保存角色并返回主菜单，再重新载入网页。' :
+      '已保存。重启游戏即可应用新的着色器设置。';
+  }
+}
+
+if (typeof module !== 'undefined') module.exports = {desktopSize, shaderOptions};

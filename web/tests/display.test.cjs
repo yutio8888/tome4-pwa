@@ -2,7 +2,21 @@
 
 const assert = require('node:assert/strict');
 const test = require('node:test');
-const {desktopSize} = require('../display.js');
+const {desktopSize, shaderOptions} = require('../display.js');
+
+test('shader presets default to light and validate independent fog and gamma settings', () => {
+  for (const saved of [undefined, null, false, 'high', {}, {quality:3, weather:-1, gamma:111}])
+    assert.deepEqual(shaderOptions(saved), {quality:1, weather:1, gamma:100});
+  for (const quality of [0,1,2]) {
+    assert.deepEqual(shaderOptions({quality}), {quality, weather:quality, gamma:100});
+    for (const weather of [0,1,2]) for (const gamma of [60,95,100,180]) {
+      const saved = {quality,weather,gamma};
+      assert.deepEqual(shaderOptions(saved), saved);
+    }
+  }
+  assert.equal(shaderOptions({gamma:'125'}).gamma, 100);
+  assert.equal(shaderOptions({gamma:185}).gamma, 100);
+});
 
 test('native mode maps the desktop to physical pixels and keeps logical UI size', () => {
   for (const [w,h,dpr] of [[1280,800,1],[1920,1080,1],[1366,768,1.25],[1600,900,1.5],

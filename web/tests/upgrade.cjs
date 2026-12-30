@@ -36,9 +36,11 @@ function readBuild(id) {
 async function run() {
   const rescue = process.argv.includes('--rescue');
   const roundtrip = process.argv.includes('--roundtrip');
-  const args = process.argv.slice(2).filter(arg => arg !== '--rescue' && arg !== '--roundtrip');
+  const shaders = process.argv.includes('--shaders');
+  assert.ok(!shaders || roundtrip, '--shaders requires --roundtrip from a pre-shader build');
+  const args = process.argv.slice(2).filter(arg => !['--rescue','--roundtrip','--shaders'].includes(arg));
   assert.ok(args.length <= 3 && !(roundtrip && rescue),
-    'Usage: upgrade.cjs [chromium|firefox] [from [to]] [--rescue|--roundtrip]');
+    'Usage: upgrade.cjs [chromium|firefox] [from [to]] [--rescue|--roundtrip [--shaders]]');
   const [browser = 'chromium', from = 'site', to] = args;
   assert.ok(['chromium','firefox'].includes(browser));
   const old = readBuild(from);
@@ -48,7 +50,7 @@ async function run() {
     {cwd:root, encoding:'utf8'}).trim()));
   assert.notEqual(old.revision, next.revision, 'Choose two different builds');
   if (from === 'site' && !to) assert.equal(old.pack, next.pack);
-  const suffix = rescue ? '-rescue' : roundtrip ? '-roundtrip' : '';
+  const suffix = rescue ? '-rescue' : shaders ? '-shaders' : roundtrip ? '-roundtrip' : '';
   const out = path.join(build, 'tests', browser + '-upgrade', old.id + '-' + next.id + suffix);
   fs.mkdirSync(out, {recursive:true});
   const tmp = fs.mkdtempSync(path.join(out, 'run-'));
@@ -59,7 +61,9 @@ async function run() {
     fs.symlinkSync(release.dir, path.join(base, 'stage'), 'dir');
     fs.renameSync(path.join(base, 'stage'), path.join(base, 'tome4'));
   };
-  const sample = zip(addon('upgradeprobe'));
+  const probe = addon('upgradeprobe');
+  if (shaders) probe['hooks/load.lua'] += '\n' + fs.readFileSync(path.join(__dirname, 'shader-upgrade.lua'), 'utf8');
+  const sample = zip(probe);
   const errors = [], lines = [];
   let server, context, page, url;
   const open = async offline => {
@@ -152,10 +156,11 @@ async function run() {
     assert.equal(data.history.length, 2);
     return data;
   };
-  const resume = async () => {
+  const resume = async (phase = 'restored') => {
     const start = lines.length;
     await tap(425,94);
     await log(/QA hook tome upgradeprobe/, start);
+    if (shaders) await log(new RegExp('QA hook shader ' + phase), start);
     await page.waitForFunction(() => scene === 2 && !saves.pending);
     assert.ok(await page.evaluate(() => addons.loaded.get('tome').has('upgradeprobe')));
     await page.waitForTimeout(500);
@@ -293,13 +298,13 @@ async function run() {
     // once more on the previous release before returning to the new one.
     let rollback;
     if (roundtrip) {
-      await resume();
+      await resume('prepared');
       const move = await step();
       const newer = await returnToMenu(next);
       assert.notEqual(newer.hash, before.hash);
       assert.deepEqual(newer.history[1], before.history[0]);
       await switchAtMenu(old, newer);
-      await resume();
+      await resume('rollback');
       await snap('03a-rollback');
       await checkStep(move.back, move.to, move.from);
       const older = await returnToMenu(old);

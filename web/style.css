@@ -107,6 +107,22 @@ dialog .close { position: absolute; top: 14px; right: 14px; font-size: 24px; wid
 .display-summary { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 8px; }
 #render-size { font-size: 16px; color: var(--jade); font-variant-numeric: tabular-nums; }
 #display-status { color: var(--gold); }
+#display-shaders small { color: var(--muted); font-weight: 400; }
+#shader-tuning {
+  display: grid; grid-template-columns: auto 1fr; gap: 8px 16px;
+  align-items: center; margin-top: 12px; font-size: 14px;
+}
+#shader-tuning select, #shader-tuning input {
+  width: 100%; margin: 0; accent-color: var(--gold); font: inherit;
+}
+#shader-tuning select {
+  padding: 5px 8px; border-radius: 5px; background: #0e161d;
+  color: inherit; border: 1px solid #44515a;
+}
+#shader-tuning output { display: inline-block; min-width: 4ch; color: var(--gold); }
+#shader-note { color: var(--gold); }
+.touch #display-options :is(.display-summary, #render-quality, #display-zoom, .display-keys) { display: none; }
+.touch #shader-tuning :is(select,input) { min-height: 36px; }
 .choices { display: flex; gap: 6px; }
 .choices label { flex: 1; min-width: 0; position: relative; cursor: pointer; }
 .choices input { position: absolute; opacity: 0; inset: 0; margin: 0; width: 100%; height: 100%; cursor: pointer; }
@@ -119,7 +135,8 @@ dialog .close { position: absolute; top: 14px; right: 14px; font-size: 24px; wid
 .choices input:checked + span { color: #ffda98; border-color: #d0a561; background: #392c1c; }
 .choices input:focus-visible + span { outline: 2px solid var(--gold); outline-offset: 2px; }
 #display-options .display-keys { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 14px; }
-.display-actions { margin-top: 18px; display: flex; justify-content: space-between; }
+.display-actions { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 6px; justify-content: space-between; }
+.display-actions #shader-reload { margin-left: auto; }
 .display-actions button { min-width: 84px; }
 #display-reset { color: #c7cfd2; border-color: var(--line); background: transparent; }
 #display-reset:hover { color: var(--gold); }

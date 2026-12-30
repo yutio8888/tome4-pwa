@@ -7,9 +7,19 @@
 ## 游玩和存档
 
 - 桌面端按 **F11** 切换浏览器全屏。按 **F9** 或点击全屏工具栏的「菜单」打开菜单或返回。窗口模式也可按 **Esc**。部分浏览器会优先用 Esc 退出全屏。
-- 在「画面」中分别调整渲染分辨率和界面大小。方向键或小键盘移动，**Z** 自动探索，**Ctrl + S** 保存游戏。
+- 在桌面端的「画面」中分别调整渲染分辨率和界面大小。方向键或小键盘移动，**Z** 自动探索，**Ctrl + S** 保存游戏。
 - 存档存放在当前浏览器的站点数据中。换域名、换设备或清理浏览器前，请先保存游戏，在「存档」中下载角色备份，再到新站的主菜单导入。扩展文件需要另行保留。
 - 可以在本机导入自己有权使用的扩展。部分扩展会执行 Lua 代码，请只导入可信文件，并先备份角色。
+
+## 着色器和雾效
+
+在「画面 → 着色器」中切换档位。触屏设备先打开「网页工具 → 画面」。在游戏中调整后，请保存角色并返回主菜单，打开「画面」点「重启并应用」。选择保存在当前浏览器。
+
+- **轻量（默认）** 保留水面、树木、法术和低生命提示。雾效宽高减半，长边最多 960 像素，地图、人物与文字仍按原设置绘制。
+- **高画质** 增加扭曲、模糊和体积特效。高分屏上若感觉卡顿，先把「雾效」单独调成「轻量」或「关闭」。选择原生分辨率时，休息和自动移动期间会暂时使用轻量雾效。
+- **关闭** 使用基础绘制。如果特效异常，可[临时停用着色器启动](https://yutio8888.github.io/tome4-pwa/?shaders=off)。用常规网址打开即可恢复之前的选择。
+
+开启着色器后可调整亮度（60% 至 180%，默认 100%）。网页版支持游戏内置的着色器，扩展自带的其他 GLSL 程序暂不支持。
 
 ## 使用自己的原版音效
 
@@ -35,7 +45,7 @@ Open Art v1 的 SHA-256 为 `b7aad98d3da6a17afc57c0603e92c1d424e0e228a2a7ac29fef
 
 ## 本地构建
 
-在 Linux 上准备 Bash、curl、tar、sha256sum、CMake、Ninja、Python 3.12+ 和 [Emscripten SDK](https://emscripten.org/docs/getting_started/downloads.html) 7.0.5。在已激活 SDK 的终端中，从仓库根目录执行以下命令。
+在 Linux 上准备 Bash、curl、tar、sha256sum、CMake、Ninja、支持 C11 的本机 `cc`、Python 3.12+ 和 [Emscripten SDK](https://emscripten.org/docs/getting_started/downloads.html) 7.0.5。在已激活 SDK 的终端中，从仓库根目录执行以下命令。
 
 ```sh
 python3 -m venv build/venv
@@ -60,6 +70,8 @@ env PATH="$PWD/build/venv/bin:$PATH" python3 -B -m unittest discover -s web/test
 ```
 
 安装 Playwright 和对应浏览器后，可用 `node web/tests/addons.cjs firefox --seams` 检查放大后的地图接缝和技能栏上下边缘。将 `firefox` 换成 `chromium` 可在另一款浏览器复测。追加 `--deflate` 可验证压缩的 GFX 包。测试只用临时生成的色块，无需原版素材。
+
+用 `node web/tests/shaders.cjs firefox --quality=1` 检查轻量档的渲染和像素。改为 `--quality=0` 或 `--quality=2` 分别检查关闭和高画质，改为 `--touch` 检查触屏设置和临时停用。若本地保留了启用着色器前后的两个发布目录，可运行 `node web/tests/upgrade.cjs firefox 旧目录名 新目录名 --roundtrip --shaders` 验证带光环和天气的存档升级、回退与离线读取。
 
 [GitHub Actions](.github/workflows/pages.yml) 在 `main` 更新时执行检查和构建。首次建库后，先创建资源 Release，将 Pages 来源设为 GitHub Actions，再手动运行一次工作流。部署仅上传 `build/web/public/<版本号>/` 内的静态文件。可在构建日志中核对各文件的 SHA-256。更新资源时，请创建新版本 Release 并在同一源码变更中更新清单和校验值。
 

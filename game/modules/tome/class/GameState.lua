@@ -956,7 +956,22 @@ function _M:makeWeatherShader(level, shader, params)
 	level.data.weather_shader = ps
 end
 
-function _M:displayWeatherShader(level, ps, x, y, nb_keyframes)
+-- Reuse one layer outside the save graph, including across travel commands.
+-- Limit only the procedural vapours, never the map, targeting or UI.
+local fogLayer
+local function browserFogLayer(viewport)
+	local player = game.player
+	if core.browser.shaderWeather ~= 1 and not (player and (player.running or player.resting)) then return end
+	local pw, ph = game._map_fbo_phys_w or viewport.width, game._map_fbo_phys_h or viewport.height
+	local scale = math.min(0.5, 960 / math.max(pw, ph))
+	local w, h = math.max(1, math.ceil(pw * scale)), math.max(1, math.ceil(ph * scale))
+	if not fogLayer or fogLayer.w ~= w or fogLayer.h ~= h then
+		fogLayer = {w=w, h=h, target=core.display.newFBO(w, h, 1, 1, 1)}
+	end
+	return fogLayer.target
+end
+
+function _M:displayWeatherShader(level, ps, x, y, nb_keyframes, previous)
 	local dx, dy = level.map:getScreenUpperCorner() -- Display at map border, always, so it scrolls with the map
 
 	local ztw, zth
@@ -971,9 +986,23 @@ function _M:displayWeatherShader(level, ps, x, y, nb_keyframes)
 	for j = 1, #ps do
 		if ps[j].shad then
 			ps[j]:setUniform("mapCoord", mapcoords)
-			ps[j].shad:use(true)
-			core.display.drawQuad(x, y, level.map.viewport.width, level.map.viewport.height, 255, 255, 255, 255)
-			ps[j].shad:use(false)
+			local viewport = level.map.viewport
+			local layer = core.browser and ps[j].name == "weather_vapours" and browserFogLayer(viewport)
+			local rendered
+			if layer then
+				layer:use(true, 0, 0, 0, 0)
+				ps[j].shad:use(true)
+				rendered = core.browser.drawShaderLayer()
+				ps[j].shad:use(false)
+				layer:use(false, previous)
+			end
+			if rendered then
+				layer:toScreen(x, y, viewport.width, viewport.height, nil, 1, 1, 1, 1, true)
+			else
+				ps[j].shad:use(true)
+				core.display.drawQuad(x, y, viewport.width, viewport.height, 255, 255, 255, 255)
+				ps[j].shad:use(false)
+			end
 		end
 	end
 end

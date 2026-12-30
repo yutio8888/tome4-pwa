@@ -809,7 +809,8 @@ end
 
 local combat_prewarmed = false
 local function prewarmCombatShaders()
-	if combat_prewarmed or not core.shader.active("claim_prewarm") then return end
+	-- The browser queues the built-in library progressively at the menu.
+	if core.browser or combat_prewarmed or not core.shader.active("claim_prewarm") then return end
 	combat_prewarmed = true
 	local names = {
 		"boneshield", "shield", "runicshield", "lightningshield", "shadowfire", "circular_flames",
@@ -837,6 +838,14 @@ function _M:createFBOs(opts)
 	local _, _, _, _, real_w, real_h, pix_w, pix_h = core.display.size()
 	local target_w, target_h = pix_w or real_w, pix_h or real_h
 	self._last_pixel_w, self._last_pixel_h = target_w, target_h
+	local lite = core.browser and core.browser.shaderQuality == 1
+	if core.browser and core.browser.shaderQuality == 0 then
+		self.full_fbo, self.full_fbo_shader, self.fbo_shader, self.posteffects = nil, nil, nil, nil
+		core.particles.defineFramebuffer(nil)
+		if self.target then self.target:enableFBORenderer() end
+		Map:enableFBORenderer()
+		return
+	end
 
 	-- Prioritize full_fbo so UI always stays at native sharpness.
 	-- Under low-memory map downgrade (preserve_full_fbo = true), reuse the existing
@@ -850,7 +859,12 @@ function _M:createFBOs(opts)
 		and self._full_fbo_phys_w == (full_phys_w or self.w)
 		and self._full_fbo_phys_h == (full_phys_h or self.h)
 		and self.full_fbo_shader ~= nil and self.full_fbo_shader.shad ~= nil
-	if not preserve_full then
+	if lite and config.settings.gamma_correction == 100 then
+		-- Present the processed map directly. The UI already draws at the
+		-- window's physical resolution and neutral gamma is an identity.
+		self.full_fbo, self.full_fbo_shader = nil, nil
+		self._full_fbo_scale_x, self._full_fbo_scale_y = 1, 1
+	elseif not preserve_full then
 		self.full_fbo = nil
 		self._full_fbo_scale_x = 1
 		self._full_fbo_scale_y = 1
@@ -905,8 +919,8 @@ function _M:createFBOs(opts)
 			self, Map.viewport.width, Map.viewport.height, Map.display_x, Map.display_y, tier_scale)
 		if map_phys_w and map_phys_h then
 			local f1 = core.display.newFBO(map_phys_w, map_phys_h, 1, Map.viewport.width, Map.viewport.height)
-			local f2 = f1 and core.display.newFBO(map_phys_w, map_phys_h, 1, Map.viewport.width, Map.viewport.height) or nil
-			if f1 and f2 then
+			local f2 = f1 and not lite and core.display.newFBO(map_phys_w, map_phys_h, 1, Map.viewport.width, Map.viewport.height) or nil
+			if f1 and (lite or f2) then
 				self.fbo = f1
 				self.fbo2 = f2
 				self._map_fbo_phys_w = map_phys_w
@@ -923,8 +937,8 @@ function _M:createFBOs(opts)
 	end
 	if not self.fbo then
 		local f1 = core.display.newFBO(Map.viewport.width, Map.viewport.height)
-		local f2 = f1 and core.display.newFBO(Map.viewport.width, Map.viewport.height) or nil
-		if f1 and f2 then
+		local f2 = f1 and not lite and core.display.newFBO(Map.viewport.width, Map.viewport.height) or nil
+		if f1 and (lite or f2) then
 			self.fbo = f1
 			self.fbo2 = f2
 			self._map_fbo_phys_w = Map.viewport.width
@@ -935,7 +949,7 @@ function _M:createFBOs(opts)
 		end
 	end
 
-	if self.fbo and self.fbo2 then
+	if self.fbo and (lite or self.fbo2) then
 		self.fbo_shader = Shader.new("main_fbo")
 		self.posteffects = {
 			wobbling = Shader.new("main_fbo/wobbling"),
@@ -964,7 +978,7 @@ function _M:createFBOs(opts)
 
 	if self.player then self.player:updateMainShader() end
 
-	if self.fbo and self.fbo2 and self.full_fbo then core.particles.defineFramebuffer(self.fbo)
+	if not lite and self.fbo and self.fbo2 and self.full_fbo then core.particles.defineFramebuffer(self.fbo)
 	else core.particles.defineFramebuffer(nil) end
 
 	if self.target then self.target:enableFBORenderer("ui/targetshader.png", "target_fbo") end
@@ -2333,6 +2347,26 @@ local function displayMapSafe(self, map, changed, defer_fov, dx, dy, nk, sfov, f
 	if not ok_disp then error(disp_err, 0) end
 end
 
+-- A second target is only needed when sharpening or a time-stop effect
+-- precedes the normal colour / low-health pass. Never sample the target
+-- currently being drawn. The last pass can draw straight to the window.
+local function displayLiteMap(self, viewport, previous, x, y, w, h)
+	local effects = self.posteffects_use
+	if #effects > 1 and self.fbo2 == nil then
+		self.fbo2 = core.display.newFBO(self._map_fbo_phys_w, self._map_fbo_phys_h, 1, viewport.width, viewport.height) or false
+	end
+	local src, dst = self.fbo, self.fbo2
+	if dst then
+		for i = 1, #effects - 1 do
+			dst:use(true)
+			src:toScreen(0, 0, viewport.width, viewport.height, effects[i])
+			dst:use(false, previous)
+			src, dst = dst, src
+		end
+	end
+	src:toScreen(x, y, w, h, self.fbo_shader.shad)
+end
+
 function _M:displayMap(nb_keyframes, prev_fbo)
 	-- Now the map, if any
 	if self.level and self.level.map and self.level.map.finished then
@@ -2356,7 +2390,8 @@ function _M:displayMap(nb_keyframes, prev_fbo)
 		if changed and not defer_fov then self:updateFOV() end
 
 		-- Display using Framebuffer, so that we can use shaders and all
-		if self.fbo and self.fbo2 and prev_fbo then
+		local lite = core.browser and core.browser.shaderQuality == 1
+		if self.fbo and (lite or (self.fbo2 and prev_fbo)) then
 			if self.level.data.display_prepare then self.level.data.display_prepare(self.level, 0, 0, nb_keyframes) end
 			if self.level.starfield_shader and self.level.starfield_shader.shad then
 				local sf_w = self._map_fbo_phys_w or (map.viewport.width * (self._map_fbo_scale_x or 1))
@@ -2368,18 +2403,21 @@ function _M:displayMap(nb_keyframes, prev_fbo)
 				displayMapSafe(self, map, changed, defer_fov, 0, 0, nb_keyframes, config.settings.tome.smooth_fov, self.fbo)
 				if self.level.data.foreground then self.level.data.foreground(self.level, 0, 0, nb_keyframes) end
 				if self.level.data.weather_particle then self.state:displayWeather(self.level, self.level.data.weather_particle, nb_keyframes) end
-				if self.level.data.weather_shader then self.state:displayWeatherShader(self.level, self.level.data.weather_shader, 0, 0, nb_keyframes) end
-			self.fbo:use(false, prev_fbo)
-
-			-- 2nd pass to apply distorting particles
-			self.fbo2:use(true)
+				if self.level.data.weather_shader then self.state:displayWeatherShader(self.level, self.level.data.weather_shader, 0, 0, nb_keyframes, self.fbo) end
+			-- Distortion needs the previous map as a texture. Without it,
+			-- draw the grid and field of view directly into the first target.
+			if not lite then
+				self.fbo:use(false, prev_fbo)
+				self.fbo2:use(true)
 				self.fbo:toScreen(0, 0, map.viewport.width, map.viewport.height)
+			end
 				core.particles.drawAlterings()
 				if self.posteffects and self.posteffects.line_grids and self.posteffects.line_grids.shad then self.posteffects.line_grids.shad:use(true) end
 				map._map:toScreenLineGrids(0, 0)
 				if self.posteffects and self.posteffects.line_grids and self.posteffects.line_grids.shad then self.posteffects.line_grids.shad:use(false) end
 				if config.settings.tome.smooth_fov then self:displaySeensMap(map, 0, 0, nb_keyframes) end
-			self.fbo2:use(false, prev_fbo)
+			local map_target = lite and self.fbo or self.fbo2
+			map_target:use(false, prev_fbo)
 
 			-- Update timestop uniforms AFTER map:display() has advanced smooth scroll for this frame
 			if self.player and self.player:attr("timestopping") and self.player.x and self.posteffects and self.posteffects.timestop and self.posteffects.timestop.shad then
@@ -2413,7 +2451,11 @@ function _M:displayMap(nb_keyframes, prev_fbo)
 			if self._map_fbo_snap and self.shake_x == 0 and self.shake_y == 0 then
 				pe_x, pe_y, pe_w, pe_h = self._map_fbo_snap.x, self._map_fbo_snap.y, self._map_fbo_snap.w, self._map_fbo_snap.h
 			end
-			self.fbo2:postEffects(self.fbo, prev_fbo, pe_x, pe_y, pe_w, pe_h, unpack(self.posteffects_use))
+			if lite then
+				displayLiteMap(self, map.viewport, prev_fbo, pe_x, pe_y, pe_w, pe_h)
+			else
+				self.fbo2:postEffects(self.fbo, prev_fbo, pe_x, pe_y, pe_w, pe_h, unpack(self.posteffects_use))
+			end
 			if self.target then self.target:display(nil, nil, prev_fbo, nb_keyframes) end
 
 		-- Basic display; no FBOs
@@ -2438,7 +2480,7 @@ function _M:displayMap(nb_keyframes, prev_fbo)
 			if self.target then self.target:display(nil, nil, prev_fbo, nb_keyframes) end
 			if self.level.data.foreground then self.level.data.foreground(self.level, map.display_x, map.display_y, nb_keyframes) end
 			if self.level.data.weather_particle then self.state:displayWeather(self.level, self.level.data.weather_particle, nb_keyframes) end
-			if self.level.data.weather_shader then self.state:displayWeatherShader(self.level, self.level.data.weather_shader, map.display_x, map.display_y, nb_keyframes) end
+			if self.level.data.weather_shader then self.state:displayWeatherShader(self.level, self.level.data.weather_shader, map.display_x, map.display_y, nb_keyframes, prev_fbo) end
 			core.particles.drawAlterings()
 			if self.posteffects and self.posteffects.line_grids and self.posteffects.line_grids.shad then self.posteffects.line_grids.shad:use(true) end
 			map._map:toScreenLineGrids(map.display_x, map.display_y)

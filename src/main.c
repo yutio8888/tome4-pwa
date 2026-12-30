@@ -5951,10 +5951,6 @@ int main(int argc, char *argv[])
 		shaders_active = TRUE;
 		fbo_active = TRUE;
 	}
-#ifdef __EMSCRIPTEN__
-	/* This backend handles the built-in pipelines, not custom GLSL programs. */
-	shaders_active = FALSE;
-#endif
 	if (safe_mode) printf("Safe mode activated\n");
 
 //	setupDisplayTimer(30);

@@ -473,11 +473,15 @@ function _M:makeMapObject(tiles, idx)
 			end
 
 			-- Setup shader
+			-- A chained display is a plain table. It does not inherit the
+			-- entity's save exclusions. The map object already retains its
+			-- program, so keep only the declarative data in browser saves.
+			if core.browser then amo._shader = nil end
 			if tiles.use_images and core.shader.active() and amo.shader then
 				local shad = Shader.new(amo.shader, amo.shader_args)
 				if shad.shad then
 					mo:shader(shad.shad)
-					amo._shader = shad
+					if not core.browser then amo._shader = shad end
 				end
 			end
 

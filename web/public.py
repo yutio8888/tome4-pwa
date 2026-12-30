@@ -25,6 +25,7 @@ BUILD = """
 COPYING COPYING-MEDIA CREDITS
 src/bzip2/LICENSE src/utf8proc/LICENSE src/zlib/README
 tests/renderer_sdl_gpu_pixel_test.c
+web/shaders.py tools/renderer-shader-profile/shader_profile_probe.c
 web/CMakeLists.txt web/build.sh web/deps.sh web/pack.py web/package.py web/public.py
 web/serve.py web/standalone.js web/index.html web/style.css web/offline-worker.js
 web/platform.c web/save_clone.c web/addon_manifest.c web/vorbis.c web/renderer/webgl2_backend.c web/renderer/webgl2_backend.h
@@ -43,8 +44,8 @@ The original game's images, music, sound files and fonts are excluded.
 The static site uses separately licensed Open Art, a geometric UI, Web Audio
 effects and the independent Micro Hei font. No player files are included.
 
-Linux with Emscripten 7.0.5 active, CMake, Ninja, Bash, Python 3.12+, curl,
-tar and sha256sum, from the extracted source directory
+Linux with Emscripten 7.0.5 active, CMake, Ninja, a host C11 compiler (cc),
+Bash, Python 3.12+, curl, tar and sha256sum, from the extracted source directory
 
     python3 -m venv .venv
     .venv/bin/pip install Pillow==13.0.0

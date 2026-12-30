@@ -43,8 +43,35 @@ function _M:init(level, map)
 	self.tmpdata = {}
 end
 
+-- Old browser builds lack shader sources and cannot deserialize an
+-- engine.Shader. Only store recipes for the level's persistent effects.
+-- onSaving runs on the save pipe's snapshot, never the displayed level.
+local function shaderRecipe(effect)
+	if type(effect) == "table" and rawget(effect, "__CLASSNAME") == "engine.Shader" then
+		return {__web_shader=effect.name, args=effect.args}
+	end
+	return effect
+end
+
+local function restoreShader(effect)
+	if type(effect) == "table" and type(rawget(effect, "__web_shader")) == "string" then
+		return require("engine.Shader").new(effect.__web_shader, effect.args)
+	end
+	return effect
+end
+
+local function levelShaders(level, convert)
+	if level.starfield_shader then level.starfield_shader = convert(level.starfield_shader) end
+	if level.back_shader then level.back_shader = convert(level.back_shader) end
+	local list = level.data and level.data.weather_shader
+	if type(list) == "table" then
+		for i = 1, #list do list[i] = convert(list[i]) end
+	end
+end
+
 function _M:onSaving()
 	self.last_iteration = nil
+	if core and core.browser then levelShaders(self, shaderRecipe) end
 end
 
 --- Adds a sublevel
@@ -169,6 +196,7 @@ function _M:save()
 end
 function _M:loaded()
 	__level_store[self] = true
+	if core and core.browser then levelShaders(self, restoreShader) end
 
 	-- Loading the game has defined new uids for entities, yet we hard referenced the old ones
 	-- So we fix it

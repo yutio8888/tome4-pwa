@@ -57,6 +57,19 @@ end
 -- Keep pristine programs for warmed effects. Particle arguments change the
 -- Lua cache key, but clones share the compiled handle and own their uniforms.
 local warmed = {}
+-- Restrict expensive effects before creating their programs. Some old
+-- descriptors do not declare require_kind, including several post effects.
+local high_only = {
+	["main_fbo/wobbling"]=true, ["main_fbo/underwater"]=true,
+	["main_fbo/motionblur"]=true, ["main_fbo/blur"]=true,
+	distort=true, distortcolor=true, volumetric_aura=true, starfield=true,
+}
+
+local function browserAllows(name)
+	if core.browser.shaderQuality == 1 and (high_only[name] or name:find("^volumetric/")) then return false end
+	return name ~= "weather_vapours" or core.browser.shaderWeather ~= 0
+end
+
 function _M.prewarm(name)
 	if not fs.exists("/data/gfx/shaders/"..name..".lua") then return false end
 	local effect = _M.new(name, nil, warmed)
@@ -179,7 +192,12 @@ function _M:createProgram(def, request)
 	if def.vert then shad:attach(self:getVertex(def.vert)) end
 	if def.frag then shad:attach(self:getFragment(def.frag)) end
 	if not shad:compile() then return nil end
-	if request == warmed then
+	if core.browser and not config.settings.cheat then
+		-- The browser queues GPU work separately. Cache the pristine handle
+		-- so different particle parameters never re-normalize the same GLSL.
+		warmed[self.name] = {program=shad, frag=def.frag, vert=def.vert}
+		return shad:clone()
+	elseif request == warmed then
 		self.prewarm_result = shad:use("prewarm")
 		if self.prewarm_result then
 			warmed[self.name] = {program=shad, frag=def.frag, vert=def.vert}
@@ -222,6 +240,11 @@ local function cachedLoadfile(path)
 end
 
 function _M:loaded(request)
+	-- Also covers effects restored from an existing save.
+	if core.browser and (not core.shader.active() or not browserAllows(self.name)) then
+		self.shad = nil
+		return
+	end
 	if _M.progsperm[self.totalname] then
 		-- print("[SHADER] using permcached shader "..self.totalname)
 		self.shad = _M.progsperm[self.totalname]

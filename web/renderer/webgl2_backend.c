@@ -5,7 +5,9 @@
  * The canvas is opaque, while FBOs and CPU observations retain alpha.
  */
 #include "webgl2_backend.h"
+#include "renderer/shader_normalizer.h"
 #include <GLES3/gl3.h>
+#include <emscripten/emscripten.h>
 #include <emscripten/html5.h>
 #include <limits.h>
 #include <stddef.h>
@@ -17,7 +19,40 @@
 #define STREAM_DRAWS 1024u
 #define STREAM_VERTICES 16384u
 #define STREAM_INDICES 24576u
-#define SAMPLERS 16u
+#define SAMPLERS 32u
+
+typedef struct shader_source {
+    uint64_t hash;
+    const char *label, *vertex, *fragment;
+} shader_source;
+
+#include "webgl2_shaders.h"
+#define EFFECT_COUNT (sizeof(shader_sources) / sizeof(*shader_sources))
+
+/* The library is closed over the game's sources. Bound both reflection and
+ * draw storage, and reject a new layout that exceeds either budget. */
+#define MAX_UNIFORMS 32u
+#define MAX_COMPONENTS 80u
+typedef struct shader_uniform {
+    GLint location;
+    te4_renderer_shader_value_type type;
+    unsigned symbol, offset;
+} shader_uniform;
+
+typedef struct shader_program {
+    GLuint name;
+    int failed, linked, reflected;
+    GLint matrix, extent;
+    unsigned count, components;
+    shader_uniform uniforms[MAX_UNIFORMS];
+} shader_program;
+
+typedef struct shader_values {
+    GLuint textures[TE4_RENDERER_MAX_TEXTURE_BINDINGS];
+    GLuint samplers[TE4_RENDERER_MAX_TEXTURE_BINDINGS];
+    GLenum targets[TE4_RENDERER_MAX_TEXTURE_BINDINGS];
+    float values[MAX_COMPONENTS];
+} shader_values;
 
 typedef struct resource {
     te4_renderer_handle handle;
@@ -26,6 +61,7 @@ typedef struct resource {
     union {
         te4_renderer_texture_desc texture;
         te4_renderer_pipeline_key pipeline;
+        shader_program *effect;
     };
     struct resource *next;
 } resource;
@@ -48,6 +84,8 @@ typedef struct draw_key {
     te4_renderer_bool write_depth;
     GLuint texture, sampler;
     float uv[4];
+    shader_program *effect;
+    shader_values *params;
 } draw_key;
 
 typedef struct stream_draw {
@@ -58,6 +96,7 @@ typedef struct stream_draw {
 typedef struct geometry_stream {
     uint32_t draws, vertices, indices;
     stream_draw draw[STREAM_DRAWS];
+    shader_values params[STREAM_DRAWS];
     te4_renderer_vertex_2d vertex[STREAM_VERTICES];
     uint16_t index[STREAM_INDICES];
 } geometry_stream;
@@ -75,6 +114,10 @@ typedef struct browser_renderer {
     GLint max_texture, max_volume;
     GLuint program, vertices, indices, white, scratch;
     GLuint samplers[SAMPLERS];
+    shader_program effects[EFFECT_COUNT];
+    unsigned warm_index;
+    int parallel_compile;
+    GLuint active_program;
     geometry_stream stream;
     GLint matrix, uv;
     screen window;
@@ -211,6 +254,8 @@ static void destroy(void *state)
         glDeleteBuffers(1, &s->indices);
         glDeleteSamplers(SAMPLERS, s->samplers);
         glDeleteTextures(1, &s->white);
+        for (unsigned i = 0; i < EFFECT_COUNT; ++i)
+            if (s->effects[i].name) glDeleteProgram(s->effects[i].name);
         glDeleteProgram(s->program);
         emscripten_webgl_destroy_context(s->context);
     }
@@ -265,6 +310,7 @@ static int create_program(browser_renderer *s, te4_renderer_error *error)
         return 0;
     }
     glUseProgram(s->program);
+    s->active_program = s->program;
     s->matrix = glGetUniformLocation(s->program, "matrix");
     s->uv = glGetUniformLocation(s->program, "uv");
     glUniform1i(glGetUniformLocation(s->program, "image"), 0);
@@ -311,7 +357,7 @@ static te4_renderer_status create(const te4_renderer_context_desc *desc,
     uint32_t white = UINT32_MAX;
     glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, 1, 1, 0, GL_RGBA, GL_UNSIGNED_BYTE, &white);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-    /* Min, mag, repeat U and repeat V form the 16 valid 2D sampler keys.
+    /* Min, mag, repeat U/V/W form the 32 valid sampler keys.
      * Sampler objects avoid editing the same texture on every sprite. */
     glGenSamplers(SAMPLERS, s->samplers);
     for (unsigned i = 0; i < SAMPLERS; ++i) {
@@ -320,7 +366,10 @@ static te4_renderer_status create(const te4_renderer_context_desc *desc,
         glSamplerParameteri(sampler, GL_TEXTURE_MAG_FILTER, i & 2 ? GL_LINEAR : GL_NEAREST);
         glSamplerParameteri(sampler, GL_TEXTURE_WRAP_S, i & 4 ? GL_REPEAT : GL_CLAMP_TO_EDGE);
         glSamplerParameteri(sampler, GL_TEXTURE_WRAP_T, i & 8 ? GL_REPEAT : GL_CLAMP_TO_EDGE);
+        glSamplerParameteri(sampler, GL_TEXTURE_WRAP_R, i & 16 ? GL_REPEAT : GL_CLAMP_TO_EDGE);
     }
+    s->parallel_compile = emscripten_webgl_enable_extension(s->context, "KHR_parallel_shader_compile");
+    if (!EM_ASM_INT({ return Module['shaderQuality'] | 0; })) s->warm_index = WARM_COUNT;
     if (check(error, "initialization") != TE4_RENDERER_OK) {
         destroy(s);
         return TE4_RENDERER_BACKEND_FAILURE;
@@ -419,6 +468,69 @@ static void ensure_writable_window(browser_renderer *s, int preserve_color)
     s->window.draw_idx = next_idx;
 }
 
+/* These programs are shared across Lua clones and module reloads. Preparing
+ * stages must not change bindings or wait for a compiler on the live path. */
+static void submit_effect(shader_program *effect, const shader_source *source)
+{
+    if (effect->name || effect->failed) return;
+    GLuint p = glCreateProgram();
+    GLuint vertex = glCreateShader(GL_VERTEX_SHADER);
+    GLuint fragment = glCreateShader(GL_FRAGMENT_SHADER);
+    if (p && vertex && fragment) {
+        glShaderSource(vertex, 1, &source->vertex, NULL);
+        glShaderSource(fragment, 1, &source->fragment, NULL);
+        glCompileShader(vertex);
+        glCompileShader(fragment);
+        glAttachShader(p, vertex);
+        glAttachShader(p, fragment);
+        glLinkProgram(p);
+        effect->name = p;
+    } else {
+        if (p) glDeleteProgram(p);
+        effect->failed = 1;
+    }
+    if (vertex) glDeleteShader(vertex);
+    if (fragment) glDeleteShader(fragment);
+}
+
+static int finish_effect(shader_program *effect, const shader_source *source)
+{
+    if (effect->linked || effect->failed) return effect->linked;
+    GLint ok = 0;
+    glGetProgramiv(effect->name, GL_LINK_STATUS, &ok);
+    if (!ok) {
+        char log[TE4_RENDERER_ERROR_CAPACITY] = {0};
+        glGetProgramInfoLog(effect->name, sizeof(log), NULL, log);
+        fprintf(stderr, "[WEBGL] Skipping %s: %s\n", source->label, log);
+        glDeleteProgram(effect->name);
+        effect->name = 0;
+        effect->failed = 1;
+        return 0;
+    }
+    effect->linked = 1;
+    return 1;
+}
+
+/* Queue at most one effect per presentation. Without KHR, defer synchronous
+ * status queries to materialization, after the driver has had time to work. */
+static void warm_effects(browser_renderer *s)
+{
+    if (s->warm_index >= WARM_COUNT) return;
+    unsigned i = s->warm_index;
+    shader_program *effect = &s->effects[i];
+    if (!effect->name && !effect->failed) {
+        submit_effect(effect, &shader_sources[i]);
+        return;
+    }
+    if (s->parallel_compile && effect->name && !effect->linked) {
+        GLint ready = 0;
+        glGetProgramiv(effect->name, 0x91B1 /* GL_COMPLETION_STATUS_KHR */, &ready);
+        if (!ready) return;
+        finish_effect(effect, &shader_sources[i]);
+    }
+    ++s->warm_index;
+}
+
 static te4_renderer_status end_frame(void *state, te4_renderer_error *error)
 {
     browser_renderer *s = state;
@@ -429,6 +541,7 @@ static te4_renderer_status end_frame(void *state, te4_renderer_error *error)
         glBindFramebuffer(GL_DRAW_FRAMEBUFFER, 0);
         glBlitFramebuffer(0, 0, w, h, 0, h, w, 0, GL_COLOR_BUFFER_BIT, GL_NEAREST);
         s->window.presented_idx = s->window.draw_idx;
+        warm_effects(s);
     }
     if (check_hot(s, error, "frame") != TE4_RENDERER_OK) return TE4_RENDERER_BACKEND_FAILURE;
     /* WebGL retains referenced objects until submitted operations complete. */
@@ -692,18 +805,62 @@ static te4_renderer_status create_render_target(void *state, te4_renderer_handle
     return TE4_RENDERER_OK;
 }
 
+static int reflect_effect(shader_program *effect, const te4_renderer_shader_program_artifact *artifact)
+{
+    if (effect->reflected) return 1;
+    effect->count = effect->components = 0;
+    effect->matrix = glGetUniformLocation(effect->name, "_tome_ModelViewProjectionMatrix");
+    effect->extent = glGetUniformLocation(effect->name, "_tome_RenderTargetPixelExtent");
+    size_t count = te4_renderer_shader_program_artifact_symbol_count(artifact);
+    for (size_t i = 0; i < count; ++i) {
+        const te4_renderer_shader_symbol_info *symbol =
+            te4_renderer_shader_program_artifact_symbol_at(artifact, i);
+        if (!symbol || symbol->is_array || symbol->array_length != 1) return 0;
+        GLint loc = glGetUniformLocation(effect->name, symbol->name);
+        if (loc < 0) continue;  /* The driver can optimize away declarations. */
+        unsigned size = te4_renderer_shader_value_type_is_sampler(symbol->type)
+            ? 1 : te4_renderer_shader_value_component_count(symbol->type);
+        if (!size || effect->count == MAX_UNIFORMS ||
+            size > MAX_COMPONENTS - effect->components) return 0;
+        effect->uniforms[effect->count++] = (shader_uniform){loc, symbol->type, i, effect->components};
+        effect->components += size;
+    }
+    effect->reflected = 1;
+    return 1;
+}
+
 static te4_renderer_status create_shader(void *state, te4_renderer_handle h,
     const te4_renderer_shader_program_artifact *artifact, te4_renderer_error *error)
 {
-    (void)state; (void)h; (void)artifact;
-    te4_renderer_error_set(error, "This browser build supports built-in 2D programs only");
+    browser_renderer *s = state;
+    const te4_renderer_shader_normalized_program *normalized =
+        te4_renderer_shader_program_artifact_normalized_program(artifact);
+    uint64_t hash = normalized ? te4_renderer_shader_normalized_program_hash(normalized) : 0;
+    for (unsigned i = 0; i < EFFECT_COUNT; ++i) {
+        const shader_source *source = &shader_sources[i];
+        if (source->hash != hash) continue;
+        shader_program *effect = &s->effects[i];
+        submit_effect(effect, source);
+        if (!finish_effect(effect, source) || !reflect_effect(effect, artifact)) {
+            te4_renderer_error_set(error, "Game shader unavailable on this WebGL device");
+            return TE4_RENDERER_UNSUPPORTED;
+        }
+        resource *r = create_resource(s, h, TE4_RENDERER_RESOURCE_SHADER_PROGRAM);
+        if (!r) return TE4_RENDERER_OUT_OF_MEMORY;
+        r->effect = effect;
+        return TE4_RENDERER_OK;
+    }
+    te4_renderer_error_set(error, "Not in the browser's built-in shader library");
     return TE4_RENDERER_UNSUPPORTED;
 }
 
 static te4_renderer_status create_pipeline(void *state, te4_renderer_handle h,
     const te4_renderer_pipeline_key *key, te4_renderer_error *error)
 {
-    if (key->builtin_program != TE4_RENDERER_BUILTIN_PROGRAM_VERTEX_COLOR_2D &&
+    if (key->builtin_program == TE4_RENDERER_BUILTIN_PROGRAM_NONE) {
+        if (!lookup(state, key->shader_program, TE4_RENDERER_RESOURCE_SHADER_PROGRAM))
+            return fail(error, "Unknown WebGL shader program");
+    } else if (key->builtin_program != TE4_RENDERER_BUILTIN_PROGRAM_VERTEX_COLOR_2D &&
         key->builtin_program != TE4_RENDERER_BUILTIN_PROGRAM_TEXTURED_COLOR_2D) {
         te4_renderer_error_set(error, "Unsupported browser pipeline");
         return TE4_RENDERER_UNSUPPORTED;
@@ -712,6 +869,86 @@ static te4_renderer_status create_pipeline(void *state, te4_renderer_handle h,
     if (!r) return TE4_RENDERER_OUT_OF_MEMORY;
     r->pipeline = *key;
     return TE4_RENDERER_OK;
+}
+
+static GLuint select_sampler(browser_renderer *s, const te4_renderer_sampler_key *k)
+{
+    return s->samplers[(k->min_filter == TE4_RENDERER_FILTER_LINEAR ? 1 : 0) |
+        (k->mag_filter == TE4_RENDERER_FILTER_LINEAR ? 2 : 0) |
+        (k->address_u == TE4_RENDERER_ADDRESS_REPEAT ? 4 : 0) |
+        (k->address_v == TE4_RENDERER_ADDRESS_REPEAT ? 8 : 0) |
+        (k->address_w == TE4_RENDERER_ADDRESS_REPEAT ? 16 : 0)];
+}
+
+/* Snapshot values, not pointers to a mutable Lua program or to command
+ * storage. Core has already checked the program identity and logical units. */
+static int snapshot_effect(browser_renderer *s, const te4_renderer_draw_desc *draw,
+    shader_program *program, shader_values *params)
+{
+    memset(params, 0, offsetof(shader_values, values));
+    for (uint32_t i = 0; i < draw->texture_binding_count; ++i) {
+        const te4_renderer_texture_binding *binding = &draw->texture_bindings[i];
+        unsigned unit = binding->logical_unit;
+        resource *texture = lookup(s, binding->view.texture, TE4_RENDERER_RESOURCE_TEXTURE);
+        if (unit >= TE4_RENDERER_MAX_TEXTURE_BINDINGS || !texture) return 0;
+        params->targets[unit] = texture->texture.dimension == TE4_RENDERER_TEXTURE_3D
+            ? GL_TEXTURE_3D : GL_TEXTURE_2D;
+        params->textures[unit] = texture->name;
+        params->samplers[unit] = select_sampler(s, &binding->sampler);
+    }
+    for (unsigned i = 0; i < program->count; ++i) {
+        const shader_uniform *uniform = &program->uniforms[i];
+        te4_renderer_shader_draw_value_view value;
+        if (te4_renderer_shader_draw_payload_value_at(draw->shader_payload, uniform->symbol,
+                &value) != TE4_RENDERER_OK || value.type != uniform->type || value.array_length != 1)
+            return 0;
+        float *dst = &params->values[uniform->offset];
+        if (te4_renderer_shader_value_type_is_sampler(value.type))
+            *dst = (float)value.logical_texture_units[0];
+        else
+            memcpy(dst, value.float_values, value.float_value_count * sizeof(*dst));
+    }
+    return 1;
+}
+
+static void apply_effect(const draw_key *key, const draw_key *previous)
+{
+    const shader_program *program = key->effect;
+    const shader_values *params = key->params;
+    const shader_values *last = previous && previous->effect == program ? previous->params : NULL;
+    if (!last || memcmp(&key->state.mvp, &previous->state.mvp, sizeof(key->state.mvp)))
+        glUniformMatrix4fv(program->matrix, 1, GL_FALSE, key->state.mvp.elements);
+    if (program->extent >= 0 && !last)
+        glUniform2f(program->extent, key->state.target_extent.width, key->state.target_extent.height);
+    unsigned active = 0;
+    for (unsigned unit = 0; unit < TE4_RENDERER_MAX_TEXTURE_BINDINGS; ++unit) {
+        if (!params->targets[unit]) continue;
+        if (!last || last->textures[unit] != params->textures[unit]) {
+            if (active != unit) glActiveTexture(GL_TEXTURE0 + unit);
+            active = unit;
+            glBindTexture(params->targets[unit], params->textures[unit]);
+        }
+        if (!last || last->samplers[unit] != params->samplers[unit])
+            glBindSampler(unit, params->samplers[unit]);
+    }
+    if (active) glActiveTexture(GL_TEXTURE0);
+    for (unsigned i = 0; i < program->count; ++i) {
+        const shader_uniform *u = &program->uniforms[i];
+        const float *v = &params->values[u->offset];
+        unsigned end = i + 1 == program->count ? program->components : program->uniforms[i + 1].offset;
+        if (last && !memcmp(&last->values[u->offset], v, (end - u->offset) * sizeof(*v)))
+            continue;
+        switch (u->type) {
+        case TE4_RENDERER_SHADER_VALUE_FLOAT: glUniform1f(u->location, *v); break;
+        case TE4_RENDERER_SHADER_VALUE_VEC2: glUniform2fv(u->location, 1, v); break;
+        case TE4_RENDERER_SHADER_VALUE_VEC3: glUniform3fv(u->location, 1, v); break;
+        case TE4_RENDERER_SHADER_VALUE_VEC4: glUniform4fv(u->location, 1, v); break;
+        case TE4_RENDERER_SHADER_VALUE_MAT3: glUniformMatrix3fv(u->location, 1, GL_FALSE, v); break;
+        case TE4_RENDERER_SHADER_VALUE_MAT4: glUniformMatrix4fv(u->location, 1, GL_FALSE, v); break;
+        case TE4_RENDERER_SHADER_VALUE_SAMPLER_2D:
+        case TE4_RENDERER_SHADER_VALUE_SAMPLER_3D: glUniform1i(u->location, (GLint)*v); break;
+        }
+    }
 }
 
 static void apply_draw_key(browser_renderer *s, const draw_key *next, const draw_key *last)
@@ -750,6 +987,19 @@ static void apply_draw_key(browser_renderer *s, const draw_key *next, const draw
             }
         }
     }
+    GLuint program = next->effect ? next->effect->name : s->program;
+    if (s->active_program != program) {
+        glUseProgram(program);
+        s->active_program = program;
+    }
+    if (next->effect) {
+        apply_effect(next, last);
+        return;
+    }
+    if (last && last->effect) {
+        last = NULL;
+        prev = NULL;
+    }
     if (!last || last->texture != next->texture) glBindTexture(GL_TEXTURE_2D, next->texture);
     if (!last || last->sampler != next->sampler) glBindSampler(0, next->sampler);
     if (!last || memcmp(last->uv, next->uv, sizeof(next->uv)))
@@ -760,6 +1010,9 @@ static void apply_draw_key(browser_renderer *s, const draw_key *next, const draw
 
 static inline int draw_key_equal(const draw_key *a, const draw_key *b)
 {
+    if (a->effect != b->effect) return 0;
+    if (a->effect && memcmp(a->params, b->params,
+            offsetof(shader_values, values) + a->effect->components * sizeof(float))) return 0;
     if (a->texture != b->texture || a->sampler != b->sampler ||
         a->blend != b->blend || a->depth != b->depth ||
         a->write_depth != b->write_depth)
@@ -832,10 +1085,7 @@ static te4_renderer_status draw_indexed(void *state, const te4_renderer_draw_des
         if (!tex || tex->texture.dimension != TE4_RENDERER_TEXTURE_2D)
             return fail(error, "Missing WebGL 2D texture");
         key.texture = tex->name;
-        key.sampler = s->samplers[(b->sampler.min_filter == TE4_RENDERER_FILTER_LINEAR ? 1 : 0) |
-            (b->sampler.mag_filter == TE4_RENDERER_FILTER_LINEAR ? 2 : 0) |
-            (b->sampler.address_u == TE4_RENDERER_ADDRESS_REPEAT ? 4 : 0) |
-            (b->sampler.address_v == TE4_RENDERER_ADDRESS_REPEAT ? 8 : 0)];
+        key.sampler = select_sampler(s, &b->sampler);
         memcpy(key.uv, b->view.uv_scale, 2 * sizeof(float));
         memcpy(key.uv + 2, b->view.uv_bias, 2 * sizeof(float));
     }
@@ -843,6 +1093,14 @@ static te4_renderer_status draw_indexed(void *state, const te4_renderer_draw_des
     if (g->draws == STREAM_DRAWS || draw->vertex_count > STREAM_VERTICES - g->vertices ||
         draw->index_count > STREAM_INDICES - g->indices)
         flush_geometry(s);
+
+    if (p->builtin_program == TE4_RENDERER_BUILTIN_PROGRAM_NONE) {
+        resource *shader = lookup(s, p->shader_program, TE4_RENDERER_RESOURCE_SHADER_PROGRAM);
+        key.params = &g->params[g->draws];
+        if (!shader || !snapshot_effect(s, draw, shader->effect, key.params))
+            return fail(error, "Invalid WebGL shader draw");
+        key.effect = shader->effect;
+    }
 
     /* Do not split a single large draw. Widen indices: WebGL 2 reserves
      * 0xffff for primitive restart in an UNSIGNED_SHORT index buffer. */

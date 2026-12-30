@@ -14,6 +14,21 @@ endif()
 
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_CXX_STANDARD 11)
+file(GLOB_RECURSE GAME_SHADERS CONFIGURE_DEPENDS
+    "${ROOT}/game/modules/tome/data/gfx/shaders/*.frag"
+    "${ROOT}/game/modules/tome/data/gfx/shaders/*.vert"
+    "${ROOT}/game/engines/default/modules/boot/data/gfx/shaders/*.frag"
+    "${ROOT}/game/engines/default/data/gfx/shaders/*.frag")
+set(SHADER_LIBRARY "${CMAKE_CURRENT_BINARY_DIR}/webgl2_shaders.h")
+add_custom_command(OUTPUT "${SHADER_LIBRARY}"
+    COMMAND python3 -B "${CMAKE_CURRENT_LIST_DIR}/shaders.py" "${SHADER_LIBRARY}"
+    DEPENDS shaders.py ${GAME_SHADERS}
+        "${ROOT}/tools/renderer-shader-profile/shader_profile_probe.c"
+        "${S}/renderer/shader.c" "${S}/renderer/shader.h"
+        "${S}/renderer/shader_manifest.c" "${S}/renderer/shader_manifest.h"
+        "${S}/renderer/shader_normalizer.c" "${S}/renderer/shader_normalizer.h"
+    VERBATIM)
+set_source_files_properties(renderer/webgl2_backend.c PROPERTIES OBJECT_DEPENDS "${SHADER_LIBRARY}")
 include_directories(
     "${S}" "${S}/lua" "${S}/luasocket" "${S}/fov" "${S}/expat"
     "${S}/lxp" "${S}/libtcod_import" "${S}/physfs" "${S}/zlib" "${S}/bzip2"

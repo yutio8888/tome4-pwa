@@ -66,6 +66,10 @@ desktop, enabled = false, false
 warm()
 assert(not claimed and #logs == 0 and #calls == 0)
 enabled = true
+env.core.browser = {shaderQuality=1, shaderWeather=1}
+warm()
+assert(not claimed and #logs == 0 and #calls == 0)
+env.core.browser = nil
 warm()
 warm()
 reload()()
@@ -74,4 +78,14 @@ assert(table.concat(calls,",") == "lightningshield,shadowfire,circular_flames,fi
 local variant = Shader.new("firearcs", {timeScale=3})
 assert(clones == 9 and variant.shad ~= Shader.progs["firearcs[]"].shad)
 assert(variant.shad.parent == Shader.progs["firearcs[]"].shad.parent)
+env.core.browser = {shaderQuality=1, shaderWeather=0}
+for _, name in ipairs({"main_fbo/blur", "distort", "volumetric/volumetric", "weather_vapours"}) do
+	local restored = {name=name, shad=true}
+	Shader.loaded(restored)
+	assert(restored.shad == nil)
+end
+local first = Shader.new("fireball", {timeScale=2})
+local second = Shader.new("fireball", {timeScale=5})
+assert(first.shad ~= second.shad and first.shad.parent == second.shad.parent)
+assert(#calls == 9)
 print("combat shader prewarm: ok")

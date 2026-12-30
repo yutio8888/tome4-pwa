@@ -8,11 +8,13 @@ import json
 from pathlib import Path
 
 import media
+import shaders
 
 ROOT = media.ROOT
 GFX = 'game/modules/tome/data/gfx'
 ROOTS = ('bootstrap', 'game/loader', 'game/thirdparty', 'game/engines/default', 'game/modules/tome')
-TEXT = {'.lua', '.txt', '.tmx'}
+SCRIPTS = {'.lua', '.txt', '.tmx'}
+TEXT = SCRIPTS | shaders.SUFFIXES
 EXCLUDE = {'music', 'sound', 'shaders', 'html', 'cef3', 'jit', 'remdebug', 'ja_JP', 'ko_KR'}
 # These directories contain Lua particle code, UI definitions and routing only.
 # No file found in the checkout is ever admitted as a picture, font or sound.
@@ -31,7 +33,7 @@ def walk(path, root=ROOT):
             for item in sorted(path.iterdir()):
                 if not item.name.startswith('.') and item.name not in EXCLUDE:
                     yield from walk(item, root)
-    elif path.suffix.lower() in TEXT:
+    elif path.suffix.lower() in SCRIPTS:
         if '/locales/' in rel and path.stem in ('ja_JP', 'ko_KR', 'zh_hant', 'test_TEST'):
             return
         if not path.is_file():
@@ -42,6 +44,7 @@ def walk(path, root=ROOT):
 def source_files():
     for folder in ROOTS:
         yield from walk(ROOT / folder)
+    yield from shaders.files()
 
 
 def inputs(site):

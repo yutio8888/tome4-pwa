@@ -2013,8 +2013,13 @@ static int shader_is_active(lua_State *L)
 	}
 	if (lua_isnumber(L, 1)) {
 		if (lua_tonumber(L, 1) == 4) {
+#ifdef __EMSCRIPTEN__
+			/* The browser materializes the game's normalized shader library. */
+			lua_pushboolean(L, shaders_active);
+#else
 			lua_pushboolean(L, shaders_active &&
 				renderer_has_native_gl() && GLEW_EXT_gpu_shader4);
+#endif
 			return 1;
 		}
 	}

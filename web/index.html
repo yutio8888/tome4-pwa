@@ -94,9 +94,30 @@
         </div>
         <p id="zoom-note"></p>
       </fieldset>
+      <fieldset id="display-shaders">
+        <legend>着色器 <small>Shader</small></legend>
+        <div class="choices">
+          <label><input type="radio" name="shaders" value="0"><span>关闭</span></label>
+          <label><input type="radio" name="shaders" value="1" checked><span>轻量</span></label>
+          <label><input type="radio" name="shaders" value="2"><span>高画质</span></label>
+        </div>
+        <p id="shader-description"></p>
+        <div id="shader-tuning">
+          <label for="shader-weather">雾效</label>
+          <select id="shader-weather">
+            <option value="0">关闭</option>
+            <option value="1">轻量</option>
+            <option value="2">原生分辨率</option>
+          </select>
+          <label for="shader-gamma">亮度 <output id="gamma-value" for="shader-gamma"></output></label>
+          <input id="shader-gamma" type="range" min="60" max="180" step="5" value="100">
+        </div>
+        <p id="shader-note" role="status"></p>
+      </fieldset>
       <p class="display-keys"><kbd>F11</kbd> 切换全屏，<kbd>Esc</kbd> 或 <kbd>F9</kbd> 打开菜单或返回。</p>
       <div class="display-actions">
         <button id="display-reset">恢复默认</button>
+        <button id="shader-reload" hidden>重启并应用</button>
         <form method="dialog"><button>完成</button></form>
       </div>
     </dialog>

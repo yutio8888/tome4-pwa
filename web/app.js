@@ -45,6 +45,12 @@ let noticeTimer, shownSave, shownFailure;
 const desktop = touch ? null : new DesktopDisplay(frame, canvas, (w, h, zoom) => {
   if (!ended && !Module._te4_browser_resize(w, h, zoom)) console.warn('Unsupported game size', w, h, zoom);
 });
+const shaders = new ShaderSettings(() => running && scene === 0 && addons.reachedMenu && ime.hidden && !ended && !transferring &&
+  !addons.busy && !automatic.busy && !saves.pending && !saves.failure && !saves.aborted);
+if (touch) {
+  byId('display-button').hidden = false;
+  byId('display-button').onclick = () => byId('display-options').showModal();
+}
 
 function showTools() {
   if (touch && !document.querySelector('dialog[open]')) tools.showModal();
@@ -457,6 +463,7 @@ for (const event of ['pointerdown', 'keydown']) canvas.addEventListener(event, (
 });
 
 function controls() {
+  if (byId('display-options').open) shaders.update();
   soundState();
   addons.controls();
   if (touch) {
@@ -832,6 +839,9 @@ async function start() {
 
 var Module = {
   canvas,
+  shaderQuality:shaders.current.quality,
+  shaderWeather:shaders.current.weather,
+  shaderGamma:shaders.current.gamma,
   touch,
   touchWidth,
   touchScale,

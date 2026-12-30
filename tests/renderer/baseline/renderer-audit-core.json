@@ -1429,133 +1429,133 @@
       },
       {
         "c_symbol": "shader_new",
-        "line": 2032,
+        "line": 2037,
         "lua_name": "newShader",
         "path": "src/shaders.c"
       },
       {
         "c_symbol": "program_new",
-        "line": 2033,
+        "line": 2038,
         "lua_name": "newProgram",
         "path": "src/shaders.c"
       },
       {
         "c_symbol": "shader_is_active",
-        "line": 2034,
+        "line": 2039,
         "lua_name": "active",
         "path": "src/shaders.c"
       },
       {
         "c_symbol": "shader_disable",
-        "line": 2035,
+        "line": 2040,
         "lua_name": "disable",
         "path": "src/shaders.c"
       },
       {
         "c_symbol": "program_free",
-        "line": 2041,
+        "line": 2046,
         "lua_name": "__gc",
         "path": "src/shaders.c"
       },
       {
         "c_symbol": "program_clone",
-        "line": 2042,
+        "line": 2047,
         "lua_name": "clone",
         "path": "src/shaders.c"
       },
       {
         "c_symbol": "program_compile",
-        "line": 2043,
+        "line": 2048,
         "lua_name": "compile",
         "path": "src/shaders.c"
       },
       {
         "c_symbol": "program_attach",
-        "line": 2044,
+        "line": 2049,
         "lua_name": "attach",
         "path": "src/shaders.c"
       },
       {
         "c_symbol": "program_detach",
-        "line": 2045,
+        "line": 2050,
         "lua_name": "detach",
         "path": "src/shaders.c"
       },
       {
         "c_symbol": "program_set_uniform_number",
-        "line": 2046,
+        "line": 2051,
         "lua_name": "paramNumber",
         "path": "src/shaders.c"
       },
       {
         "c_symbol": "program_set_uniform_number2",
-        "line": 2047,
+        "line": 2052,
         "lua_name": "paramNumber2",
         "path": "src/shaders.c"
       },
       {
         "c_symbol": "program_set_uniform_number3",
-        "line": 2048,
+        "line": 2053,
         "lua_name": "paramNumber3",
         "path": "src/shaders.c"
       },
       {
         "c_symbol": "program_set_uniform_number4",
-        "line": 2049,
+        "line": 2054,
         "lua_name": "paramNumber4",
         "path": "src/shaders.c"
       },
       {
         "c_symbol": "program_set_uniform_texture",
-        "line": 2050,
+        "line": 2055,
         "lua_name": "paramTexture",
         "path": "src/shaders.c"
       },
       {
         "c_symbol": "program_remove_resets",
-        "line": 2051,
+        "line": 2056,
         "lua_name": "resetClean",
         "path": "src/shaders.c"
       },
       {
         "c_symbol": "program_reset_uniform_number",
-        "line": 2052,
+        "line": 2057,
         "lua_name": "resetParamNumber",
         "path": "src/shaders.c"
       },
       {
         "c_symbol": "program_reset_uniform_number2",
-        "line": 2053,
+        "line": 2058,
         "lua_name": "resetParamNumber2",
         "path": "src/shaders.c"
       },
       {
         "c_symbol": "program_reset_uniform_number3",
-        "line": 2054,
+        "line": 2059,
         "lua_name": "resetParamNumber3",
         "path": "src/shaders.c"
       },
       {
         "c_symbol": "program_reset_uniform_number4",
-        "line": 2055,
+        "line": 2060,
         "lua_name": "resetParamNumber4",
         "path": "src/shaders.c"
       },
       {
         "c_symbol": "program_reset_uniform_texture",
-        "line": 2056,
+        "line": 2061,
         "lua_name": "resetParamTexture",
         "path": "src/shaders.c"
       },
       {
         "c_symbol": "program_use",
-        "line": 2057,
+        "line": 2062,
         "lua_name": "use",
         "path": "src/shaders.c"
       },
       {
         "c_symbol": "shader_free",
-        "line": 2063,
+        "line": 2068,
         "lua_name": "__gc",
         "path": "src/shaders.c"
       },
@@ -30265,14 +30265,14 @@
           "gl{program}": [
             702,
             792,
-            2070
+            2075
           ],
           "gl{shader}": [
             669,
             684,
             764,
             778,
-            2069
+            2074
           ]
         }
       },

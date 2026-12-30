@@ -3,6 +3,10 @@
 #include "lauxlib.h"
 #include "music.h"
 #include "te4web.h"
+#include <stdbool.h>
+#include "main.h"
+#include "renderer/compat/legacy_state_adapter.h"
+#include "renderer/compat/legacy_texture_draw.h"
 #include "luasocket/except.h"
 #include <emscripten/emscripten.h>
 #include <SDL3/SDL.h>
@@ -278,6 +282,34 @@ static void register_builtin_pairs(lua_State *L)
     lua_settop(L, browser);
 }
 
+/* A procedural layer has no source texture. Write straight RGBA into a
+ * unit-sized logical target, then blend exactly once at map resolution. */
+static int draw_shader_layer(lua_State *L)
+{
+    static const float corners[] = {0,0, 0,1, 1,1, 1,0};
+    static const float white[] = {1,1,1,1, 1,1,1,1, 1,1,1,1, 1,1,1,1};
+    static const uint16_t indices[] = {0,1,2, 0,2,3};
+    const te4_renderer_legacy_triangle_batch_desc layer = {
+        .positions = corners, .colors = white, .uvs = corners, .vertex_count = 4,
+        .indices = indices, .index_count = 6, .blend_mode = TE4_RENDERER_BLEND_REPLACE,
+        .require_custom_shader = TE4_RENDERER_TRUE
+    };
+    te4_renderer_legacy_state_adapter *state = renderer_legacy_state();
+    te4_renderer_legacy_state_snapshot saved;
+    if (te4_renderer_legacy_state_snapshot_current(state, &saved) != TE4_RENDERER_OK ||
+        te4_renderer_legacy_state_set_blend_mode(state, layer.blend_mode) != TE4_RENDERER_OK) {
+        lua_pushboolean(L, 0);
+        return 1;
+    }
+    te4_renderer_error error = {0};
+    te4_renderer_legacy_draw_result result =
+        te4_renderer_legacy_texture_draw_bridge_submit_triangle_batch(
+            renderer_legacy_texture_draw_bridge(), &layer, &error);
+    te4_renderer_legacy_state_set_blend_mode(state, saved.blend_mode);
+    lua_pushboolean(L, result == TE4_RENDERER_LEGACY_DRAW_SUBMITTED);
+    return 1;
+}
+
 void te4_web_register_save_clone(lua_State *L);
 
 void te4_web_init(lua_State *L)
@@ -285,6 +317,7 @@ void te4_web_init(lua_State *L)
     static const luaL_Reg browser[] = {
         {"setScene", set_scene}, {"textFocus", text_focus},
         {"displaySize", display_size}, {"showDisplayOptions", show_display},
+        {"drawShaderLayer", draw_shader_layer},
         {"padTile", pad_tile},
         {"playEffect", play_effect}, {"setMusic", set_music}, {"showTools", show_tools},
         {"loadedAddons", loaded_addons}, {NULL, NULL}
@@ -299,6 +332,12 @@ void te4_web_init(lua_State *L)
     lua_setfield(L, -2, "touchWidth");
     lua_pushnumber(L, EM_ASM_DOUBLE({ return Module['touchScale']; }));
     lua_setfield(L, -2, "touchScale");
+    lua_pushinteger(L, EM_ASM_INT({ return Module['shaderQuality'] | 0; }));
+    lua_setfield(L, -2, "shaderQuality");
+    lua_pushinteger(L, EM_ASM_INT({ return Module['shaderWeather'] | 0; }));
+    lua_setfield(L, -2, "shaderWeather");
+    lua_pushinteger(L, EM_ASM_INT({ return Module['shaderGamma'] | 0; }));
+    lua_setfield(L, -2, "shaderGamma");
     lua_pop(L, 1);
 }
 void te4_web_update(lua_State *L) { (void)L; }
