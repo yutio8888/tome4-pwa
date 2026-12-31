@@ -50,6 +50,7 @@ function _M:loadTileset(file)
 	for k, e in pairs(ts) do self.tilesets[k] = e end
 end
 
+local loadAliasTable
 function _M:init(w, h, fontname, fontsize, texture, allow_backcolor)
 	self.allow_backcolor = allow_backcolor
 	self.texture = texture
@@ -57,6 +58,14 @@ function _M:init(w, h, fontname, fontsize, texture, allow_backcolor)
 	self.font = core.display.newFont(fontname or "/data/font/DroidSansMono.ttf", fontsize or 14)
 	self.repo = {}
 	self.texture_store = {}
+	self.terrainDisplay, self.actorImage = nil, nil
+	if core.browser and self.prefix == OPEN_ART_PREFIX then
+		local pack = loadAliasTable(self.prefix)
+		if pack and pack.newTerrainDisplay then
+			self.terrainDisplay = pack.newTerrainDisplay()
+			self.actorImage = pack.actorImage
+		end
+	end
 end
 
 function concatPrefix(prefix, image_file)
@@ -77,7 +86,7 @@ function baseImageFile(image_file)
 end
 
 local alias_cache = {}
-local function loadAliasTable(prefix)
+loadAliasTable = function(prefix)
 	local cached = alias_cache[prefix]
 	if cached ~= nil then return cached or nil end
 	local path = prefix .. "aliases.lua"
@@ -86,6 +95,10 @@ local function loadAliasTable(prefix)
 		if f then
 			local ok, res = pcall(f)
 			if ok and type(res) == "table" then
+				if core.browser and prefix == OPEN_ART_PREFIX and fs.exists(prefix.."terrain/amber/cedar.png") then
+					local install = assert(loadfile(prefix.."amber.lua"))()
+					res.newTerrainDisplay, res.actorImage = install(res.exact, prefix)
+				end
 				alias_cache[prefix] = res
 				return res
 			end

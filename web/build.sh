@@ -33,6 +33,16 @@ cp COPYING "$site/COPYING.txt"
 cp web/XIPH-LICENSE.txt "$site/"
 cp game/modules/tome/data/gfx/open_art/LICENSE.txt "$site/OPEN-ART-LICENSE.txt"
 cp game/modules/tome/data/gfx/open_art/CREDITS.txt "$site/OPEN-ART-CREDITS.txt"
+cat >> "$site/OPEN-ART-CREDITS.txt" <<'EOF'
+
+Web edition • 琥珀暮野 / Amber Twilight
+ToME Open Art contributors, 2026. GNU GPL v3 only. See COPYING.txt.
+534 original images (356 replacements and 178 additions). See the file
+list and SHA-256 values in tools/open-art/amber/manifest.json. All other
+base artwork keeps its original notices and licenses above.
+Source sheets, prompts, procedural art and the offline compiler:
+https://github.com/yutio8888/tome4-pwa/releases/tag/open-art-amber-v1
+EOF
 if [[ -s "$site/tome.wasm" && -s "$site/tome.js" ]]; then
     python3 -B web/package.py --worker-only
 fi

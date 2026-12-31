@@ -854,8 +854,12 @@ function _M:updateMap(x, y)
 				self._fovcache.path_caches[ps]:set(x, y, g:check("block_move", x, y, self.path_strings_computed[ps] or ps, false, true))
 			end
 
-			g:getMapObjects(self.tiles, mos, 1)
-			g:setupMinimapInfo(g._mo, self)
+			-- A tile set can choose a display-only variation without replacing
+			-- grid entities, duplicating saved terrain or consuming game RNG.
+			local variant = self.tiles and self.tiles.terrainDisplay
+			local visual = variant and variant(g, x, y, self) or g
+			visual:getMapObjects(self.tiles, mos, 1)
+			g:setupMinimapInfo(visual._mo, self)
 		end
 		if t then
 			-- Handles trap being known

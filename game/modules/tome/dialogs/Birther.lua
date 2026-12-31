@@ -2532,6 +2532,12 @@ function _M:setTile(f, w, h, last, nude)
 				if class_img then
 					self.actor.image = class_img
 				end
+				-- The preview clone has no birth descriptor until apply(). Resolve
+				-- the current choice here without changing the saved actor's image.
+				if self.tiles and self.tiles.actorImage and self.actor ~= self.actor_base and not last then
+					local preview = self.tiles.actorImage{image=self.actor.image, descriptor=self.descriptors_by_type}
+					if preview then self.actor.image = preview end
+				end
 			else
 				self.actor.moddable_tile = drc.moddable_tile
 				self.actor.moddable_tile_base = drc.moddable_tile_base

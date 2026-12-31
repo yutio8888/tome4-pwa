@@ -1,0 +1,3747 @@
+{
+  "name": "Amber Twilight",
+  "author": "ToME Open Art contributors",
+  "selected_license": "GPL-3.0-only",
+  "archive": "open-art-amber-v1.tar.gz",
+  "sha256": "21204c59a55a7bb899ef543d6c2eb8e0d1e2ff87cb0f51b07bfb1018682c83aa",
+  "tiles": {
+    "player/amber/class_adventurer_female.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "b64fbeb7d67202c83cd61c14e5b16612ae23735c5d884cd9a5cfc29dcb3b76e6",
+      "replaces": null
+    },
+    "player/amber/class_alchemist_male.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "862951e3556259dc15dc86a75688446643e4a666f814cfb4fdbe8c9ae8ba1a84",
+      "replaces": null
+    },
+    "player/amber/class_anorithil_male.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "d56ea6c6b3daf50a6d8121008384aed66ee30068789dae2aeb25d4d3d89d7f2a",
+      "replaces": null
+    },
+    "player/amber/class_arcane_blade_male.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "71d078892f04e55b5237ef4ee4d4bc5db317efe742163e36dd184f20b917e095",
+      "replaces": null
+    },
+    "player/amber/class_archer_male.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "65bd5ca4ebf2826f3af59bb3d51b18086387ecf64ec95e9dad2da696cfa385c5",
+      "replaces": null
+    },
+    "player/amber/class_archmage_female.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "6b2fd9502e6d63b056cb30627f5b58accf4783dc714101de188b43d9500ae426",
+      "replaces": null
+    },
+    "player/amber/class_berserker_female.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "7ac5c9a46a5ff4c45cb29cec3df1f4989bc01b25e062ae1ff505c85de124b07b",
+      "replaces": null
+    },
+    "player/amber/class_brawler_female.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "77cf53fe86f2a02c583de6e456167fd1aa996410e7ed9f1d0719d03859882be7",
+      "replaces": null
+    },
+    "player/amber/class_bulwark_female.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "b3cba8d9674b021dd0a5ece9bf46a75da496e915b2a7bc0abba3d45175485177",
+      "replaces": null
+    },
+    "player/amber/class_chrono_male.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "6203077b816613ab16a2397f6399374856379da7d5fb1cfd73cb8da6d1f955fb",
+      "replaces": null
+    },
+    "player/amber/class_cursed_female.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "9acd1205a76803965904b746b5c67eaac12cd8976430571bbbb316aa3297b937",
+      "replaces": null
+    },
+    "player/amber/class_dwarf_caster_female.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "a7cbff6a4f6a62aed929c5db86c7fca1d572b7ad00dd1ef8ab36f76ff6219e37",
+      "replaces": null
+    },
+    "player/amber/class_dwarf_warrior_female.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "da5be8ebdaa6f8d92d45d6821d77da85214dcc2cd650e355e2ad43f0ff123ae7",
+      "replaces": null
+    },
+    "player/amber/class_elf_archer_male.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "31f715f5a3fe21fb5df106b0175fb32337a79aabe027ac4c55df7c90ea1b0976",
+      "replaces": null
+    },
+    "player/amber/class_elf_caster_female.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "f494eebb6efe89d0b69ead921d9f75370aeef58aa2857def320fb0ae7003890d",
+      "replaces": null
+    },
+    "player/amber/class_marauder_male.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "d73b9335822e36d835d5287fca0def6b1bb3708ea4dafd1c8c451707428952d8",
+      "replaces": null
+    },
+    "player/amber/class_necromancer_female.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "62ab87c7e4f2ff5165a034785c30c90195d78181c0eea2c8b611ea9e2c6f582e",
+      "replaces": null
+    },
+    "player/amber/class_oozemancer_female.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "6b32707f81f7f5a4418893d577250faa18ed0005f4374d82a8bbc5519d78160d",
+      "replaces": null
+    },
+    "player/amber/class_paladin_female.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "d92da46e1ae6d4ed3819f0efa880607bc054a858c145955c25697c865e955605",
+      "replaces": null
+    },
+    "player/amber/class_psionic_female.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "fc37b883e9b2fe6dc431a995580bfb9522fdef63262340372bb305ca24f2f2d9",
+      "replaces": null
+    },
+    "player/amber/class_reaver_female.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "37fb576233651bca7b60d0cf0f0614a311390ac8105ed8d7a9550655c960b7f4",
+      "replaces": null
+    },
+    "player/amber/class_rogue_male.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "8e47c931ff121c436f396b1159db70289e6a111ef5eb0c32fdda292a8869aefa",
+      "replaces": null
+    },
+    "player/amber/class_shadowblade_female.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "867c296f7acdaadcec5e7157605c77d0d487fa92f3ec55f7557bdf5bc0e74d96",
+      "replaces": null
+    },
+    "player/amber/class_skirmisher_female.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "26d933169c8d68f6c95c12832c2dc6c5e48d49ff5b9f2f34e608aaf8b06e2b0c",
+      "replaces": null
+    },
+    "player/amber/class_stone_warden_female.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "1694e39279f254027556ba0997a7110ac924e69a2697d7d4d75d925e4952a5f5",
+      "replaces": null
+    },
+    "player/amber/class_wilder_male.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "d11b85cc82f5147394f748697ad10be58ea00799fff71f6f52a3506ea91f164e",
+      "replaces": null
+    },
+    "player/amber/class_wyrmic_female.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "f46b4a2e6f9b1952a05de3d88b2ac76c831fbe3cc81feb9b072631d6ddd73e00",
+      "replaces": null
+    },
+    "player/amber/lich_female.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "824549b8c72b02f7f93acdb64d1b6721555b103e7432b5d1b5e2ff772fae5af3",
+      "replaces": null
+    },
+    "player/amber/lich_male.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "8795f3bfd6fe5b7dc18bcb2db3d02b38ac7c1bc66949f651fdbb713ca9a4d357",
+      "replaces": null
+    },
+    "player/amber/ogre_female.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "ffe4f12909c9a295866f5104f2dcc593613badc2c3e53b484bf8246abbac1d9f",
+      "replaces": null
+    },
+    "player/amber/ogre_guard_female.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "e69e87eff68ec702a177bd432a8f320aefdab61ff2ec64c46f3f5056e3836341",
+      "replaces": null
+    },
+    "player/amber/ogre_male.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "61c8b2f396ffa6ae5f6adf7c42e3a3d3f8633e202f462f46b68c4a94ee386dcd",
+      "replaces": null
+    },
+    "player/amber/runic_golem_female.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "70f53789a965045d0841fccc70a5aad6ec554da5cc51f3d23d7c8a1a6e7521dc",
+      "replaces": null
+    },
+    "player/amber/runic_golem_male.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "3ffb3b4057bd10da4bccaefc01cf0ab986b326973a8717a7fb079ff6c6698657",
+      "replaces": null
+    },
+    "player/amber/yeek_female.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "ca4b4f35f4189d43ed92f099391fee27d14a3bc94dd0b178649900c0c4d30c03",
+      "replaces": null
+    },
+    "player/amber/yeek_male.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "cb14176849dc1140baab17ca008162163ba75aa46661b04ec07feaee64dc6a30",
+      "replaces": null
+    },
+    "player/class_adventurer.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "1693921ab10089f1da21819053dae46da101ad65712023ad19dbec0d2ed87738",
+      "replaces": "f41d1ae504e9ac680e1b2b84a4fdf53d51edb5fd01b9ffcea0624abef4c59650"
+    },
+    "player/class_alchemist.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "6e99d9145243378147fed55a77aec487a01279414e2474fff1550e61bc71c13a",
+      "replaces": "65660403b7a7a1f10257ed917388d1b04f3e4bffac6a919388b8e864c5a597f4"
+    },
+    "player/class_anorithil.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "0e5897dc8c90aba60d071899623dc2c2d7e0f59f918b95a9f57a93c0638664be",
+      "replaces": "ad519551883d64d2f232e0f7af8d92873067f5b37c2516abe1f8cbd53febe4e9"
+    },
+    "player/class_arcane_blade.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "edea8e737ddbe6b83a87a1b4a6947d3395452e8f4434c380e2030186ec87133f",
+      "replaces": "162ba09e9657a2d20ffd1f58550b99bce053459ad6939e80aa1c8a735820f4af"
+    },
+    "player/class_archer.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "03d30ebf1b554025cb647bfb369f4060757a1abc0a9fb7fb95b1a7ffcd213b19",
+      "replaces": "84e9e12d0911d0de706a277bc45fe45840fc814f6e6537bb1a94a87fe4e0fa04"
+    },
+    "player/class_archmage.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "bd4265918f8ac57280c6689a03e3a4e5d657ed70cc3627864196b96f75abca61",
+      "replaces": "2d8371e3be16ab5f330d60f534a7cdfc824ce6099b868d69998bace01bc6bb20"
+    },
+    "player/class_berserker.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "00914617191106a9465cb5f773a67c0a77c33c11050e1bead2854c8b13df075f",
+      "replaces": "ca48131d33f62ace1038675ec5c42ace159799674a5a8bfcbada71a415d56259"
+    },
+    "player/class_brawler.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "9bc1f8ee3a4be123470d32d121dce87b81f04c5952039320bff81c0acc77175c",
+      "replaces": "031c227e40f9f837a835d576220f78fbbe429cd509b516ac1bee6eae6f50236d"
+    },
+    "player/class_bulwark.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "f6f805388de81cacccef59f3cdc4ab275c9cc4bc9d327f620dc1df06046d2e9b",
+      "replaces": "16993425599ec39b742867a6d2b729351870d07fe38881f6e9c33cc9f14169fa"
+    },
+    "player/class_chrono.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "408068ea534407dfa7b6597058837f7bead51ef1d31f00140006dff058cb946b",
+      "replaces": "4f958f8598c79b6fd0221c4413d8005607dbb285ec371ecaa1c7d8fcff1b48a1"
+    },
+    "player/class_cursed.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "c26a4b2d2a4063475d52a92f65b747494a39d2dcd6cd684c773ed62eb6a684a5",
+      "replaces": "7f60a549e2c0bc9c592609bfd80a21b0eb056027c7e57caaface742e52f0825a"
+    },
+    "player/class_dwarf_caster.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "05bdfaf85b941477213f8cea5e533af98c39efcdf3ffbbd1cd1dcb136d475e4b",
+      "replaces": "8ff4f6b0efb16c5b4e02662fb70bd4b467cc8b7972ab4497b37b728de17a3a7c"
+    },
+    "player/class_dwarf_warrior.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "c48fb5cfa317afa9deca3bd949cedd732c1a9a1a477ba45c12a1c4c18cde0da6",
+      "replaces": "3c91c0fe32a1f1293b7603b1474c2cc6af360abe45bf50a5fff04d8c9e75996d"
+    },
+    "player/class_elf_archer.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "8cbdfbc79f436d1146b98236414cc479a0013a3412b4e7f1bdb42877b49341fb",
+      "replaces": "5b68f4f44a418f99fde72954e8a631a05482a23e70fb98f57b2c8367b97f706e"
+    },
+    "player/class_elf_caster.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "ef8853152d07c707780d7c6b94af31b5c8b0e1320fc204bb0f00ea0d20100b9f",
+      "replaces": "f13d3f1a34f9be4da35bee6a5cf1240ffee282b9bae03196e31bd76c00d7f416"
+    },
+    "player/class_marauder.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "1e48f3ed8e5410ad1331754369d3c381f2131b7f73eef951da6abe67d6854198",
+      "replaces": "626def6bcb95c7ed40b642f721e77d6288c13dd19bb251a9500daa256ecd0efa"
+    },
+    "player/class_necromancer.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "0535ad2119ba6aafd8c2f5efe00b34e1970ab103909d5c6598e2d47d686bf384",
+      "replaces": "4c1af86cee4c2850306a802bc75b98e8f757dda99c99df7619c72a5aaee476cc"
+    },
+    "player/class_oozemancer.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "0076f22e12dde6eb56768f74d15accbed6f1929844993e1c3ca7d334d9836af8",
+      "replaces": "5638d79fefd8d97020166b86669dabf77cee58790e9b565d4795b28ec062bdc9"
+    },
+    "player/class_paladin.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "21ab9991c5878a47f3c0df89d23c3ba3f79ce26a28a5c83a85a6229cffa30945",
+      "replaces": "4056d58f0abf06bc7c6dc2a62fdf5dff2d223f819504aad0fe011174069bc979"
+    },
+    "player/class_psionic.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "6186a5466b486d85ed5b7bcbe537c443871b4a19ea2ff62177132071a988067f",
+      "replaces": "a35cc92fe7b87efc075dba4acfa52b19309b207ea1035bdcc5aa2a75aee5723e"
+    },
+    "player/class_reaver.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "1cc0d4ae256fa6771cf062244d505b4d87c202d9111ca43b8cfb424ea101bbf8",
+      "replaces": "095e91e39f4770f0ea68cef6fddb8b122d2a084ba9966253ff9e7ffbc9b831e5"
+    },
+    "player/class_rogue.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "95389ab3b327ffbf07a30d1f8ae2ab2e5e72a454f031a1c031151a8574d62332",
+      "replaces": "332e66323cf1d56906e019022dc5481a7ae7224e0579a5a12508c985ecd01c12"
+    },
+    "player/class_shadowblade.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "9dd4710abe37ddff799d5ca56bf89b3d691db68cd774687c03f4f3dc74107ec8",
+      "replaces": "95e7d02ad0b1841f4e0adfd9f47626fb6e104e10dcb7c186bd3403da5968e8bc"
+    },
+    "player/class_skeleton_caster.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "433253441761f90048cc1b697cbe2c91064452c6bc14b0f0bec925c97c00320d",
+      "replaces": "a3f625b5114b9c50e5cc1ec8a440056deeb2fb75564ab5ad285c9ae18ed5a12a"
+    },
+    "player/class_skirmisher.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "6dc0f74ce9b9d02ee8b52448c14f7e5a7f5b8e83999eb369101aaa1a73942aa2",
+      "replaces": "fb01b4d9ab5998a81a8cd83f30fe7d15fdc695873e80e648771eb8bd328ca43c"
+    },
+    "player/class_stone_warden.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "1a00b0d6486fff9407115d957b010558c40d99b1ea6babb7109fce893e358181",
+      "replaces": "36bc70955761bd054bd957a008cae27b76751fa9e7102cadd01f503138eb501c"
+    },
+    "player/class_wilder.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "391bbbbf8aad80df8dba5be3d15d003c1d0eb8f66a6e16817759397ce304fb52",
+      "replaces": "d8c46a7d9419426aa4c3e9ac742b87a2afa99619eb223cd90fcc7497d94c225a"
+    },
+    "player/class_wyrmic.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "5374fc8481102a6d46df17da21d4cff77f6825a1e004ac4629dd1ae13a308f00",
+      "replaces": "f210ee97a1f31960a3de729ce7a28301f8d19ab053a3d7cf1ea7a097a9741a6b"
+    },
+    "player/class_yeek.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "6ad4a4b48b901b8c4299f409673ea3af688071319229769706b11b849a2e0f33",
+      "replaces": "431bc20394c824aac9362d1e974b173aceb02920df8c1b7413bd53baf41aa1c1"
+    },
+    "player/cornac_female.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "ecd81fb14b032753792f2f286ad05343ee7c22a0cdde20d661310f830365543c",
+      "replaces": "0ee978d3adba319a10f7c363162d16686000b110828d09463b31b3a7f43ff698"
+    },
+    "player/cornac_male.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "b24d58864e4fc66a486a70edf9814a168ccf3f3ae2603d4f4cdda006560a3964",
+      "replaces": "6b4336e15c9cbd17386bb6a619d1871b10564739b77708201847a666e307a9c2"
+    },
+    "player/dwarf_female.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "f9a7e420c26ce7f438d864d95a189037df9faf4b73bf93c20cbeac184a4fd5f7",
+      "replaces": "8a750410045da6d23b17f5b2313a35d9728febdb9f4374e91042e47725b3d446"
+    },
+    "player/dwarf_male.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "b16d0a8f2953404049823e1eec39d838b1d86738b52e52199da52408edc8664e",
+      "replaces": "9fd29deffdf0b7e2268b332d46aec33f433a6d7c37b8f69110bf33497e72aa56"
+    },
+    "player/ghoul_female.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "19699741b8055f5a6ab91cf1c83c2cf73f2bd3848d5b2a8deae3b3c77e52e985",
+      "replaces": "3df48206db0a1a7cd0968f5ab4a94b94444b3392c4a171b70beb7a37a127bb59"
+    },
+    "player/ghoul_male.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "15cea9eb9f5ab4458fab37204018fdd5ea026d472bfdea21eaf9ebeb8078e4ea",
+      "replaces": "bfb9a11b1c13be83ad156dd50e47f8eca822c2cdb584c68ef1fa40613f2e76d9"
+    },
+    "player/halfling_female.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "5984a57ffaeb3acda01d1718b2b9ca8eecb8a9b05b5876a766c74dd8249c7c43",
+      "replaces": "05b579ddd57695ea9e8446c64d0a709c0c18f437a93300ced74d6132ebd2edb7"
+    },
+    "player/halfling_male.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "10c9e740e62ac127538ccc4da2fb6f4138ff32bad0514e4aa9a7ea109ac9c92f",
+      "replaces": "c28af495a74bb398e3303739e503378cc113b0a840c96c4222ccc091ac6cb5df"
+    },
+    "player/higher_female.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "5ab80ee5a79484dd6b142b86559d3e702c221c60ca13b86964d8fa17fb0f8dc3",
+      "replaces": "192a8d81336052cc5d665ab8145c4fdf6876203c93ed3fc02e7e8672435d952c"
+    },
+    "player/higher_male.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "a7f8479eb33b41fe3bfcdaa5391f95c187b144d07ded66bc9282d619c18f3d65",
+      "replaces": "174023e2160903759cbeca24373788230e64a4b8b7ed3ba4856e44eaa324f0ae"
+    },
+    "player/shalore_female.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "8a5bb55ef114369d2db1de5e18debd9349bf045c1c6b50331d96532425e401b2",
+      "replaces": "645f821275e7f3360a09328de1eeb72a4bc2f600d37ea52ffb6806657e9d1291"
+    },
+    "player/shalore_male.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "03a637e2ad61c93171b2e7c85f3a04e0fefb539d48e1c3f65e30e94f98eac9e5",
+      "replaces": "0c7bcc51c0b192f8ae6d4293a0b0f9f564bcd5114061a17f16be5d6bb700adc6"
+    },
+    "player/skeleton_female.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "6a2700ddc2ca3da3078a58cdc07fd767f79409ef88c6611ca5f3b15c88f9fcbf",
+      "replaces": "e29884bbc0e536f3c9eb2e4ffa2f8d982ac95e445bedca0023f4f44b1143ac95"
+    },
+    "player/skeleton_male.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "979e3e637345d82cce2f8b1cd58207b007b020d66f75ef2e318f46f3b89f7730",
+      "replaces": "e1b7447cee51131413c7b63007bdaa299c39f5ca6e52e06e8477a24de8662a44"
+    },
+    "player/thalore_female.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "02587dc46cfcf8e82b81fd580c59f5ed6a5c69d6cd060799e51d80d3bda1e332",
+      "replaces": "06da77488ba93601bcef8e73091b73fc220a098a1f881b2bb2d0173a3d973331"
+    },
+    "player/thalore_male.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "23f8f7f0e91f281f3946473f4f2f67247c39157d745f7ab0564404b111678fa1",
+      "replaces": "446d59a6da5eb2ca0ae4020dace386be320057ee9b3bb4051375d2866595e222"
+    },
+    "portrait/amber/lich_female.png": {
+      "width": 128,
+      "height": 128,
+      "opaque": false,
+      "sha256": "1e48d65470da2ecd8c8be76aa3029e091d2623c69095034bc4de73f57adbdef5",
+      "replaces": null
+    },
+    "portrait/amber/lich_male.png": {
+      "width": 128,
+      "height": 128,
+      "opaque": false,
+      "sha256": "5c9a786136475f047d1da0f42fccca34d0eed80a375363db4076784b91a2a881",
+      "replaces": null
+    },
+    "portrait/amber/ogre_female.png": {
+      "width": 128,
+      "height": 128,
+      "opaque": false,
+      "sha256": "34777d7aa3491449a9eae598f90efc1d9e16cc4a53659211814659381ac44e94",
+      "replaces": null
+    },
+    "portrait/amber/ogre_guard_female.png": {
+      "width": 128,
+      "height": 128,
+      "opaque": false,
+      "sha256": "be1b1136bd59304807a9f1a05c07aa09f6382bec33ef1f23e03f9342f88314a4",
+      "replaces": null
+    },
+    "portrait/amber/ogre_male.png": {
+      "width": 128,
+      "height": 128,
+      "opaque": false,
+      "sha256": "478034c79a3081aa69f88e5200577eef7b95367ad4293641567dc56ff2af1f96",
+      "replaces": null
+    },
+    "portrait/amber/runic_golem_female.png": {
+      "width": 128,
+      "height": 128,
+      "opaque": false,
+      "sha256": "411481c779f8c2745c5f308837d627e12a9c963116f06b879ebee70c38421c68",
+      "replaces": null
+    },
+    "portrait/amber/runic_golem_male.png": {
+      "width": 128,
+      "height": 128,
+      "opaque": false,
+      "sha256": "5f954698bdc43109528e5244423d0ffc7ae02d5d7e08e009047b5657cf74ef56",
+      "replaces": null
+    },
+    "portrait/amber/yeek_female.png": {
+      "width": 128,
+      "height": 128,
+      "opaque": false,
+      "sha256": "5bb4a3080e616f29b98808cca11fa68319c5f35c6f56b2befaff19c3534c2ee0",
+      "replaces": null
+    },
+    "portrait/amber/yeek_male.png": {
+      "width": 128,
+      "height": 128,
+      "opaque": false,
+      "sha256": "0bb206cb7c7a1de77dc549d0a3f3be618a5426dfcab32f0f9352a279a350ea3d",
+      "replaces": null
+    },
+    "portrait/antimagic.png": {
+      "width": 128,
+      "height": 128,
+      "opaque": false,
+      "sha256": "4059fad0f6553d304d2be0929100427a8ee403c9eedba33ff30426fd15c5402b",
+      "replaces": "cef59cb8c139b9e25221d675bb90b1a8835ae4205c87456a8600cec13dfc0020"
+    },
+    "portrait/cornac_female.png": {
+      "width": 128,
+      "height": 128,
+      "opaque": false,
+      "sha256": "901cb2b22ef8fcdc2d5a6c41ace64918c232926e04f35b2bb2ee03c86565dde6",
+      "replaces": "f2e1deefcc331d4de64cdd5d1487125cdb3f3bedf33795a3a06ad928396cd9f8"
+    },
+    "portrait/cornac_male.png": {
+      "width": 128,
+      "height": 128,
+      "opaque": false,
+      "sha256": "4d03c9dbd462136bfe2b81545687212ba0ae2d999c29f5b9f496dbcdf0838bb4",
+      "replaces": "75996eef0a7fd94b07fae69a15230b4f48657761fd208e1e336df4201d6c0da5"
+    },
+    "portrait/derth_attack_over.png": {
+      "width": 128,
+      "height": 128,
+      "opaque": false,
+      "sha256": "68e5efb6848de7b185248c6793d5a0593b6c303f2602ead68a4d92c31e34c938",
+      "replaces": "ead92f610bcc3ad0749074e0ee2582cecd05148026d8f8f39cf2a2016d52e907"
+    },
+    "portrait/dragon_water_ukllmswwik_the_wise.png": {
+      "width": 128,
+      "height": 128,
+      "opaque": false,
+      "sha256": "2f909ed9500ed5477a288328b8425c37c57e3164a0721bb28fe541f3fcab7d4f",
+      "replaces": "77c6940b13372db99210324b93779f0482c16b15100f1610d341fea7463d2b69"
+    },
+    "portrait/dwarf_female.png": {
+      "width": 128,
+      "height": 128,
+      "opaque": false,
+      "sha256": "ebd7e4eeca54b25bbeb465c15d2f22078774b20ffe794d97e93be8ec533ba500",
+      "replaces": "afc34ee4bb88e5b4150ff3718c50d872cf85ab22099ea361cdc1315b58d7c101"
+    },
+    "portrait/dwarf_male.png": {
+      "width": 128,
+      "height": 128,
+      "opaque": false,
+      "sha256": "bbb1ef2f88788525e199c988d2580302580b83e6c33e29452f88e2038d45d9e7",
+      "replaces": "485d66aa5cb5bc9d6cf24da88e0e68d5ffd6990e1ca142b257976b66cec8f66d"
+    },
+    "portrait/ghoul_female.png": {
+      "width": 128,
+      "height": 128,
+      "opaque": false,
+      "sha256": "2b13227b0add95e5b613dcce0b4e6259fd6795d2a0015261ccd0fed860298ac6",
+      "replaces": "5150c610a6f12ee00bbf05e1a05ca5c97289c7567497ed1ccd21ff9fe087f1fc"
+    },
+    "portrait/ghoul_male.png": {
+      "width": 128,
+      "height": 128,
+      "opaque": false,
+      "sha256": "986e4c99c90d4eed425484080647ef8cfbe4256f85ad51782d00daec29228225",
+      "replaces": "90b982e78ee8bca72f4d413d65cdb41c782da01ecf4ab01b81c8ad3185e7e83b"
+    },
+    "portrait/half_dead_lumberjack.png": {
+      "width": 128,
+      "height": 128,
+      "opaque": false,
+      "sha256": "b713cd3cdee4bea56878d2a673c5a20d23a8f8f2f34c812a28432863bda8b0c9",
+      "replaces": "f0559c1a88201256e2f2b8220d7167f7428ace674a2c1bbecf4cc52bc63c5d85"
+    },
+    "portrait/halfling_female.png": {
+      "width": 128,
+      "height": 128,
+      "opaque": false,
+      "sha256": "103b385dfaeed3f9a6c83c6fd2cc796ef74b1826f32f26bec1398bbc6cfdb976",
+      "replaces": "f4afc73404ad20545ed0daea8b4fb60971b8f64a4717d8d17122d84a973ff052"
+    },
+    "portrait/halfling_male.png": {
+      "width": 128,
+      "height": 128,
+      "opaque": false,
+      "sha256": "e3b27755b1acb4864497f2d2a340fac09977b2f38a1dd0fa0c1af0a6f3a5cdef",
+      "replaces": "1b3bb8d6c6cdd20f9dcb709192f3740fbca291c44d2f104be2d9728db6dda8eb"
+    },
+    "portrait/higher_female.png": {
+      "width": 128,
+      "height": 128,
+      "opaque": false,
+      "sha256": "a31ccb285a53e713683403300aa9d563f38e68fb578f703a432d926031fd2089",
+      "replaces": "4b1c3c8c54ebff9d0fa88e5d29bd7c1509bc052c950857507ec66adab815cbed"
+    },
+    "portrait/higher_male.png": {
+      "width": 128,
+      "height": 128,
+      "opaque": false,
+      "sha256": "319676099747096cd97e1d9a941be0a2d6560a02e9742d434683eff6c4c78c50",
+      "replaces": "a82fe593c65754b4354dacf920cdd2fc268c8f22a78197071d4a7e829ccf82ad"
+    },
+    "portrait/humanoid_dwarf_norgan.png": {
+      "width": 128,
+      "height": 128,
+      "opaque": false,
+      "sha256": "b29095699b31e298dae79f673dc1a87fedce996a5a0d70a12829a9a21dc2dfea",
+      "replaces": "8ccb629238d3c54fd93140ebce5064ccc1cf66db40f60bc1ad2e14c0fd8eadea"
+    },
+    "portrait/humanoid_elf_high_chronomancer_zemekkys.png": {
+      "width": 128,
+      "height": 128,
+      "opaque": false,
+      "sha256": "bcd7ef9317900a6c89b34aecab251317131046221d055e1998edba8c1c78b567",
+      "replaces": "72387fd19423a9c34819829ded75c771da82b0d2519a1c53b797fc364db79b78"
+    },
+    "portrait/humanoid_elf_limmir_the_jeweler.png": {
+      "width": 128,
+      "height": 128,
+      "opaque": false,
+      "sha256": "aabb60e3cd488a46a1a7494d95666e5baa5199f1637e73f99331728306e603ef",
+      "replaces": "3f884f3274f04f71dc1fcb3155ee94939b0d15a3dd47c23e017fec87c677396c"
+    },
+    "portrait/humanoid_halfling_protector_myssil.png": {
+      "width": 128,
+      "height": 128,
+      "opaque": false,
+      "sha256": "0c27fb4171d418dafb1a70789d3c28d41562f88d8b2352a41360dbdb410ea613",
+      "replaces": "2da7290c32aa6b4d86162d4f10b3db9337f26e3084219871195478f5b4493321"
+    },
+    "portrait/humanoid_human_apprentice_mage.png": {
+      "width": 128,
+      "height": 128,
+      "opaque": false,
+      "sha256": "846f55a1ffe38b74f51d857d199fd6803d3d8b65f07c22d3e3f7c9294c59e637",
+      "replaces": "01f0232e12f88f4bfe2d4e8bc3da8b3328c6ac482e292e3cdcd6fb9a0bb76c6e"
+    },
+    "portrait/humanoid_human_assassin_lord.png": {
+      "width": 128,
+      "height": 128,
+      "opaque": false,
+      "sha256": "7a510f291579bf81efe385642f8ec859c64185680021ae38ffbca4d4a8e1c69c",
+      "replaces": "668ce0d2ff399a7f5dff1a4a6593d5106cde6f8307cfb5d3ca4acb5dca3f20c7"
+    },
+    "portrait/humanoid_human_high_sun_paladin_aeryn.png": {
+      "width": 128,
+      "height": 128,
+      "opaque": false,
+      "sha256": "0cb4135105012be317a9f3c0af76334912969035bd3b177144c2c0c66d08fe42",
+      "replaces": "9f110a4bd98a48f99c6984633529512c35ae46f7432e8da73817e6fec857829b"
+    },
+    "portrait/humanoid_human_linaniil_supreme_archmage.png": {
+      "width": 128,
+      "height": 128,
+      "opaque": false,
+      "sha256": "c6ce63703e0eef5c5db51d7adcb0cb4cbe2a6b148ce7560838683e7e1bcf3b54",
+      "replaces": "a5cc1da7b74661706283a5c0b60cad59aa8d309e749c89c1f10aba38e2bed9a4"
+    },
+    "portrait/humanoid_human_lost_merchant.png": {
+      "width": 128,
+      "height": 128,
+      "opaque": false,
+      "sha256": "853d2e9fb980afa010d6c233f7030b83e432916b4b0b99828a20462aeda152f5",
+      "replaces": "2a3b07f3b8443cd1a4d838f5837938b544c495faad94b8fb7d64d0594aef4752"
+    },
+    "portrait/humanoid_human_necromancer.png": {
+      "width": 128,
+      "height": 128,
+      "opaque": false,
+      "sha256": "0670e4ac48f320fbee7ddd84fca4b4fbe5f6f74946ed75ab7df83a43ef80b6fd",
+      "replaces": "730f23ee4400d95f86556e1fc64152c0abde1fa40ca2bc6985fa28a1473b1123"
+    },
+    "portrait/humanoid_human_tannen.png": {
+      "width": 128,
+      "height": 128,
+      "opaque": false,
+      "sha256": "36576274c1ad2abae3060d71b5df5224807f291d569d917fbdc7aba9f6900362",
+      "replaces": "c92f2b4d421cd1cb22bc1c4c830a07b5f68ded51defdcac9adbb2e551f8c018c"
+    },
+    "portrait/humanoid_naga_slasul.png": {
+      "width": 128,
+      "height": 128,
+      "opaque": false,
+      "sha256": "174a4fd2e2bc249df15c85911f7563407e40f4babfcec3df6535e058aee0f05c",
+      "replaces": "97f6fe5a834000ba759238e3b9751f67fdd88c31e5b86151ff434b3d4bcdb3c9"
+    },
+    "portrait/humanoid_orc_golbug_the_destroyer.png": {
+      "width": 128,
+      "height": 128,
+      "opaque": false,
+      "sha256": "6569acbdc2d9f2bf536f8fff3ddb3c2798caa1cb4edd17c84db45aaf03f3ba4b",
+      "replaces": "50afe0c0ca44cabc86e6e25c2e584760efdf2bd1b55b0a835e4ffffb8e35a7d0"
+    },
+    "portrait/humanoid_shalore_grand_corruptor.png": {
+      "width": 128,
+      "height": 128,
+      "opaque": false,
+      "sha256": "5b74b155a4e9a3dfb9e8b52e0a8df6719ae1054a7ba721d4d20c7ffbb8d0fbf6",
+      "replaces": "16cc3edefdcba8da0624f29d5804f960939e505c6852c0164c7678f59068391e"
+    },
+    "portrait/humanoid_yeek_yeek_wayist.png": {
+      "width": 128,
+      "height": 128,
+      "opaque": false,
+      "sha256": "c0c94264ccc5ef3143cee466e652d6baf99edac09b4d0fff59d5ff4e24d2968c",
+      "replaces": "0908efa56bd5e064b96aab637b2c8dae5329605415be6e256507d79ad4754f54"
+    },
+    "portrait/shalore_female.png": {
+      "width": 128,
+      "height": 128,
+      "opaque": false,
+      "sha256": "b3a7b4f4539b0a4243a6572bf52fa2e9fdbefa4f60861d6fb499ced766ce53c6",
+      "replaces": "a63d85da4ca5cf892108eb50c230729b78223a4f7494bb3a699c198b972dbcba"
+    },
+    "portrait/shalore_male.png": {
+      "width": 128,
+      "height": 128,
+      "opaque": false,
+      "sha256": "6168968cf7196ae921e6f8605e49aad1c7f7d96b1e653a3ff0aa051541c265d4",
+      "replaces": "1d3c3e4a7dd53ca56480b3f8b0a0be1b1453b4c8426dc3940937850376239fdf"
+    },
+    "portrait/shop_urthol_s_wondrous_emporium.png": {
+      "width": 128,
+      "height": 128,
+      "opaque": false,
+      "sha256": "593d8600fb2e31a20041fdb97257b5ecc3d418102b1b0a45259c06575ec75f18",
+      "replaces": "ed576e618b58c24458aa9772f24dd7eef112415c9ccee091582d2374350b2158"
+    },
+    "portrait/skeleton_female.png": {
+      "width": 128,
+      "height": 128,
+      "opaque": false,
+      "sha256": "bfbc17b8505de11e087466bbc2cadbd618bf1ffab8dafa78be79d81ebc6c2cde",
+      "replaces": "4df2ba3b79d32c1800bbb1fd42c75e91c78979b268263f8c4fb2c06ed47293dd"
+    },
+    "portrait/skeleton_male.png": {
+      "width": 128,
+      "height": 128,
+      "opaque": false,
+      "sha256": "7ca3523b751593fe29eef6d47071b48fb6bb6762f8673f438f6fdc2a0011b474",
+      "replaces": "edca17a30842a010450cf53d043efef5d837c74f3e02784a3209af6fd171ab54"
+    },
+    "portrait/thalore_female.png": {
+      "width": 128,
+      "height": 128,
+      "opaque": false,
+      "sha256": "51736a5b544cfa7944fe1d30a5c4f2d12f4ad1669f6f5766670f73ced2868c97",
+      "replaces": "e5958ace1fd1e2ee3d595607b99959c7755dcf2c7718c609c2b63bf6ca2d6b45"
+    },
+    "portrait/thalore_male.png": {
+      "width": 128,
+      "height": 128,
+      "opaque": false,
+      "sha256": "f407367dcf1217728ada296d81382e2e03fba3aff47eb7b77397b5347922f47c",
+      "replaces": "2efc0e19136455ea0d3b2098dfe22f6c90bef9c296f2ee00102406665dda8646"
+    },
+    "portrait/the_master.png": {
+      "width": 128,
+      "height": 128,
+      "opaque": false,
+      "sha256": "c8361aad65bf65f8062b22f95247edb7149ba17ea59538e3b0a2406c8c24c14c",
+      "replaces": "14e9ec1c47421600c4f5a8cb59dcc8146885aeba506d4e775bac52f97ca53638"
+    },
+    "portrait/unknown.png": {
+      "width": 128,
+      "height": 128,
+      "opaque": false,
+      "sha256": "c4485c37fdb938809e9630d7171c0e58710ff045c6060d94e686807884ce880b",
+      "replaces": "381dee791812d1b5af3b41836c618b6ef4b6ea1669f3e4b8650451b405cc9599"
+    },
+    "portrait/win.png": {
+      "width": 128,
+      "height": 128,
+      "opaque": false,
+      "sha256": "9cbbfc67490b42bd2c25fb57fb1bb7f4d92cbf93ad41ec3eb42ee8f6785a1b14",
+      "replaces": "b5393c11556fa72d130799bd1fd5628bac804f0bd768194fa4f2537903f238eb"
+    },
+    "store/shop_door.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "6ce186164af4e03ee621b33b8118b903c140376058b758c3c7df8a4164c3235b",
+      "replaces": "3bd0556490778ce8a29ad3a3db788804bf35cbe1a09a2b1dea50c90ef10d9251"
+    },
+    "store/shop_door2.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "5f8f7577a64d1e33cc1cd5789d9a3a701aa9e6383fa38caa385854cff2119860",
+      "replaces": "b84fc03353b36fc604c43be56a62a74368b3338f0dd71aa14e9c191316c6dfc5"
+    },
+    "store/shop_door_barred.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "75bdee41bf52cef5571e98c4fd56656babc749a4d62371fdedd3ffbd4d3145f4",
+      "replaces": "95e51fcb355d04cb0a28bc4e8f728bba5d583f22b84f4a059843c25bb4875381"
+    },
+    "store/shop_sign_alchemist.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "3ff56c7072c46e4b04a7788fa1df46bccf8c2aaf1462b325a9a1c9b61c7231ef",
+      "replaces": "d2cce986ec0f1e11879ad8138d31895b8c42ed7eee0915369604ae0e927792bc"
+    },
+    "store/shop_sign_arcane_cloth.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "d8640fac93fced64d60bb5e614598e602133b1ad2e06c3933e8683dce3f41541",
+      "replaces": "6974f1c30c2c640dd9725a5817776b06f63267ab42f99a74664c983068f0b921"
+    },
+    "store/shop_sign_armory.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "00d77cb008b24f8b6bf24fdd0334bb634b0c9a71375421ed24b76806bf4f8240",
+      "replaces": "ebf4007ef81587cf06fb8813ea0d6f1464dfca33f6fea68b57411441df1ce7e9"
+    },
+    "store/shop_sign_axesmith.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "298e8e54595b5427b9ce6949ce3c1ec6afa6266f6be081d2b9d29608ae2e318c",
+      "replaces": "151c995e07a9420db05f99d45389341a87af80eb4dd4c465791f978e08885851"
+    },
+    "store/shop_sign_bows.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "3f7b4d7bece82321a86cc9b183d8e034fe215a57a29f35a4367d7811c5a5ee50",
+      "replaces": "84f074ec180d3b0da6ba92755d071139cc44e6474be99aaa3baf498baabcabc6"
+    },
+    "store/shop_sign_bows_slings.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "7738911b9203fbee7de95066a8297e4e2ee9f22baf8dea3f01cfdc3477336b78",
+      "replaces": "3e0309b27216ae47926ca9436eec50ebf5986d75cf2f79d8f796632bcab1a652"
+    },
+    "store/shop_sign_herbalist.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "58b55365a613c4eef2ea23ab903d5f29900bc264048a6ed7f9f7972a39fd82ed",
+      "replaces": "f612772927b816cb98f7b4f01181716743313fffcc9500f24d72564e5d9a1ea3"
+    },
+    "store/shop_sign_jewelry.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "17a8d9bd2a98e73fbda02e7b187641abd2e65a7b84bf21ed305509c1fcf840a6",
+      "replaces": "6a8d7570d03a7b567a95fc38b94f4c761654c8fd1af32670bcf0c59eeb413020"
+    },
+    "store/shop_sign_knives.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "760d17473aab1b90839507f21a37ce775000e87e84c56b4d0042f941e49dc62f",
+      "replaces": "0f2b60a05323d4a3c2fb9dcd42daca1f623b61f254f456249df3d0744514fab2"
+    },
+    "store/shop_sign_library.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "b642e0cd03b4f795f82ef3e7c2a6bb68e4728c47cc7a0711910f27261125592f",
+      "replaces": "b01851a7a5b0bd73a22897abd6da658483694f23dda68fb1d80e94b59ac88676"
+    },
+    "store/shop_sign_macesmith.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "f50eb0d59b67f843f431a5374f10cf0448c9e0a548a456612e2608fa9223e1f9",
+      "replaces": "fa40e544898c5809eb5ea8d5ceb303098d6086e185b26c84fede341df6e7bfbe"
+    },
+    "store/shop_sign_rings.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "0a4aa5fccd4144dda6fd92d4caa0bcad1f4c1307331077cdbbe9c33a6aa0f63f",
+      "replaces": "0fa81a07775abe4005d2262b1a044295ec91b8ae3b953cd05d9a30a3f69e893d"
+    },
+    "store/shop_sign_runemaster.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "1abb9bb9be050cf48f64fde77a7c1aa35b00ad24cd72a5be6771197f30afa85c",
+      "replaces": "ba473e10013bfcb8c47d8561881ebece618b588de2770db1bb43dc1943adefa1"
+    },
+    "store/shop_sign_staves.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "bd265eade28eab243ded5ba6b647a2f1cbf626df328c51eede4fdf0229d573cc",
+      "replaces": "425f551208420602d9d8e9b483c92d8d2e6ab0bbfdcc334663b82ab3fb0f891f"
+    },
+    "store/shop_sign_staves_wands.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "c9c86a2085f313454d4732014d986f5f2e0d154c1dc60846f99c12dd6c00eb23",
+      "replaces": "4c38a5501636ed69921eaf8468be7e5ca88ce193c0ef8786c4fa982d449141b1"
+    },
+    "store/shop_sign_swordsmith.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "44c0296629d6e8186af86b0e44ec348fbd60b3b01e78bc3046b03fadd29df6af",
+      "replaces": "14eedb87eebcfe6b4a18ea645e1354a66c7415989db13b049ee27c8674a614ff"
+    },
+    "store/shop_sign_tailor.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "943ef8f054ab7a3dea3f9cb7bb937cbaac54a9d7e5c4d21268506aee84ce032d",
+      "replaces": "2b87ed3bb91aaedfeea67baaad0d1ff64f095d53f9d0e17cbabf052b92fd5005"
+    },
+    "store/shop_sign_tanner.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "b88d984770ebdc73e46ce07d23a36e65e95bed9f14dc82eb96745d9887ea1e44",
+      "replaces": "d3e4469057ddb38bf9a140fcb5e46bea3a0d6f838665fe73f5f37da7b222eba4"
+    },
+    "store/shop_sign_trainer.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "71f91c512e87f6032647134074ef26036b7af432be7669335453989818e201b0",
+      "replaces": "fcf22f09f0b0479b90db756a9329a4df6914e511ae1c8d86b834664923e4a4ef"
+    },
+    "store/shop_sign_urthols_emporium.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "3b2c9dc6a2ae4100070e1193a347372ff82ca4b5862e74a74a71d7ec5824b75a",
+      "replaces": "9f08d8330117407aca2a5d4fa3faa9781b1ee728e407b6365282d998566a1ae1"
+    },
+    "store/shop_sign_utility_store.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "4b9434e4d638f79e78d5b4d0ca415153f439c765b6d4f6756e193186e082df6f",
+      "replaces": "edc6b4f22333971f0ceb7828525ca269deb587f72ea924b08559ee12862dad33"
+    },
+    "store/tree_bow_sign.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "656d26d451e001b1f97d7fa9a4f3252546bfb6e8f2d797e5cde9ef0de4b0f59a",
+      "replaces": "2e0fc7e892622c7417619f629f4ed71ddedfaeab42b6f79c90a66283f62e0eab"
+    },
+    "store/tree_leather_sign.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "abf7e1210db62798dec058e92790ce021beb454a4f2b59d9f43707d73f6f82dc",
+      "replaces": "816ae43e72468f7b79aa1d3dd941e11acd85506ef4d6184f13ed3c7820f9c188"
+    },
+    "store/tree_leaves_sign.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "f4bd7fe1385f6b3070a22e0f0bca5045116d6438f6c7d8406189acff99b76fd4",
+      "replaces": "bc0524db5a3d2388ad5b1cbdd0dcac05dbe8c7b20d7dbf9443d2f265f85fdc15"
+    },
+    "store/tree_mace_sign.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "f030f0c3e4469efbc7c8536d626cfbef0aa5768e800337208fe42f9f826184c9",
+      "replaces": "c970cb924000fffd8d7d185e3b1cc33b4bd860d31aecba81926f193d597b8fa9"
+    },
+    "store/tree_plate_sign.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "d5d29a9a3acee3b73ca8dcd3896a6447002582a4b8e0b655d71cdf1640f0375b",
+      "replaces": "d19302fa8bc660a2f2504c668a85d2ac016ee2178cd380a07cad6ae6ee618173"
+    },
+    "store/tree_sword_sign.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "398cf1c6dcda7203009f17731cdf3ee274e315a674e03c31286e13ea730a9684",
+      "replaces": "7455374ffd731daebdba5ba005958d7a6747464df304b6886686866fe124c903"
+    },
+    "terrain/altar.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "84e95c569727a7655ef7eb4a5fc97c5edff55d881e5eb20f764047111a2b1584",
+      "replaces": "f152a2a7da2cead7f75329e68e89bc638c1f4d143949d623bcdfaa869753306d"
+    },
+    "terrain/amber/basalt.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "8d9254c670c384d080b8d9985efd6510e3e26a07c96aef0fbdcb3c6c7d5a987f",
+      "replaces": null
+    },
+    "terrain/amber/birch.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "62929d9c5b8b74f673442fd83694a97ce293079371e1169547143f298759109b",
+      "replaces": null
+    },
+    "terrain/amber/blocked_gate.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "6c3359be33e9e85a96c5f5648be1ea2456d4a52150fd1bed5e9500c0ab65d009",
+      "replaces": null
+    },
+    "terrain/amber/bluebells.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "1a1e1d6836a644891ca09d1def618dd76156d96a7d37bbdfcdd00c5c5e630316",
+      "replaces": null
+    },
+    "terrain/amber/bubbles.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "f5d2c080c2a8780a6c0f349db14c8edbbf8ee7fdadc9e1f7d00e2883b436475a",
+      "replaces": null
+    },
+    "terrain/amber/canopy.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "872cb5298ef31a9622f4ae109a3304e3cacf5babe8578bd4732204636ae5f2e9",
+      "replaces": null
+    },
+    "terrain/amber/cavern1.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "01de3af247444e1e06d221c56074f2508863907e219685bb9cd1a128f6bf680b",
+      "replaces": null
+    },
+    "terrain/amber/cavern2.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "2d1ec8abea15cf8c0f990e462577333da5c513d2bf9d9b82e481a79053365943",
+      "replaces": null
+    },
+    "terrain/amber/cavern3.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "112f5c320c06f49532b11eefb27948e7cb4e85631adb3ec7d54d91c66abe066e",
+      "replaces": null
+    },
+    "terrain/amber/cavern4.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "fb79a515aa22dbcdd2ba6d55d30d813871d554e741b7ace0059e709dde32e8c7",
+      "replaces": null
+    },
+    "terrain/amber/cedar.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "932542a7606d09af152cd22c63ab4e7e6ee3f789f124421c9270852ebf6a934b",
+      "replaces": null
+    },
+    "terrain/amber/char.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "917ecf868d8f624e11eedf36d0365e2c73813a82bce49636024b972eaca69326",
+      "replaces": null
+    },
+    "terrain/amber/closed_cave.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "1e3ed705d40c5ef6822ed1ec6a05bbf9258fc455d7155f2a54676d83588f9421",
+      "replaces": null
+    },
+    "terrain/amber/cobble1.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "e222867f17be8c0f5f061431b734bb941aaf7666cbaa928c3f8193afe1f0b4ee",
+      "replaces": null
+    },
+    "terrain/amber/cobble2.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "e5f258ab680c313e2cb2062f339d51027fba733838f1ac939b9d72d5a19c2ffa",
+      "replaces": null
+    },
+    "terrain/amber/cobble3.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "28c26854c2082704bb1f1897b9977c9d1320555f422c5f578ef2d8a2220c3f3e",
+      "replaces": null
+    },
+    "terrain/amber/cobble4.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "c404f186f5191437e310cac177092b4fa81f6b64b5b6045fb93c39dca20dc52f",
+      "replaces": null
+    },
+    "terrain/amber/cropland.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "eb3b7cee23bb7f196d4b8746162556cf34906790cda0f6580d93eb02b4e7e0b0",
+      "replaces": null
+    },
+    "terrain/amber/cypress.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "07daeb0e1816964f1ee66e373bf96b14943d6f9cde5845fafe042e4b41f65848",
+      "replaces": null
+    },
+    "terrain/amber/dune1.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "c5a5690e96fa9bcb6a8cb33fc8a6b8cd380b1f849f1ffd3efa92548df6436ddb",
+      "replaces": null
+    },
+    "terrain/amber/dune2.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "01bcc99a00db8c54a3a55d106bad9f7b2adea0bfd54fcdca5417b3739b6f67bf",
+      "replaces": null
+    },
+    "terrain/amber/dune3.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "f3bee04ab14f4a1195a2ff576ba56c001a9ba25b69a3ae2ceda524cf2a17402a",
+      "replaces": null
+    },
+    "terrain/amber/fern1.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "dddc876da67cb0508b300e75aac43a6689b68ca75c6d43aa632fec3bb22157ed",
+      "replaces": null
+    },
+    "terrain/amber/fern2.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "578573e7e02b144ec86f47aab2988695d8abba334c9ab18acaccf969785994f8",
+      "replaces": null
+    },
+    "terrain/amber/fern3.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "a00b04753963497ed6cd52553313f04258d367f477f46f79433bd26a0ff27aa6",
+      "replaces": null
+    },
+    "terrain/amber/fir.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "2e98d008d04be50f82f376a9cfb6557381cc69733e12927999fe7a756b59e9b4",
+      "replaces": null
+    },
+    "terrain/amber/fungus1.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "e721a5661c064e105049ebae1ec48791f33fa64ff82360f99cf78b3bc127ff76",
+      "replaces": null
+    },
+    "terrain/amber/fungus2.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "4d4526e850dad1805d86118d7d151fa0570e832aedc9d69de0d54f8bdd72fba8",
+      "replaces": null
+    },
+    "terrain/amber/fungus3.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "561949c75dae467afbca1a464fc40b808373af15320e0320d44f7dd4d032181b",
+      "replaces": null
+    },
+    "terrain/amber/glade15.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "4ad7b057198e7f0570ff18bd040647f8df4a77570e70a2a042d10ba6a769df08",
+      "replaces": null
+    },
+    "terrain/amber/glade16.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "abef4dde6dd385d2b64585375a4280e85f50cb894b79e8d46e97f61ee78a337b",
+      "replaces": null
+    },
+    "terrain/amber/golden.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "cb1837b30dcd8764f05ed6847013ee293d0e2439132e810ebd8bfdd1dac9fd9b",
+      "replaces": null
+    },
+    "terrain/amber/grove1.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "dd7ed72cfbbdb4673b98fa9adfa77fe47aafa2cc5f3ae5e83763ecd899784c0b",
+      "replaces": null
+    },
+    "terrain/amber/grove2.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "4d241ed3434b84f974ace0e38f30556ae35fb561699574d06e2f6fb7006dceb2",
+      "replaces": null
+    },
+    "terrain/amber/grove3.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "0b4652a07c68820b0c534b47ac57da4fc2989ebe2e4f1a0b3aefe6d320bf02de",
+      "replaces": null
+    },
+    "terrain/amber/grove4.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "e85fe837bf2debc1cace30b61df5ad279bef4805832248817ba8e8b0b18edb6c",
+      "replaces": null
+    },
+    "terrain/amber/grove5.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "36d34d70540dd0e5f05ab1ba546a715a7fc643c8219c1d476cab5debe9cb4377",
+      "replaces": null
+    },
+    "terrain/amber/grove6.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "b23011ae3a1728e5cbe8041bd73766aaf182acc764f264840b944c806610d998",
+      "replaces": null
+    },
+    "terrain/amber/grove7.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "c9508cd322cf6d1897c476f759a1847e62bd575c4ea7ec290335be978f2a2a83",
+      "replaces": null
+    },
+    "terrain/amber/grove8.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "068facd3c18d9f3b9d7dfb95beed9828c48aa1a6a918ef8afa948a9817fc3df3",
+      "replaces": null
+    },
+    "terrain/amber/grove9.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "42d8dbbd2a20fb5bfb5c3b2d91353bbd42a4e0524e97d47228319efe6f86c9d9",
+      "replaces": null
+    },
+    "terrain/amber/ice_pine.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "0b8ef14dc2f652085cbe0e9bed5132f43d0b87598be1e893daf07348f41cacf8",
+      "replaces": null
+    },
+    "terrain/amber/icewall.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "3a9456ce17782a54380d260d90466d75705d860c90971ae8322058bc7b6426f8",
+      "replaces": null
+    },
+    "terrain/amber/linden.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "671d93b722aae73f3ba5869e5fc0860da4d10297f6c1a06d2c582bd58b462229",
+      "replaces": null
+    },
+    "terrain/amber/ocean1.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "9937913b2562ca6ce0f9836bc667181bbecdcf97a0118f4a59fc4cf0bcc85a92",
+      "replaces": null
+    },
+    "terrain/amber/ocean2.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "3b2a04b367edb3f161677e84d9ea494b1b2942779c45e41e6ee807d01921137e",
+      "replaces": null
+    },
+    "terrain/amber/ocean3.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "4242ab1a65bd7f3da52ba68086629a993eae67dff528222b5534ed29a88bfb28",
+      "replaces": null
+    },
+    "terrain/amber/old1.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "f5adff33616730170d47d4cb94e2b28fc29a08b0c6a61d024e4bdce8cff2e791",
+      "replaces": null
+    },
+    "terrain/amber/old2.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "86f7facb6175abffc64f8028fed11eeae246f77a4b2c57c83cd82d28433f0d65",
+      "replaces": null
+    },
+    "terrain/amber/old3.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "3c727e2fc8e7f10cb4e8b3548596d0249d85dc8cec5a7f2c8e51a6e79b3e88f3",
+      "replaces": null
+    },
+    "terrain/amber/old4.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "8951d265d744a5b2bb6aced3980b0b31519fbfc31d9c9be11e3abe0fef638eaa",
+      "replaces": null
+    },
+    "terrain/amber/old5.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "6b49b67e49ec3061a660ad147374a8e8874fcc22f9130be72eb0b24a8822f9ae",
+      "replaces": null
+    },
+    "terrain/amber/old_cedar.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "ff7ee3b2aa4287abe74646f5a46743240687227eac335b82362e76fe2522363d",
+      "replaces": null
+    },
+    "terrain/amber/old_fir.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "19a2c791557d1fcebb7f7e28340a48df43ebeeef31b21c7eb46f1e8136d73831",
+      "replaces": null
+    },
+    "terrain/amber/old_oak.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "8cb057cc3337ba3c70d917fd9a8e2a328ac4e7cacbb238b28894aa0440c3f6eb",
+      "replaces": null
+    },
+    "terrain/amber/old_willow.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "fd8e9be8e65e8e36e38cea3add3177eafb12ed8b21b706c0f64382a089dfd66b",
+      "replaces": null
+    },
+    "terrain/amber/old_yew.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "5469a702b3765500196e934ce686cbc96f01317ed28cbc47339444f92b9d459e",
+      "replaces": null
+    },
+    "terrain/amber/ooze1.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "03562e411368431b52c919a1f36c74a606d171e60f433b142b46d786133043bd",
+      "replaces": null
+    },
+    "terrain/amber/ooze2.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "8c8a156de6015138c27427b084ec4d0b60684122d04ce0048d301b6ad4b4577c",
+      "replaces": null
+    },
+    "terrain/amber/ooze3.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "77f63e0b06e2d0c1b84e9c84ab6bee1b38466143ccc7b28be47ba069b69f5911",
+      "replaces": null
+    },
+    "terrain/amber/orb2.png": {
+      "width": 64,
+      "height": 128,
+      "opaque": false,
+      "sha256": "59bf505b88db68594247fade7ef29d59ff538a0945b620ab998c7152a75da17b",
+      "replaces": null
+    },
+    "terrain/amber/orb3.png": {
+      "width": 64,
+      "height": 128,
+      "opaque": false,
+      "sha256": "49f5f08a9f4e76e80bd7c86c0ee5101de25ba5b4542426c8713bd120a8c7b01a",
+      "replaces": null
+    },
+    "terrain/amber/orb4.png": {
+      "width": 64,
+      "height": 128,
+      "opaque": false,
+      "sha256": "7039cf49e5425f6f316fc8e1568cd5d361a233c78f9239757e0ee753b461b93f",
+      "replaces": null
+    },
+    "terrain/amber/orb5.png": {
+      "width": 64,
+      "height": 128,
+      "opaque": false,
+      "sha256": "148936b3954d6256bb03686ce96a3bd0c7ff2d0e2a8b642afbf96257cb9c29fe",
+      "replaces": null
+    },
+    "terrain/amber/orchids.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "f2ae33c26f5d9d4ccefef56e25869d94cfb8ebb477112024fcfaf8a3ec2f755d",
+      "replaces": null
+    },
+    "terrain/amber/path0.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "92ba1c18673a601a4d233fb6f974dc7bb3f71d14c427c3910a67da62cbc0e2bf",
+      "replaces": null
+    },
+    "terrain/amber/path1.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "ee4bb9c780beb8e2d4230898e8a7df81d5eed8c2a6393ee5de23da1a1c87dbf5",
+      "replaces": null
+    },
+    "terrain/amber/path10.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "7461a9c572f08bb270f33f98e519d3e56b7c112488d10c70420a1bc2f8062140",
+      "replaces": null
+    },
+    "terrain/amber/path11.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "1617d9c689159f1b5bdb5c93c08500844b33731271aaf052a25d759f6d1bcc40",
+      "replaces": null
+    },
+    "terrain/amber/path12.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "337ba9326cd9c2694036b46f4c1c7ef873bccf1312f233718e713179aa980530",
+      "replaces": null
+    },
+    "terrain/amber/path13.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "34664dc5cf7627e32cd40432a77e52bf686befea13be98f370c82c92fc874b91",
+      "replaces": null
+    },
+    "terrain/amber/path14.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "287f1207411c3466dc692a7821c9cbad8d872142f81a120b9a46d7d2621a2395",
+      "replaces": null
+    },
+    "terrain/amber/path15.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "2e96bc163dd03a3f555a3aee0dfc8aadb79e966c0b9a5d2e38480e82046e146d",
+      "replaces": null
+    },
+    "terrain/amber/path16.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "9250cbec6de52cfc6608e210a4858447c87622098a186e13b149591f9ab771ac",
+      "replaces": null
+    },
+    "terrain/amber/path17.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "9abe49da503d068fa0436d18a24f40d05b833b831ff3c22064b38835d2f29c97",
+      "replaces": null
+    },
+    "terrain/amber/path2.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "e1daaaf95fd03513ae454877325e619ae602a8c0f1ee5e38d4b55cac0201823c",
+      "replaces": null
+    },
+    "terrain/amber/path3.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "a5cf37f22b5695371be770016c8b50455630ac4d1e91d98692bb892a1567ff12",
+      "replaces": null
+    },
+    "terrain/amber/path4.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "a46a5d1368363c5c95d6447304e775543820597f8298d6c4d124538ecb43f32c",
+      "replaces": null
+    },
+    "terrain/amber/path5.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "0b57915a622fba7c11738ecb7091f66eb49b2b3610525256f60d08c1e3f2d1b1",
+      "replaces": null
+    },
+    "terrain/amber/path6.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "3b7a630f093ce21c388c96a91b1ffd0a49234ada9dc79dd2bfbfea8a335f8558",
+      "replaces": null
+    },
+    "terrain/amber/path7.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "c65e4c3db7e9b46f1944b6dccffb2e84008cc363b3064214b7624e558f1bddc5",
+      "replaces": null
+    },
+    "terrain/amber/path8.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "1ba2131987841d72f0e4541c2e8b6fb62699c3aefb0855b274e47d4bb2944d0f",
+      "replaces": null
+    },
+    "terrain/amber/path9.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "fba5e7ecb2bf31456707a830d2146fd9d483fa1a354933c485557e060e1e7ed0",
+      "replaces": null
+    },
+    "terrain/amber/pedestal.png": {
+      "width": 64,
+      "height": 128,
+      "opaque": false,
+      "sha256": "a2e5af66fe387a105384a6ba4d5bb077fa5887199ca3eaceb13c110b56158550",
+      "replaces": null
+    },
+    "terrain/amber/poison1.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "f326dc102fc017767098b21e5f51ac94f3e2a1a1189f5fad7e6a15701073d0f9",
+      "replaces": null
+    },
+    "terrain/amber/poison2.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "720d2f6b6609da33c04c46ae6c63e00d73016dc7360b0cf57f1905279c181828",
+      "replaces": null
+    },
+    "terrain/amber/poison3.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "cef20dc87fa063b064319544509af082a50885c3c5d527962931181b221cd1cc",
+      "replaces": null
+    },
+    "terrain/amber/poppies.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "5b717e4d0eeb15b88f36653c9bf3fb0cd6e1dea9fae14b2d3c350ab30a60dc87",
+      "replaces": null
+    },
+    "terrain/amber/ridge1.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "e16372e27acbc93c3cd49da13073e808a2f678064bc37a0a678d2e983d0c3133",
+      "replaces": null
+    },
+    "terrain/amber/ridge2.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "fed62ad7cc5fef0fbb3f4bfbc230c7b04dfac6aa82ab5a9ac808506224b6ea8c",
+      "replaces": null
+    },
+    "terrain/amber/ridge3.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "5114e6ede1526ff0acc9fa30a0a60515d05a11f200e4389c6f19231eb1fc6c2a",
+      "replaces": null
+    },
+    "terrain/amber/ridge4.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "1cba51552d3579a47540d800f262827010705122f669bad8738b7c0b1ec6fd02",
+      "replaces": null
+    },
+    "terrain/amber/road0.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "bf2dac5aede9b72276169e0148e984dca804ae9b245da423443cd3344d676d43",
+      "replaces": null
+    },
+    "terrain/amber/road1.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "bac41d3e02a862f28798fcfdf48b113205554e95fb2c7adc91cbcc7d3a1527f4",
+      "replaces": null
+    },
+    "terrain/amber/road10.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "340c6817310fcf85a80ae25293406347acb6025db6c4bc48f0c53c1f16fcbb89",
+      "replaces": null
+    },
+    "terrain/amber/road11.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "52f491da41b1123320322e3141e9be0daedd7837f77457dc6a9fc015041f2a08",
+      "replaces": null
+    },
+    "terrain/amber/road12.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "ca6eb4f13ba88ef1312a9b224605c44c611212a4568381cdcf067bd2a483fe52",
+      "replaces": null
+    },
+    "terrain/amber/road13.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "ce69a83829fc59776f6c0fcdc1bcaddf9318228533664d9ee3870c96d116784b",
+      "replaces": null
+    },
+    "terrain/amber/road14.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "2677db52c0f194239d6b75e4660afd1d48ba65a59187da44bb3d9bcec1c2dce6",
+      "replaces": null
+    },
+    "terrain/amber/road15.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "2bd4969d5fcdc700c381e3435fc3af41c35950848eac3bd185286306c1e6771b",
+      "replaces": null
+    },
+    "terrain/amber/road16.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "2291d0bf3ac17c23622d08b1cb7f19f6ed6b3d4c04ad48fdc2afc9a4c2295785",
+      "replaces": null
+    },
+    "terrain/amber/road17.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "4eed3851f0ee32892323ec2ed19d0a513b1f8af297515ab85510399a40df7d51",
+      "replaces": null
+    },
+    "terrain/amber/road2.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "4d0d8198b3daad9993ed2f993bd1cc85aba2eb908500dcada457c8d9d48a53ee",
+      "replaces": null
+    },
+    "terrain/amber/road3.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "f9ac6a9c32e65ec12b4c5a6684baf9d54b1e4e8ff776b764d1ab15149785c485",
+      "replaces": null
+    },
+    "terrain/amber/road4.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "ee14b51a1578b1d7eb3ad2d2d5ff9d634621f8aec98f3eefed5522fb69b77683",
+      "replaces": null
+    },
+    "terrain/amber/road5.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "2c19440d92019130f4e09bbbf6a59641a906d3ab55e4ffad04f4784d5fcaea2e",
+      "replaces": null
+    },
+    "terrain/amber/road6.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "34d037e0b4468d4576b0f35b9eee9635106d5f23a842ac32bd62d9422f0f575d",
+      "replaces": null
+    },
+    "terrain/amber/road7.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "dd86c81d859af4743fd1ebfcd083073ff545d0c17ce24999723d48b74689936e",
+      "replaces": null
+    },
+    "terrain/amber/road8.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "ac1bad23ed7e4bc99c3d1a38e438dedf66c3adbb982dbaa61d0d1b485f612f6f",
+      "replaces": null
+    },
+    "terrain/amber/road9.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "da7e807ebad13c56617bd60f71cac07d9565c8ce86a26e05200a404ab870ea9d",
+      "replaces": null
+    },
+    "terrain/amber/sand1.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "792980c7049610081c8f8cace4848dfee7266119c2f744eaa283c67bd08d10e8",
+      "replaces": null
+    },
+    "terrain/amber/sand2.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "7765d2d45cdd228d698b129761afd48b91086bfc62f2385d472935ed548cc7a9",
+      "replaces": null
+    },
+    "terrain/amber/sand3.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "80efa7388bdf4f753de95fbacc33da8ecdf400c77b8f8dae79fac3fe9dc049a3",
+      "replaces": null
+    },
+    "terrain/amber/sandstone1.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "62e9c732fdde5590d957b2a442e670c3ff4e2280d09667937f9929fe2b081dd0",
+      "replaces": null
+    },
+    "terrain/amber/sandstone2.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "52de08f9593af8d7bea76255e7d1760eeb2ab272e3acb172883dc8909fd2608b",
+      "replaces": null
+    },
+    "terrain/amber/sandstone3.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "d08c43b619be4eb28610e9a1519baf72c7fcd3aade7c58d02326e2ab87e6947a",
+      "replaces": null
+    },
+    "terrain/amber/scree.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "b1c2369970e89e4dde528630fc9a9f490c7bcbd42fb743dc5bc5b6ec4f799c80",
+      "replaces": null
+    },
+    "terrain/amber/shale1.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "121109f7b410ae86e004e238a29b14aadb6864c85ad6162eef98a6bd138bd422",
+      "replaces": null
+    },
+    "terrain/amber/shale2.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "9b024ae4a44c2a430986f6f9b66263b67381f56f85726a40cf42a16909b35cf6",
+      "replaces": null
+    },
+    "terrain/amber/shale3.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "c4997fffcb2267af047c807971d6bfec9fd049bf5d0107e5a23f9bd7b41382d9",
+      "replaces": null
+    },
+    "terrain/amber/shale4.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "2674534452b1f535225008129495850c0c7f192b8371edc7ad330f98e2984e21",
+      "replaces": null
+    },
+    "terrain/amber/shallows1.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "b26cccafb79ec660d06df9d3b9032f268208f0b2febe2f5c4e2e1999a014a3d2",
+      "replaces": null
+    },
+    "terrain/amber/shallows2.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "02cbabca9393219ee8441a305abe964e83791a872c0ccab214c893384653ca87",
+      "replaces": null
+    },
+    "terrain/amber/shallows3.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "b3cc99dba9abb9979ebf45cc8b2fa510a2b94523146b91d213081100222eb7c6",
+      "replaces": null
+    },
+    "terrain/amber/slime1.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "08f3ded62f0337fdf849fcecd47334cd497bb937388412b1ee142b0a72ac6bc3",
+      "replaces": null
+    },
+    "terrain/amber/slime2.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "78c21277c08ce38dfd89eabcbf83a6755a8ff8c857065619a2d474da13f119fa",
+      "replaces": null
+    },
+    "terrain/amber/slime3.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "21068ac87622d17becef3277df4d0a4803495be291143c0618aab5915ecf30ac",
+      "replaces": null
+    },
+    "terrain/amber/slime4.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "f2a9f9cb82a4f0c218e2d0efc36670661b601e8c70ab324a605940b6734dbefb",
+      "replaces": null
+    },
+    "terrain/amber/snow_birch.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "88c2ecafc1135a1cf0ce1f97068885f564e94ce45a2688275a6aafb813300d1f",
+      "replaces": null
+    },
+    "terrain/amber/snow_fir.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "79b11f7e9789f9ef69f2f9f0b6f0ef910e763a8068041db6c4968b55a7dd9ff6",
+      "replaces": null
+    },
+    "terrain/amber/summit.png": {
+      "width": 256,
+      "height": 512,
+      "opaque": false,
+      "sha256": "77f15d81921864f44fe041a37f1985e474a05818489e920d8f04a7efc73cc5cf",
+      "replaces": null
+    },
+    "terrain/amber/vein.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "4f32525e56891c123f3d7688bfbe8e09137100fed300eae958b28182224abe14",
+      "replaces": null
+    },
+    "terrain/amber/volcano.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "00d8d2a1cc55c6c4f10d2b1e96c5546816a1e6348e9ff835e059dbd54ab701f5",
+      "replaces": null
+    },
+    "terrain/autumn_tree.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "af4c07fa4ca3b3b75e6730364af43cf9675c03ff2860a4c5ca21cec8eecf6807",
+      "replaces": "ec6b25003caba6a622aa1ff91e2bad0939165ec465ac9a416e5394942712bda7"
+    },
+    "terrain/bone/bone_floor_01.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "8e53e231e21fa81711cd07a14032d2c319f6280d0c3f507997f23b7c3c371205",
+      "replaces": "33ac0d6204ad706b7c078f02eda5c5a42e4033cc30df59e26f5dc3b045b171a2"
+    },
+    "terrain/bone_wall_01.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "851eafb417baa7d202aa0da63b3fcdf0f5ec7f9bab8f489d8f8f2b4a564befd7",
+      "replaces": "e033b7a85e265d56a287425e671042ecf0407d3f87bd98f2ab4d6621b6860564"
+    },
+    "terrain/burnt_tree.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "81d0e98a1a92850c510d669845b284ef70a5d2231f2cd3390d4ddac52154abab",
+      "replaces": "ef82f9c12890eebf5a3e22e8d2cff8d0acc92fe3981d4d572b604d5b68eb7488"
+    },
+    "terrain/cave/cave_floor_1_01.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "b3fd17d1aeff3c8651af12ff4441ae761247441dfb59476dba0b96efaddee162",
+      "replaces": "d0910727136eb8907764e675b969615d635ffdebf5b815b37e13b1f6cf25ef7f"
+    },
+    "terrain/cave/cave_wall_01.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "c393e0671b4de1534072a5a01470c140475b86ff92fea7ceb82396e960848d27",
+      "replaces": "1b85d13574a436c8a1c66e5d261a3a95bedc4f1fe5579e1536ea7340e7af7b5c"
+    },
+    "terrain/cave_entrance01.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "c88c53ae267f26bca5a454ff2d2e86fda8dcb823e9888b7b6d8791a187cecee1",
+      "replaces": "60d4d9f01716bd941fda653c8b7a4d3dc9cf5973890c6e2052538de24e2a1847"
+    },
+    "terrain/coffin_opened_01_64.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "39ecee90a968015d8c64ccd0a74b7630da301550114ddcfef8b2e066adee6995",
+      "replaces": "e79bdd63e82a86b17db4b1a4a20640f4d5d7edf9ffa589edc614f45bf9d95093"
+    },
+    "terrain/coffin_unopened_01_64.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "c6e1e5ef56dfc8f8b375f7e403f52ea671ff815d8b11b3d7fd3a23fd72a85508",
+      "replaces": "2f1470889229ab9288a0d80f88653c65750d1da0cdfcb73688da9d28eea575cc"
+    },
+    "terrain/cracks/ground_9_01.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "da449ef674c5678f8cd79fdc8e09b256841544acc4941a6e7d75fe226fa2de29",
+      "replaces": "37cd1330d3350056165ea841f7e3ae4e51dda3b2c5d3e120926b46c65507eb12"
+    },
+    "terrain/crystal_alpha1.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "0e000486f923105cb5ad0a842f22a71f37a2ea3e5ed8e9eeda000992ac420d45",
+      "replaces": "6b69f2c450c7b2b72c7c2f46101711eb46cc75d705843622347ad39567a8edf6"
+    },
+    "terrain/crystal_alpha2.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "507a7686edbcf885e8c72e9d633f5bc24104c3d61bc50c5142bec5c2a997c2ce",
+      "replaces": "862efeeaf356fcc6759fe008e2a35f9da655e979e50fa7656a887635a7b3c4c4"
+    },
+    "terrain/crystal_alpha3.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "b9b090ff4b60ecb4372303da2f12dc0e03641d9e82f134a523d5cfa411676182",
+      "replaces": "e17c6518069211501715a0d9abe1c290e50b3429688c0ca428ec7049b0dbbac8"
+    },
+    "terrain/crystal_alpha4.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "bd4ac87ee69c3d6ed0f6983a594b0a810c904cdd5ab8f35618ef2c1791e1831e",
+      "replaces": "8cae25721d3a87c24806135aaadfc8be57bde7b1acba71d04344d9e26a565580"
+    },
+    "terrain/crystal_alpha5.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "ab48209b49c9bd0a1b0a9b5800086ba6ccb0305f37c20b672f29167983575b50",
+      "replaces": "310eed48f85b49e3883b9b2c1d627bd67b682e0432536c33831f2c34bc0f87f3"
+    },
+    "terrain/crystal_alpha6.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "087482fb00c711f264a5ac8f44b6038bde331d174967fbe5ab18c7cb74713126",
+      "replaces": "8fd9a1473b1d03fb9c883da85c0326b2d7c118ba0555af100f5ccde4a3b829d9"
+    },
+    "terrain/crystal_floor1.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "285c26949a83ab86d6154c71fef618e3bdfb6b0684b436fc56e362b0de291850",
+      "replaces": "3c254fb13e14d13fe375861df166ef089805a7696e37e77ff9b4d9dbe69b4a4a"
+    },
+    "terrain/crystal_floor2.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "ee0a2c17e754ab8745a0d220179db6e99e519dcca6bbbf5c387818843c3c4128",
+      "replaces": "d6cafeebc149c9b20fd46d155eca521cfb7bd2b4e640bf3f1d1c0a6025020bee"
+    },
+    "terrain/crystal_floor3.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "19129a3e9e071e92f37da96add8cf95e2627ac2a74d67f8f4db81153e4331bb7",
+      "replaces": "afb83966055b7a4f5f9769e4f988aaaf8d66848d17d5ff1823a395b59ac49dca"
+    },
+    "terrain/crystal_floor4.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "790d58f700f3ef9b99b7a1466b15d2d6693de3a08e3f8e6e934e4a894a7bab39",
+      "replaces": "930a69a5cda703be7998b4d8a1bcaa3eb0f3417fcc0cc3c319dd7abb32c1f554"
+    },
+    "terrain/crystal_ladder_down.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "cba7d4d81190cd78969f21a5935527a2766528bbb7cc8243635111a463f806c9",
+      "replaces": "bf95d961ab674601888724f6e9c710b4a81252c3d138e40552c9a9bd4bba2268"
+    },
+    "terrain/crystal_ladder_up.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "2504a6439b6f56f5857b6f0fb86e525989e01d196fb7bfc427572b735b5c479f",
+      "replaces": "6098b1f91fca10e3f409b469383f41d447081cf67ac85af4037a05a9be62cd39"
+    },
+    "terrain/cultivation.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "25e4c7bdfe45114e6875ec3b67ddd392f355b6544349055348f7d48e359a1d8a",
+      "replaces": "483a8d3ce303afcf3cc0c765ec2e32ff360229211499decb2430f8ed81bcfd3a"
+    },
+    "terrain/death_door_01.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "02260e45d90a4530f4c7ba7cb03f4a2c7d9a909c9a7dfd2f5cc6368ebe5ecae1",
+      "replaces": "2445eaa6b6339f53245b45528ceee86f436a5336a16cb8f6d33923383a31dd21"
+    },
+    "terrain/death_door_swirl.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "d80cc3223165585b584db6113776aed6f860af36ec06bafd942a4cd9b9620739",
+      "replaces": "901cd533e3ebd28522250d4ab30499f20c593c2b8e01dd1cb9c8694469bf7f44"
+    },
+    "terrain/dungeon_entrance01.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "9290a547cc023b577ee83f32bb424ff3eea5565aec1a3b58475bcb50590b05c1",
+      "replaces": "6cdec675d3144dd63a5903a1c78c8a8421ea689253dbb53b95a1b9d7835d244b"
+    },
+    "terrain/farportal-base.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "d1679aefacf5daece2b40c62ee27fcd3d182913a2622b65698513877130d83cd",
+      "replaces": "cf4c44d0ce03c8e58537a1defa10ca374e03e50767398125f5e90ea08321a4cb"
+    },
+    "terrain/farportal-blue-vortex.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "2f86ce025df904809b962a8e2a127f81b1398f7018395f0d9056c4104784ac92",
+      "replaces": "aff8251fa7e74f10742285b1aa94299a7a0a36c909449e341a938c53a3090dfe"
+    },
+    "terrain/farportal-void-vortex.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "107c74c8a4af97fba8b4cf511a48a67710ad7bedfc4f8a01ee3d50e86229fb47",
+      "replaces": "7ac7f6d7f4371aa0c8c60b835254f6288d6254162b807f23860d954d37d3d7fb"
+    },
+    "terrain/floor_pentagram.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "2b2c5e9be3131ddc0e9278dc23753505090d0880fce9859406ff4072ebe0214e",
+      "replaces": "56663d9566bd8e105a2658f94ff5dc318abc173b5340656c6cf01e115ff906e6"
+    },
+    "terrain/floor_tile.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "9493dab6678cc3cd418764fdc4de56e4ec3e5573ac9650a4b64017bc8ed0e4cc",
+      "replaces": "3e05bb8107a6eec222862c6cb55fafe56b46c885e1db4afe25af845467b7eb0c"
+    },
+    "terrain/flower.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "69bdfab508b0cf7fdaf28b1dd245b0f0ab584c1918d14ccdac0e7f3b0c21edec",
+      "replaces": "880b6f8c5e2146f716a29cba646f16c92eae5802492984058b747eab2e5127c6"
+    },
+    "terrain/flower_01.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "bfd5731cb4304272635460faa575f667c8995798e960637cf1aabb0a7362610a",
+      "replaces": "30cda7c9c75cf68854ce07546f206267dddabdf4516960e22b854502cf543a2d"
+    },
+    "terrain/flower_02.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "970f2a55b121eb48c13ae97795f50c484790760196664da932435a9fecb5eed8",
+      "replaces": "13fbab8bd082d8e3481e496c7cc97ee9d5c44897e18dc2a9564354b67fd9d941"
+    },
+    "terrain/flower_03.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "fe858c18bbad103efda2d4025e8310e0c2b6b61920c8771a5b6f2e10aa5dcea3",
+      "replaces": "693a104bd1c77d8ad8d3ef9ed24c8d07d58d09b9986ee053f60c9c117e99b69f"
+    },
+    "terrain/flower_04.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "68ec870acb67cb79e8ba334cf77ee38fe0eb6e705c704dedfaaae28abbfdd139",
+      "replaces": "d157ae113705c75e2dbb261b428f084571050f9e8ccc1b8b7200a88354bea16c"
+    },
+    "terrain/flower_05.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "8bde3e690947e2a8f4c3d07f2216656fad9c5ec68eae042c64121e0267331571",
+      "replaces": "6fa296105d910fbded8afad19316a3cb2cd5055d01caa5a3ba703df6ce4aa0bc"
+    },
+    "terrain/flower_06.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "59efbeacad2ec65eb592f788d87c9fee427ac33cecc749d2c881af6b4b01b663",
+      "replaces": "363dc0aabd0626ba370bf75439abd12185473bab249caa7bedd1d1a31861026e"
+    },
+    "terrain/frozen_ground.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "b306b3c27851e1bfd3322f6ce5279089e31b34e509b183704f45f7e02dd4e72e",
+      "replaces": "b5d23f7458de2831c8880bd222d1663e09fbf2591f88957571b9ba0e680bc506"
+    },
+    "terrain/frozen_sea.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "2658b235eccc81da3a12d1be04d6347d84ebce7c00dcda781c7dc5f628a1c2e2",
+      "replaces": "d8d894df7680db425818ed0b44a0d941072d2b35af724f0f48701a69cc0b71bf"
+    },
+    "terrain/golden_mountain5_1.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "9cedfdcbc4c8e6822f991e55af3741fae60b7bec6ed48744d5fbe69ee7ca6463",
+      "replaces": "6d3b5557147fe672e6bcd3be2792a6a074a9652f9cab1f59a076b7c10bd1ffdf"
+    },
+    "terrain/gothic_walls/gothic_wall_01.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "aece01b650b1e9c4389c49619d96dbb162b6ae94e79f0985e3be2f4d7e6246a6",
+      "replaces": "853fe8f5176aafe7e457e94a2b01fee94623447567fc956d25b0694b3d74f667"
+    },
+    "terrain/granite_door1.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "b00fe182c1032c7099c02d4fea18edd7dceb0cad135e37d6ba2aebe738813875",
+      "replaces": "fb67caec85ad8ffcd28cbdffd20a0c79f40a27a0ea5e0f6a548c8f66748100d1"
+    },
+    "terrain/granite_door1_open.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "5cd85fa7b72cc538749e5de6420a18abda8eabc40fca1afeee008c013ac53f20",
+      "replaces": "70a1fec9ab5c22347240eadb88097ac50b3ebaf892aa5068adf3695c930db5cd"
+    },
+    "terrain/granite_door1_open_vert.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "314b8f365826e4404b4dc94d00953fba71d6e51ce998c3a0594aaaa6ddd0dd9e",
+      "replaces": "d71d1d13f1f033e0acdf71e059f4287b49f35be193094ba0509d96feef0f51cb"
+    },
+    "terrain/granite_door1_open_vert_north.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "e2d542c9aac91e89f9db342dcdbb1f4411d84d7e57c15de0d2aafc444d7af969",
+      "replaces": "12316f95382201f67c595f9ef471b7c053630984a5d52e4a3931197af7400240"
+    },
+    "terrain/granite_door1_vert.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "728d971966dfd7898077319ab2b17c5a1411fa199a9381bc4daa8a20693827de",
+      "replaces": "5ec3dd6ca2e6f0253aa47e729686f007060990090581b3fc1d871413af15278f"
+    },
+    "terrain/granite_door1_vert_north.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "e2d542c9aac91e89f9db342dcdbb1f4411d84d7e57c15de0d2aafc444d7af969",
+      "replaces": "12316f95382201f67c595f9ef471b7c053630984a5d52e4a3931197af7400240"
+    },
+    "terrain/granite_wall1.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "9e24d8e26f5708a7309758b640f3bb69b02d109b092ae7e93d9c434ab3a9f804",
+      "replaces": "c254d422d76e5ee48659d145dbb7d932c6ba0a1f4aecf64eb1e470d05641f387"
+    },
+    "terrain/granite_wall2.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "4998583e475f67ca5973027413e0532b3f4a2267a9eaabcf8b7474380f51ab96",
+      "replaces": "2908a7c4a339c05e43478a3c5237511e2f844a2e8786c5d5fc72ecfbc9260780"
+    },
+    "terrain/granite_wall3.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "480f191fba1bb3b55633402f172419a726b649ecece0c17f26a048b92d31de31",
+      "replaces": "cb1ebd7bf3ba9ec144494e4bebfcc7ffe43369dd32a08023189795e6c39d9ad6"
+    },
+    "terrain/granite_wall_lichen.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "ece098f3b0029f41ef5ea177f6890dc91eff1032602f940bf372c56ab1af4e65",
+      "replaces": "a00942ba90f2d8eced79412b36c6679356f61da9e979d2fe1271619b2efc7c90"
+    },
+    "terrain/granite_wall_pillar_1.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "15363e034933bfce329e3f3a42fed7d158ce6aefa2c8f02bf65e7961ffcc74f7",
+      "replaces": "37bf27bcc6266f1f463e22014e2747ede1cd2c7af26a9e5c7c8eea5fffb3ac95"
+    },
+    "terrain/granite_wall_pillar_2.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "4c4bf47df04b2db1c4fcde60406724549988123e891133461115453eb10978c3",
+      "replaces": "a95f34b1601c6bd66c49bb4c7beaf800a76f26e54878acc503f24bc6fccb742c"
+    },
+    "terrain/granite_wall_pillar_3.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "50237e1678e4edb6c1fe0f522bd2beb2a9bc8275e7fac76c7f6402f80ad6094e",
+      "replaces": "3ed7a630f6df37a0d330ea56366728054f3457ad6ac1a1557efa2e0f9e1db95e"
+    },
+    "terrain/granite_wall_pillar_7.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "d4ae5e82581dea8a6270e8b258229c0f2de07193c9ad6204d737fedf1d3f582a",
+      "replaces": "f571ffc8d2ade14c18cebeed783080d559478550f3ed380140179cd07ab6ed45"
+    },
+    "terrain/granite_wall_pillar_8.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "480f191fba1bb3b55633402f172419a726b649ecece0c17f26a048b92d31de31",
+      "replaces": "cb1ebd7bf3ba9ec144494e4bebfcc7ffe43369dd32a08023189795e6c39d9ad6"
+    },
+    "terrain/granite_wall_pillar_9.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "abbfb8a62c02fd75c4cd250b01d39f80e782a70ef812618b2660e73bcd6743cd",
+      "replaces": "0d6e40b1414582126ded905f116399d017115321b92c04c48f86861fc64b42d3"
+    },
+    "terrain/granite_wall_pillar_small.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "07bd301fca86a8242ae659a5a689125e7019cd2bb886715a4dd628c029d839e5",
+      "replaces": "c5d56abd57682df091266460dc777a275de45ac0de1f753ab8c76512220fdc49"
+    },
+    "terrain/granite_wall_pillar_small_top.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "323b8b52bed487498a1d09ba04d20460b0fdf37f7f50d19a2a206ec6e8d193a6",
+      "replaces": "8b8e5f68c576ffc882b50eca57d2ce03dccfe9cc000747b8ece17eba4a551f69"
+    },
+    "terrain/granite_wall_top_01.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "cb62cf81714a4445f9d6095de12f17803aa495083b6b72fa0f3dd34fb0498acf",
+      "replaces": "2532d230f95618549ca2a014e60893a00c8e669f2b8b2d28d0c13da3a1b87346"
+    },
+    "terrain/granite_wall_top_02.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "331d03cf90819125144a627aa66995cf66695e2b5880e7003912097a84ebedd4",
+      "replaces": "3f05eace498d1fb55eac93b9f734652f1fd9b2bca5fd5517a14351a0a7e1b16a"
+    },
+    "terrain/granite_wall_top_03.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "2249022f481eb047444b366de6df9dc01155a87f2265cb9b8bd60a361ef36e16",
+      "replaces": "6774e6074950ce5b9fd5880c5fe68de0919c4b2778fcfd8ee9d7f89e977b94ae"
+    },
+    "terrain/granite_wall_top_04.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "0e6f5b752b709d13c34107ee55906897b059f41476cc4a5a033e42a16fc170f5",
+      "replaces": "bd1addac28ba37cfefe4f8b8a35929e72049f8298f493239745183edb867e6d6"
+    },
+    "terrain/granite_wall_v3.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "3eec9aba991347c2e5ad847e351e6948fc41a4a0665238e5c0a61f90b8ccbbee",
+      "replaces": "94494f94cf0c08732b577c14baf3d01c27ecaf895ad196951b31c0338c699e19"
+    },
+    "terrain/granite_wall_v4.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "0ffd4e47e73af4b5f09afffbd0cc9ca27129d99b1f681f70fb31f0e43c753b92",
+      "replaces": "10c6be08c441cdb4bcc1c121f2f0e91d8baadfdb61c33a752e9c1960dd22161d"
+    },
+    "terrain/granite_wall_v5.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "7192bd521b5fa997a0a789b5bd8a951b9b22d9b34bc21146b19917cb5109506a",
+      "replaces": "728a6da6454f1ec7738eb3db676cb8ec6f60f5dbc28589126a5c5a79be155c97"
+    },
+    "terrain/grass.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "59f9c1ef6d0a18340f8fe82e2a5d79417ce7538d8af9cc18c11cebabad2fc82e",
+      "replaces": "ab17c9b2d0183a912e6a1f8a99d3844ef2c06d05ba931aec805b66cee7818e5a"
+    },
+    "terrain/grass/autumn_grass_main_01.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "823c67496f9a10932e934dce7f190a51e05a50f024f70ef83edd88f8033fd437",
+      "replaces": "f1210ebf1bbcbc1ab4e5245da5625a31236cecf781960666d294d3f918e8aba0"
+    },
+    "terrain/grass/autumn_grass_main_02.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "31dc537a966fd5978f5ba867eafb6e52e58911d6645ea0e07bcd608695dc087d",
+      "replaces": "414ec81126fc9ba32c219fcf98c8b48559409f491c185431ed6f056ed2e9edc3"
+    },
+    "terrain/grass/autumn_grass_main_03.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "e55ca6b8e9e597ad69c085b3dadb6707154e21414e8d62475aa15bf293f3f484",
+      "replaces": "bc1772458847ada678dd2817ddbe727b20d7436cf54674a89c8a1dde3ed939b7"
+    },
+    "terrain/grass/autumn_grass_main_04.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "b5bee6e4d5d0ff60b6f580abae413f72055191a6c2383822fde321b8dc102049",
+      "replaces": "5d584c9bc7f3447e88b02e503fcca7981bb00140c45fb042466b669fe1ae48fd"
+    },
+    "terrain/grass/autumn_grass_main_05.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "1b5ad68f46c1a31f45965c8328a6a96e3a7bd1536b1edd4a1e4b4099adf84d61",
+      "replaces": "6920c7255729587e21c4d2c20500e5d99e31abeacb331d8d301a931688fc52e2"
+    },
+    "terrain/grass/autumn_grass_main_06.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "1b2bbb8f2ac828a27a27f8405d1d985765756b30c6069e7ff894d70ff2f4c8fc",
+      "replaces": "ba32be7cef0d58e317f56338c17cb11ec5927e8e323b05e0ee889a882e38b9a9"
+    },
+    "terrain/grass/autumn_grass_main_07.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "fd7887a205ccb828c1d45514186ad703a77899af26fd911d24b208147decbf86",
+      "replaces": "69fcb283ae1b6ccb53d3a2fa2156783d0cc57c291a7e8c98c069a05fff85f32d"
+    },
+    "terrain/grass/autumn_grass_main_08.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "6688301cf94b87f0d3860a147b3ddc4dca26c4eb5bf63e654f05030887303d73",
+      "replaces": "0b2f8c3c29b72f0f1cb64138aabf4139598fa81401b7863384b12db4419776e4"
+    },
+    "terrain/grass/autumn_grass_main_09.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "8e5a2ca1771ddd9548f36ab9f3374817e509eaca56b80e089ecfe26b2de48afd",
+      "replaces": "10db5cb033ffe54839bd1a4452f1cff0ad32277d6f5838389e02ec82fe0ea8bc"
+    },
+    "terrain/grass/autumn_grass_main_10.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "05eacf1c01adedd3653756dc76535112b61c121b2b365a5643900eb54fc76d98",
+      "replaces": "0caee080df8a64fed7bfece5e9ea344b9cd0084e0b2bdece6b7a2a07aafe007a"
+    },
+    "terrain/grass/autumn_grass_main_11.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "566bf435217409e8febd914080690851d2938979179a9459e39753f00346179a",
+      "replaces": "b327b619bf11e8944ae576aa0e69e0333e58831b59ac7807d1449d03abb74fc3"
+    },
+    "terrain/grass/autumn_grass_main_12.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "5c4fcb9ad5280950c925bf6cb9385dec2fcca3192147458b4a93862a52c24d18",
+      "replaces": "587f3faffa6fffebf7225f9bfa30a9828beb65b05bfe8052c8105c4d84007559"
+    },
+    "terrain/grass/autumn_grass_main_13.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "1f289af1e4d151f956f89781b5b2955ca2c296b1c180daf986bff21e6670d890",
+      "replaces": "14c1b8fb38879901c0a2b971d8b3d082d23c582f35aad834fc118f3c0ad84631"
+    },
+    "terrain/grass/autumn_grass_main_14.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "2c34dd24d292d4285341659f52d0f134470e4c97ac8b668960a38995790e6821",
+      "replaces": "9978745249db70497c0376c35f182e135dfe982054e5e309d9290c4ffbd308b2"
+    },
+    "terrain/grass/dark_grass_main_01.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "eea8e410f9e92841004c734d4c726aaf8b544c1ed4ce7cd741d18df212a09671",
+      "replaces": "0e8026266ed1637d81765678207cb40cc156421147c415e787dabbfd1b50bb7c"
+    },
+    "terrain/grass/grass_main_01.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "9db76840d5aa684519ee21d20b6c872075149a005c16f3f4c39013e3d3d2939b",
+      "replaces": "575de60c8d224c3ffed7f6d84d06f2efaeb7464127126ed6d2e9fabb655935f9"
+    },
+    "terrain/grass/grass_main_02.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "81cf73a012936c3d3c873aee4d7c4f91ea4179397f871438bff5b84fec40df8c",
+      "replaces": "56ad99701ce82b5a735104851b9ccd5fd089b094c17923bb6276939aa60c8135"
+    },
+    "terrain/grass/grass_main_03.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "351d73f04e0c0915c66f730f1536dd7016c3878c0a8cad45b929b7dae9e6023c",
+      "replaces": "c9e74033cf1af844199c270bcdf9d1a20f47d498ca07221d7441d9e0151bff3a"
+    },
+    "terrain/grass/grass_main_04.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "fc13ad7aa658e31ed0c11b3692fa2ef6a2f7dfad570b73e613e1f9a9b08d84a8",
+      "replaces": "739114aa577a4f7cdca5aefde969b68794f129c43cbbcf5728c2f4310c95e563"
+    },
+    "terrain/grass/grass_main_05.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "2ad49c7ac09b0d3a4ffd1594e42429588a45cea445d98868c87186c17cfa8fe5",
+      "replaces": "be6efdb5b23e6b3f807de8cfd83ebe2e022ac096c2888f0776707d54d4ddddcd"
+    },
+    "terrain/grass/grass_main_06.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "e89157d184a846adc2a1b36ef545dbd00ca38d34557e651a507432fac93ea8dd",
+      "replaces": "24570d4baa0c481750f227381040a60053c742afd60f00b3f9b2a28a305e77a3"
+    },
+    "terrain/grass/grass_main_07.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "6ffae93e30e0a0f31b5e9a15c12cffdba6f8a89c9f9744d7e7628dfbaa55004c",
+      "replaces": "711275c6f4942ed64a7bae0f8450947a9a75150738341a744e7fcdc233e08232"
+    },
+    "terrain/grass/grass_main_08.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "dced4ad2e761b6644f94163b7d8e7ffdff9181013c3c96b862f96d22a3797a9e",
+      "replaces": "947450aec57d4eab0c86a864e7aa132d8c977ffdef79f492b68d45d1ba044701"
+    },
+    "terrain/grass/grass_main_09.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "0077247a0232dff0f52f4b21c591b56091e1cbc3c2a51e71ab29b861773bc39b",
+      "replaces": "db41885003f6a9d6ad6fd1a701988b59efde656613aadd6efc890ba83ecf2e7b"
+    },
+    "terrain/grass/grass_main_10.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "7117e8b0691d619bc20a89872611cf639b08f9906bc6848cf781c0dc50828c06",
+      "replaces": "e5bb5f8ab584dd9135e15137ab3578a31aeaccd4a2fa00c50b57def0ac09f8ea"
+    },
+    "terrain/grass/grass_main_11.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "a9bfe0581d46b6f1a434526245dc075d090dc22fb4f8b4a149a8796d102c5e47",
+      "replaces": "b7fb7e0ffc51a964c874d285c817beddeee9923d535f6168b2c4b1f2b60f3ec8"
+    },
+    "terrain/grass/grass_main_12.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "5b8899ee6cfcb2bbef207c225248605a6db2f290739ffbfed418bc657c3ef97f",
+      "replaces": "30acb752c541d045bb3efc35f65c82ecb7ede80d00e28c2b7dd1507dc3151b84"
+    },
+    "terrain/grass/grass_main_13.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "ec0a5dbee7a7044253b1351d19f19c22ded0c59989eefcc649cb1e0063955a4d",
+      "replaces": "42e30f75f84e4e161c5f4f9e3c2649ee6232348a586bdf4ae79f411519bdfb15"
+    },
+    "terrain/grass/grass_main_14.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "3d25b2f9c4337bf8fb1f577da5ce4805be9fce470fec8647ede5473fb1a50ec3",
+      "replaces": "fbff24ae35a8b46b98ea793c13d709cf96bb8cfa291099dd14ffb6975b5265f7"
+    },
+    "terrain/grass/snowy_grass_main_01.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "934d3d4725e3facd8ade06c9bc20d6ec5a4e515c8f7c991510cd6787a1fc4ba0",
+      "replaces": "eb933ad9862184db352dd85804fb4e202de39561038b77aa4c737748dd452db4"
+    },
+    "terrain/grass/snowy_grass_main_02.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "32ddb1cfa72ac151e842d5e7127f4a703c3e65b4418601a7ec444d5342d9f739",
+      "replaces": "9d49207845d2dc534bff70fa46d63443a5efe3b943846f2b1086bcd9af79004b"
+    },
+    "terrain/grass/snowy_grass_main_03.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "b0a35e7ee6de12aacfbcb650880834108298a4b152758e278143978718b4d306",
+      "replaces": "5d2bb9555fc1099dcfde7282b4ddac4e3b53e4e01b0c46ef437dc193cb8edb3f"
+    },
+    "terrain/grass/snowy_grass_main_04.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "fee622c1dd6d599a78781e5cf5804bcd0d6321e12dacabc6ff70c683946b8e60",
+      "replaces": "a617444c5f77e9aea52d63c61b54dc8aaa46fd90775a1d0699fcedeb8c64cb3e"
+    },
+    "terrain/grass/snowy_grass_main_05.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "1e254c220877421bacd162d7efaaa5d6e2628f5c68a690f9fe9b7a17fc6ce684",
+      "replaces": "63b0d7e5873313027e5aa52992b15b94bdf0fb6ad0e68fab03684ae783ae3034"
+    },
+    "terrain/grass/snowy_grass_main_06.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "8bcd001a151fe7667f6bde13b26641f37589a3387b72b4ef71d495f43136124c",
+      "replaces": "32feb2d2ceffef9119e7142ffe540e1d6efa7c472c2edd7afe00809464c15582"
+    },
+    "terrain/grass/snowy_grass_main_07.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "d8e93268eec517003cf28d85d066505fb161ff23894fc1e854b7f73e08121373",
+      "replaces": "1074cf3e910ee741140126b6b5e255eb05fbe77dc1b8e3e49321cb7c7d7e5a5d"
+    },
+    "terrain/grass/snowy_grass_main_08.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "0d725815225f08a0074231aa46918cc425d3cd4e0c30688ab9ae488f9b401872",
+      "replaces": "311e76ab1479eec0a6c9abd5dc34d063f1eb1ce4d5d47eb85eac23af119a8cac"
+    },
+    "terrain/grass/snowy_grass_main_09.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "2ff21988bcbf67ad1c92655e1a86c806e705a23bec07149c849973dd5361d4f6",
+      "replaces": "920895e16cff30a385069906faef6ae05dfe39e0a7dd734fe5730621eebb315b"
+    },
+    "terrain/grass/snowy_grass_main_10.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "c29eefb0eaf8993892cc65b171d3931ac1d9b45119cd1794abae76c9316bf502",
+      "replaces": "e78093cef7c5b27ba2320044b768ac2aa7ea2697a6784636edd4b7396eece9c3"
+    },
+    "terrain/grass/snowy_grass_main_11.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "5b33041f0fb7a180fffea2d89deeed9f96a3f960ca56b75a00d754857cfbcc42",
+      "replaces": "7cced015857780a90212060c409d761285400523646db289026ee1fea09247bf"
+    },
+    "terrain/grass/snowy_grass_main_12.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "7d171ae448d9644c916d05ed5ff907a4e0be55d0c711e5dc3c32883726e48fa6",
+      "replaces": "a0cf3b8c48ab5e1f645d8d198250e18a7b32fe6b5116f6095942faf5a310b94c"
+    },
+    "terrain/grass/snowy_grass_main_13.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "16907a781313da07ba5113b6a2020f1982ba1dfc3cfc7f9f33fc3334eb8b03c3",
+      "replaces": "ab584ff0acde9504f7de257e332f48e318693b6b95269e0b52365f1a9fa81a7b"
+    },
+    "terrain/grass/snowy_grass_main_14.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "06f923e1fddca967085f13b8cc97a46f295e5fc11f4702d5d9ac7ca3455c607a",
+      "replaces": "fc8f0b817904648ace373c017b22a292546d2b20724258b36cb6dcf4918f5e65"
+    },
+    "terrain/huge_rock.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "904a705d8654543447f7605d0783ae2e770752dd9093792bc204ec5e6ea787d9",
+      "replaces": "25fcfa4cbba70270ba8a113499b5a0ca7c9261c4fb2950e8160a771c61b13268"
+    },
+    "terrain/icefloor.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "0968e3cf0f9e647b7b0a00f08bef4b88bd7789bc9bae9258f9607d3465fb6194",
+      "replaces": "ac05f7429d85b5d9e4cdd31c58b70b12db49999aec081baa62335cc107a590e0"
+    },
+    "terrain/jungle_grass.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "1aa8ec0c5f4dbd61d439121cd3332118139b45165c32ac38ba94b44ec459a98b",
+      "replaces": "c6b99a4f217189acc648e3cdc6d9932a580457a710654c8eebf43e17ca9a94fc"
+    },
+    "terrain/ladder_down.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "49a16bce15e413f56e0e24daeec4b5d7eac22da1692efde2b5d9f064cecfdef6",
+      "replaces": "6e6ca1405ec62d98a6e8c1bc6f50959453915e2004d55fb1e18c88686705910d"
+    },
+    "terrain/ladder_up.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "8c8c7e1430582a2ff4c29b2594e7b23822052e618d9ad4be2e4b1403bfa98a4c",
+      "replaces": "a9b74f72d019981872430e0dd18327c6f2ff3a65176fc4c3ac1d0b1654a36fb4"
+    },
+    "terrain/large_snow_tree_house.png": {
+      "width": 64,
+      "height": 128,
+      "opaque": false,
+      "sha256": "d88615ea0d8d01502051785fb3fa35b56e9d8f64ad70657db4a045b36e5a7b63",
+      "replaces": "1dc750a5e71f3a74b64960bc6b4fa528eeaffa15c27387bdef44afd5b1469173"
+    },
+    "terrain/large_tree_house.png": {
+      "width": 64,
+      "height": 128,
+      "opaque": false,
+      "sha256": "248877ee318be8387324a81e950605058c3b67bb3117d9d728c0fcefd69a4b6b",
+      "replaces": "d8229b93f330eace7f9662db51817a75475f2c0322366eb03242065a4c2d2b96"
+    },
+    "terrain/last_hope.png": {
+      "width": 128,
+      "height": 64,
+      "opaque": false,
+      "sha256": "0e76125a68dde900576e129f0df12ee5ed23519146894912a02e4fe3add5a5e7",
+      "replaces": "21a219b08cc697e30c1b1dec850e19a6e8f010db2f519463303f864136f0682f"
+    },
+    "terrain/lava_floor.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "07d4d3cff649b9d8b8f7cee96f5d3a4e5de8b5adb499a3aa1e984256a12c8dae",
+      "replaces": "3a621bbfd90d8340e6634ae8be1b7a9eeeb3ac1f03c40ec1d879a90354e62232"
+    },
+    "terrain/lever1_state1.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "d26c41d425523cee86fe94aeda3ed80a58c57b1c1e3e313f5a00e74262d01161",
+      "replaces": "46183ff096ebd693c20aeb24ef899331f038d6c33303ff9d62d6e80f8c84eb8a"
+    },
+    "terrain/lever1_state2.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "11e0258d4540e6a6220da6c637ff67ba8ad75e3ea21abbda1591725751b1313b",
+      "replaces": "ba276a1603a9b7d42fd202b73615c2cc3448ba1dd57fed4e34779fae99c5f0a5"
+    },
+    "terrain/low_hills.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "ea93cd0a56a2757fd0c67c290521759e66d37cbe4a09082d1184f214b68583d0",
+      "replaces": "cdb9717fd1e3c09147df59c5000e8c00effc14d6157f677dddba1e1f362159e7"
+    },
+    "terrain/marble_floor.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "9493dab6678cc3cd418764fdc4de56e4ec3e5573ac9650a4b64017bc8ed0e4cc",
+      "replaces": "3e05bb8107a6eec222862c6cb55fafe56b46c885e1db4afe25af845467b7eb0c"
+    },
+    "terrain/marble_floor_v2.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "7e6521e7e2523b2383ddcd40d20430200c43d4efe24971313ec05afd856655a1",
+      "replaces": "405f10d93886331a0a34aa91b55708c7c07ad55472d06466b6bb3735c7b45cf6"
+    },
+    "terrain/marble_floor_v3.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "f20a8fa90ca49468d615e73b9bd57d46576a2b508bd7aa4e8cf57f6b7b02bdd6",
+      "replaces": "0a5417835433bb0fbdbd4845fb8bb1048273bd93cac3d81633776302264e6df5"
+    },
+    "terrain/marble_floor_v4.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "ee9d8f5b1dc2bcbd448af5635e6db6aa483070f6ebeffbae941254a0414fb312",
+      "replaces": "1a113708260c3522324d8c7c1820fa93d5282c4c315fbb333fdec669aaf32555"
+    },
+    "terrain/maze_floor.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "aadebb77b3559014324baa40916b9516c8cf0def436173a76824757963e62209",
+      "replaces": "d158139d4a2203e8b5c1f8a7f451d3943338b8a607462812f71062dc3ddade2e"
+    },
+    "terrain/maze_rock.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "1b6023c0dd5a288b467d3da6ef27a9981f8e1a25db0e9f1949c3ce4c9749cff5",
+      "replaces": "3e62b40b3ed84eb0a23e5369847f9541e5b9128793581328d31976cbba891b84"
+    },
+    "terrain/misc_bog1.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "04db8a38e95d45e083149ca8f8066eaec46451f09bf6c8f1204d38c15d38c031",
+      "replaces": "77148fc73ff0917de8cd9e2ffbd404574f604de0bd737746a62d67f8ab829bd3"
+    },
+    "terrain/misc_bog2.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "1124ddee175d65f1f754359c9f7afcb42ba240083a50284020fbdf9915b29842",
+      "replaces": "2326c04964ef8a0bf1c51c41c9ed1858b4d979a81e8b9e9d4b71d7a8c05468f4"
+    },
+    "terrain/misc_bog3.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "47cee16d14671d66f87061d254d756a60b12902d22f3800260011350b745027c",
+      "replaces": "400b55d3b13e4a9f32629e8823a7c945e87a39271d6d04226128b9490f2e0253"
+    },
+    "terrain/misc_bog4.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "d28122c410ab66017f9c9545d42af4bee3111b12c24013bdac033371251c8bb1",
+      "replaces": "f671be79d82e8aa702240dcad219e4b6d595c08266c7001c5e48d00e8c7febeb"
+    },
+    "terrain/misc_bog5.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "2cefc5295dc774fa7066ec3ef826245851c260a73f28fd3c3d64a8e109220087",
+      "replaces": "cc06652b926cb4e5e8a2046fc8dcb1a6dfe04359cddfc6a929d3e5a320ff371f"
+    },
+    "terrain/misc_bog6.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "19349482ab89f195621f54836e3f4e98ca1750a5aefcd0bf1e4b05886f9b46de",
+      "replaces": "8b3b1656e1a980c8b47fb12aad59de3f4be197f3a3c20ff68a2835537096a80f"
+    },
+    "terrain/misc_bog7.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "587a1153978bc1113ff5f72306218cba5495622a4565c5803d963528b3596b10",
+      "replaces": "0873c70ccd1cc3e342a1b7ed9cf1e6f36aab0131438c983c56655a69fc7d7c17"
+    },
+    "terrain/mountain5_1.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "8e3b7c722a1978eec72793042a04f2f49d318f7b6a3aba6d4e6a6f8d96ea2154",
+      "replaces": "9ae8f0f5c6f205aa4d975829f57883b0e0a3cc68d88f76214d4365e26b4b9b75"
+    },
+    "terrain/mountain5_2.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "70a1b71bbe052043b99d641d6cbc8087105578175a21cd68d936ecd3c4c3466b",
+      "replaces": "155c4970d7b390d34e5a1886dc051b0d2690646d1ea4885c9b8611e42e2d908b"
+    },
+    "terrain/mountain5_3.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "645693b4be12ddbcf4e23f3ebc8ded8fb63f46024f49040c47196e1fa6c31d11",
+      "replaces": "5d23821e80dbda3eddca102e4effc8e3ceacae5b1fe882b90554b5ef85cbe69f"
+    },
+    "terrain/mushroom_01.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "e1d0e418f6257518e5e872dd99283238bc335f21af16ecc1bc76f99ebe5fbf1c",
+      "replaces": "dcbacf3bc265f8882e5638bdf44c0ba485b718ffb942d61b21d8dd82549a3213"
+    },
+    "terrain/mushroom_02.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "a0cb5bff6ae034f692b7339ce4e7bd24003a18424bfdffbdb13ad5cb5e3cb5ee",
+      "replaces": "ef0f454cfe3729b5074abab61d65dac9b3a5241888eb5e3eba3d7321595a7c2f"
+    },
+    "terrain/mushroom_03.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "851febcae6509b919b94c82a352c3f1e367443f8210c40b6d62a54a5c42f1748",
+      "replaces": "c84bcac3a212c04594f6386ce839d535a0e2f98747e573bc09472432d6ccafbb"
+    },
+    "terrain/mushroom_04.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "415ca281332a5c2e9f732170e34f3a0cae7cb1dc12259cad9a79ef5aa493df17",
+      "replaces": "3ed1649c3abd33bc547a006094ff95348763feba528d756e35fc43420fdd562b"
+    },
+    "terrain/mushroom_05.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "d017fa19d874899584520cd685c735410a8b2fd8c7130d11d1ac06d833ac5eed",
+      "replaces": "ae86d279a932ee9a2d26e14322eaeda6a30819402e78ac1ce83513809e6477ee"
+    },
+    "terrain/mushroom_06.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "e969e2bd6ad266a32771cbe73a5ccba63e0576d3e033acc11c13966d16189073",
+      "replaces": "a8372e5833fa200c8cea6eb366c454d994707e863904e73bac4d449a35e30609"
+    },
+    "terrain/mushroom_07.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "4858e17803959dc3c7f2e0ed6ac29d88a6b097bb5b648cf5be35822f29e33ba0",
+      "replaces": "9ad9daea284082620be3ef31333b7dd4279b2706532560cd33e3506638a9a77b"
+    },
+    "terrain/mushrooms/small_dreamy_mushroom.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "31456dc1478563ac4da00c400ae37aa465f3b84ef496d6bc69f9507955a4ec47",
+      "replaces": "cee0b452ceb0242c4266e897b29b6b10c886ce3fa6a65b21b92d3eab74235d57"
+    },
+    "terrain/mushrooms/small_gloomy_mushroom.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "2d5492781b9888b996d6f0feef2b5c9a6c21a78ab44a79bb8f2bc1ca730cfd63",
+      "replaces": "72ad878bd09ff0a2d9b13a0098de8dabd87c88ac07cbce679e7bef203af1a494"
+    },
+    "terrain/mushrooms/small_slimy_mushroom.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "eaafeafd0e9bed34bafc5155ff03c031fcd1d306fa872784c97cdd1f4466aeac",
+      "replaces": "294c6b8b09ee0b93bd480127dc5404953aab3e203892b2a490178f42142ed8f2"
+    },
+    "terrain/mushrooms/tall_dreamy_mushroom.png": {
+      "width": 64,
+      "height": 128,
+      "opaque": false,
+      "sha256": "c09d97593f1936e7a7ba437ea6fcd0543c79c5c63d9481580d2e98245913f259",
+      "replaces": "a175a5daa49671d344e334ee727386801ccd0e310f060835a3fe6154b46cd731"
+    },
+    "terrain/mushrooms/tall_gloomy_mushroom.png": {
+      "width": 64,
+      "height": 128,
+      "opaque": false,
+      "sha256": "48675501df9f7078f64190ef567fd0a75d310148561a66961d57ef04b9b08bf9",
+      "replaces": "dfebb81f9115c78fed957394d3c471505c80e9378ed195219c6c055a48fece54"
+    },
+    "terrain/mushrooms/tall_slimy_mushroom.png": {
+      "width": 64,
+      "height": 128,
+      "opaque": false,
+      "sha256": "f16ce4fc465396de7332eeb0f4cb8afc1f347380f32eecec898ded56bd738022",
+      "replaces": "e60a6edbe0365b7adf753df27f557f1d31276e41edb1cb353152b4cffa612200"
+    },
+    "terrain/ocean_water_grass_5_1.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "11008bb0343ce187c23a36ca8da7a2552ff9c15cefeff630093390884769ac2c",
+      "replaces": "76a635b83a0bce2ddd84038719d53c3e898e3aec7fcca7931f81217e3c76f9c1"
+    },
+    "terrain/oldstone_floor.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "8627b31de3701ede6b39683ab1314657706a398e411b7d6eb34456c78c4c0812",
+      "replaces": "0ebfd1d07ea33b16c4bda1e1bbc44e17bb69f9e08680a272f3136d5acf497919"
+    },
+    "terrain/palmtree.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "83fbbd5cddaf40b2a7e7dd70f5e2992ee53c3336c3901995740973f386364e06",
+      "replaces": "6ecfdad3f2928b3fd4212eb932153ad127f85dfc0a55a60c937d44c678e00b37"
+    },
+    "terrain/poisoned_water_01.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "edc3cec1b5437b008711741e2f21bb7355db57da676a5e5bdcd232df993fa4c7",
+      "replaces": "ea182d3422a2f546fe6463ed1ab00fca08e8e571393e859973eb111f87e8a5c3"
+    },
+    "terrain/road_going_left_01.png": {
+      "width": 128,
+      "height": 64,
+      "opaque": false,
+      "sha256": "e2850ab69b9a1a3f1f4143ab83d5130690c3e827ea15160b644b72d07339a856",
+      "replaces": "ea0eb5318e4421839f7e8fe00beabf493dab7f45bf829fc38841022e1a96b8b1"
+    },
+    "terrain/road_going_right_01.png": {
+      "width": 128,
+      "height": 64,
+      "opaque": false,
+      "sha256": "ff21dcce8f7588a957b3516376e9a1227490de468efea87e01db01791b14806c",
+      "replaces": "5d94edd27536484eea2cfe0ee8f1b7ba7be7397a68ce1743dcc5d8e1b5a9faf5"
+    },
+    "terrain/road_upwards_01.png": {
+      "width": 64,
+      "height": 128,
+      "opaque": false,
+      "sha256": "ee97163672019317fdf0eb37492ed6e04d08ab67dddbe4f0c6f1ec7226b0b42f",
+      "replaces": "a65b00d6b207aa8f0f4a3309fdbadf35d9a3e6cd407ae93b90212a9864805b9a"
+    },
+    "terrain/rocky_mountain.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "d2babf47590faef7fba4011a125894b33af37dde10087338c9bddadf64361b75",
+      "replaces": "9ae8f0f5c6f205aa4d975829f57883b0e0a3cc68d88f76214d4365e26b4b9b75"
+    },
+    "terrain/ruin_entrance01.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "74a54e9a7bfed1c0b84d8dc4f2385a0d07ef1e5a2c41c01bf6b0261d77140db7",
+      "replaces": "6cd4008fa9eea95c1907b93e3b8dba1f398606bb4f0bfe99661dbf31878270a5"
+    },
+    "terrain/ruin_tower01.png": {
+      "width": 64,
+      "height": 128,
+      "opaque": false,
+      "sha256": "b77bc43090b3431601fcd46a6649fe49c2a409aae066dcebf071a0a2dc79f102",
+      "replaces": "4cf665d1afc85b050b535e306a858afe08c3e03b22bb224a26aa89f577621dd5"
+    },
+    "terrain/sand/sand_floor_01.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "7b9cb7b37edd0a239e33affa16ecd8ff02e0e0f39180d8b048e21a0229b0241f",
+      "replaces": "f69b95fe4b6ff0ebcd922a4670b833a5ad9c3d2d3f9b9680ef28ea96f72a8b62"
+    },
+    "terrain/sand/sand_wall_01.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "2e6226f658b0385a7e5b2381a0dca878937b7f666b745b965f438104359c69f8",
+      "replaces": "6ecbfd4fc5fc06ca6c733ac636ff6ddb33bd1a265521d51cd2e46f613bba19ca"
+    },
+    "terrain/sandfloor.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "f826bb5a854c670dcd24f42d1417ce80bf6f058e44cf1ef04947d3844a626b03",
+      "replaces": "f4df864e5095f9f775368b92eaaa11d9e2e0c433b7704bb5e9738e72ae63d935"
+    },
+    "terrain/sealed_door.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "6bb4ebae63a017351af626fc042c35012acf9954e8a06fdef69ebb2f5d32a872",
+      "replaces": "3bbc2882444248e21aa815e8c00b0d193399d5c758272aacee1dbec9d48a18f7"
+    },
+    "terrain/sealed_door_cracked.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "298e6bd304823721000db7e925428b70809cd022051e41dd9649e2ada37e4a22",
+      "replaces": "a7dd60157e374875660e0a01a18fbc0010d75592cfa4c8363d83b9ad71461485"
+    },
+    "terrain/signpost.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "ccb925083b5782609d8d33e9c9932b6a273551457d787c714b76604f7ab00889",
+      "replaces": "bec706148828b30936f0e1bcc96893adca090b1e505ab502cd9dfca6629a1c66"
+    },
+    "terrain/slime/slime_floor_01.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "1d6d6d1d6f15195ca1b6feab728af30e1929d79b1384c01d879139cb8ed6ad06",
+      "replaces": "d9b699c4a98cc1ad05ce0d4a1ff5a8900ce31b1c4c4d83643e588529a8dfab90"
+    },
+    "terrain/slimed_walls/slimed_wall_01.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "1820e46573f6916d9de46b209895ab612deea69b336530f6ddbfb6f35a6f18c6",
+      "replaces": "57925a88f8bc3b7dcad44227778a1ba3b1d8a9a8f4545feac27c5d42056c3e96"
+    },
+    "terrain/snow_mountain.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "81d718955ac45d7f8ab4578c3b0f21535638248f60b2f275f180034c1e424334",
+      "replaces": "37b41b32f8958358625dc0d2829d8152a5ebdb58af71c7afc9336b46a9aafb5f"
+    },
+    "terrain/snowy_grass.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "b306b3c27851e1bfd3322f6ce5279089e31b34e509b183704f45f7e02dd4e72e",
+      "replaces": "3f61f5770bdabbab70d81406b8f22a8384887bffbbe8882384f15cca4bdcdc81"
+    },
+    "terrain/snowy_tree.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "b6e2838cd9bb6024017bc0cd2ef1cbd67efe76b688acb4d83c4d39d2f50e31bf",
+      "replaces": "7bbfb064091ef18b527796bfd37fecba34f5094bed462385af03dbb4ee3d3906"
+    },
+    "terrain/stair_down.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "1299b1bc3fcb473e3bcbd522711531f35ceb405720137921fafd62432c4ea074",
+      "replaces": "81b3315d4ba96e4e276f5cd1a6dd04f31eb26fedce24829e60326890e6eac2a9"
+    },
+    "terrain/stair_up.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "2032f0fd72c8eace6c56405cc940f8f0ec5e374aa44dfb2ea1dedd63ad54c91f",
+      "replaces": "27b06beb134577508c65fb7f92ab439e1e7110e1bd484f2bd4ffb1bc05d1b8d6"
+    },
+    "terrain/stair_up_wild.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "90ec7dbb7539b215e7d07250e77532d1df70acdec9a3e9321db01344e306c5c9",
+      "replaces": "1997e2fec9a34538819a308c4d68b752d889f6438336cce94f7501de3119b66f"
+    },
+    "terrain/statues/angolwen_fountain.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "252346cd44582e6d3d4612278781c50302ef95068f8ca6346829658c2b222831",
+      "replaces": "19eee364a802a87bcb98ffd46dae926afe316488e4bfe8c9e19cb8524a99fe7d"
+    },
+    "terrain/statues/statue_01.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "11de210c211c3e86e470950cbe0be3a19357f012321ac52b8019be783829b24a",
+      "replaces": "119368f0ee6a622f1be0f75d026f61f127fdd719a2b176ee1287d0a74ec8f382"
+    },
+    "terrain/stone_road1.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "3bf85731745e380691135583b1b560eb0447ae038e4e5ab23cd4035c4352154f",
+      "replaces": "05deb747d94978b65f9da3e06c5b34418d93f1afa8559c3f9a8e226847f0afdd"
+    },
+    "terrain/temporal_instability_blue.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "98b952ee0d791edd228921c69ccae753f6c56753c00a4c3944ea3e4a80faad87",
+      "replaces": "5930ee0f21a367cc1ffc56d1d4bebd20552994c54ad6290ebbd1cf2b7ef852de"
+    },
+    "terrain/temporal_instability_yellow.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "e3a6970f9ab3478f9205a3faef6a080e608df6169572412bb1eea7fa9a8803e5",
+      "replaces": "cd51e600e0784ce2ec1554b937732f9f877a57eb42f67a312e36eff16a17501a"
+    },
+    "terrain/tower_entrance02.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "7ee6b32284332691c7ecefa8891d601b50485cbf479a46c2db614dedc7273d6f",
+      "replaces": "b5aed623647406851e511d7825cfcc606c6c8aeb61ffe8a535135092f26fcc10"
+    },
+    "terrain/town1.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "70d8a92d037c433f9a41ef3a16d271939718751f8c2c0e0703079760b845a213",
+      "replaces": "40087e79a3b997c65cf7562431ec32dac7531aef4281284deedef08fac34e1fa"
+    },
+    "terrain/tree.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "512525518d07fc09dda07bfdd9ac12734a7d1f93856d2a7509f4a00f61fadd0d",
+      "replaces": "ac1cdbc490c0481fc41a50f9202e3109c9fdc2d0747b2845bc5f6c581e242e9f"
+    },
+    "terrain/tree_dead.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "cfc1a8c9be6f29d905cf5ee61730f534fd71a1aaa060759d7590029fd7e95ca4",
+      "replaces": "a98f8071a25f55520da3ba814ab43b87530d964cef413c40b4bd8a4fed2d6e5d"
+    },
+    "terrain/tree_mossy.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "c79d5255c74d6f66337d8cdcc8721b71268b9dcdd7af0e9270f430326d52154d",
+      "replaces": "dcca04da9b7dd29e7dcf3a53d05e2228f3228a5bf194456e9d23b3bbbcaf6c5f"
+    },
+    "terrain/tree_oak.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "30bcb6591ce7e06d0e02f6df7afc65bbf0e3b247cbee78b8ba866d5f644fa3d3",
+      "replaces": "417a37bf037790740262223be2fec69c2cb29676589f448b651f9b2ec3eef39d"
+    },
+    "terrain/trees/dark_snow_small.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "ac7592655a29e426a94e7ef9ff514c005357e52da1303e1721910301fe8a2fac",
+      "replaces": "04ac63f426b4f710d24a564c000695e0647097021f4a47e9b77ddd7d1039ac56"
+    },
+    "terrain/trees/dark_snow_tall.png": {
+      "width": 64,
+      "height": 128,
+      "opaque": false,
+      "sha256": "7853c231003c776000f9cd9fc2a7f35c3097d630a2fa3309354764634f256b9d",
+      "replaces": "b663c47837f24295d172497a0a417ca92eaaec56e62968a884bf4ddb025de388"
+    },
+    "terrain/trees/jungle_plant_alpha.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "a587e60e0931c3924f1b8b120b0f45173adb75678e9927e3fbc1a0b40fdda28e",
+      "replaces": "b9b300848b1d0555bbcf82ea497cd1eb374c526a51df4037a77a64cc8523e4fa"
+    },
+    "terrain/trees/jungle_tree_alpha.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "aa7f79e9280a52bc86967dac320f617e6b3dd8387d4ba0772161b8e0fd6f7121",
+      "replaces": "212ab315f5157e44f6b9ab116758c58056ba98a071d48f69c8544932af549f60"
+    },
+    "terrain/trees/jungle_tree_tall.png": {
+      "width": 64,
+      "height": 128,
+      "opaque": false,
+      "sha256": "ba2fcee8f7206acded1c2cad33a4f160d45461191dc9ddcb834efd2ae2573635",
+      "replaces": "b2ae38a58bd24fbbda160b1cec9c84bc8df8f7d6927bfb47ff3afd4c891b0d75"
+    },
+    "terrain/trees/palm_alpha.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "2fe5d66051028d04f629ed67c4aa564dfbb72e4d44190562dc9f4074d9384a77",
+      "replaces": "78b51c59cd0a67b887e16f0ea0badc514175923ad3483ac10a55540db5ed1da2"
+    },
+    "terrain/trees/palm_tall.png": {
+      "width": 64,
+      "height": 128,
+      "opaque": false,
+      "sha256": "b68c396f82cd2c8b1bc5690c37def88f1f0d808b1b1fc75af6bce1eaa4a6ea72",
+      "replaces": "65200ccd559de126a9e227fc197f9e634c704b8962b0c15f9e99540294356899"
+    },
+    "terrain/trees/small_pine_winter.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "8d817c19825b66aab199af661868aa1cf3826598b48db542f5c5746feb9447eb",
+      "replaces": "3be20b491204e96700969493459b97155e9731b3043db0e696453f1f77dc4416"
+    },
+    "terrain/trees/small_tree_autumn.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "713a36e499989f5786b3bf54c0067cf3b6d24b4a0e2e6132dee19c4e891b42a7",
+      "replaces": "7058d545b5743289bbdc0b6dfbd7c2bda9d8cd4d75dbd3500c3a711b770d4985"
+    },
+    "terrain/trees/small_tree_burnt.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "8ce1c4d7f214a014734ad5b552bb6250e05734b87b31b1e072100853a3a1fc42",
+      "replaces": "09e8930bd3c89bab35207f80a368c30925558af19ebe04ebdb82237378d1a2de"
+    },
+    "terrain/trees/small_tree_summer.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "8f6c7ea3cbfa49183c03c0e407d8d23595d0da5e743290e2afd4ce5a98579465",
+      "replaces": "fac2b8a0cc4fd2e0cd273dc9197cb429d99b26e09ae1f86031256683a8d55860"
+    },
+    "terrain/trees/swamp_small.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "a52ee99d0c842c93f3a0fa5732063c3374e6f6c9e9a772ac6c372f5808ed5666",
+      "replaces": "a16227e6cc67d034ab2d4d5e4bf338ceef3426cb01989ae70535d95f63cd2dbf"
+    },
+    "terrain/trees/swamp_tall.png": {
+      "width": 64,
+      "height": 128,
+      "opaque": false,
+      "sha256": "796db71dde3eb77bceac43667525bdbca1d6ce0a93a53637a766bd3741704503",
+      "replaces": "0404ece770dec917e5f61d4b79ab21f95996d56d1c3c4861e7bcab339df69834"
+    },
+    "terrain/trees/tall_autumn.png": {
+      "width": 64,
+      "height": 128,
+      "opaque": false,
+      "sha256": "2975a9d095a4e3d0d4108bdeaef7fd24c54609d34a6b2e9d7d8f9b6f49779ef8",
+      "replaces": "2ecdbf25c99b80005eaa9421d4877328cb6302c955029081aab9f6eb340075be"
+    },
+    "terrain/trees/tall_burnt.png": {
+      "width": 64,
+      "height": 128,
+      "opaque": false,
+      "sha256": "d5fc4c09072afcd146aa13fd324fe8f4da1f935e0115a03e50d27ee2ebd8669f",
+      "replaces": "dfd87dedd24fba5081c3a1aad503fe173adc455abf35e08ab0f3661c486462ae"
+    },
+    "terrain/trees/tall_elm_winter.png": {
+      "width": 64,
+      "height": 128,
+      "opaque": false,
+      "sha256": "8c0477953b1210488d3fb7c8dc65b07ae01df481192fa3d56ce5e11756f42c5a",
+      "replaces": "7faf6328e246527331f092dafbbe6f31ff1bd28401177674e8bd2622c27d865a"
+    },
+    "terrain/trees/tall_oak_summer.png": {
+      "width": 64,
+      "height": 128,
+      "opaque": false,
+      "sha256": "90a055eb7943dd2b7c75c1b45e2eaac0523dc503018df2a05eca58dc6d843d7b",
+      "replaces": "48ac0fa8a6e609d790a94c79c3754543692647728cecd5daf26009a30eba8f12"
+    },
+    "terrain/trees/tall_pine_summer.png": {
+      "width": 64,
+      "height": 128,
+      "opaque": false,
+      "sha256": "f1938d5e9d242b85b7be6b8dd58666c8d1ef73c726db995235768236276726d4",
+      "replaces": "5bb29eb69380ba06d749e06cdecbdc8db42eef423f232594315ace051ff823ae"
+    },
+    "terrain/trees/tall_pine_winter.png": {
+      "width": 64,
+      "height": 128,
+      "opaque": false,
+      "sha256": "4d0358d789fceecb4683626949bb716b7fe544f28b76ba577f81f5b702d07908",
+      "replaces": "03716ee6ab26ed76a7acca85684c6ef2a323f21e83d5281c68165bda4df8414e"
+    },
+    "terrain/troll_stew.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "9689f23830d2a26616eb52ee843fea015637ddd4beea1699b1d9180d0d074be4",
+      "replaces": "f6db857bb494e846bc0a6f37c63e3bfbb0f8046064df88817e64844424e3838d"
+    },
+    "terrain/underwater/subsea_cave_entrance_01.png": {
+      "width": 64,
+      "height": 128,
+      "opaque": false,
+      "sha256": "829457960bf46390c39203885547180dc9ca980c50fa8d4c33bb049830294fc7",
+      "replaces": "6ef1e390f71d058f49966d58df2ba2fbe73333fe95c9f1857da0a0d5306877db"
+    },
+    "terrain/village_01.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "bb8bdf5e3a3c33f6d50172c9284dfc7e6c454353d876759e703dfa382eebda09",
+      "replaces": "c7b63dff8a17546b35eed8217d6f4001d7ec37895d8ae61d2433dbe45efb0862"
+    },
+    "terrain/void_chasm.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "d8aedbfb732010e6878fa1c3dd636839cc9aafe32618e5c46934aa716c077678",
+      "replaces": "026aa30e7851688c5db944a1246076ac473fb6b68c83327298f36a682263adad"
+    },
+    "terrain/volcano.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "2b0cea6eefce5c62a5885dc8a00206efd43cadf1b444fde2dd29a4cb0c975e64",
+      "replaces": "d4e789146bb67609bfc5ecbe8a36cd088f2f680b0a0eb526f2fe3b1b98a5ef62"
+    },
+    "terrain/wall_edge_e.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "5ad8344319523483e7a3f07a01b107530f2e5dba472acf08db5de69530422b3c",
+      "replaces": "71c6d343a221190fe33db2343001b3e237cc6e07d76ffaa5bc00264f5f557d52"
+    },
+    "terrain/wall_edge_n.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "d1f93d099db2f51e35a007e67cdcbcb397556c46b906ce4592db25de166ae971",
+      "replaces": "f53473659af33d96e18934c3ccca61929dc7d7dd2692e954f596804b292fb1a2"
+    },
+    "terrain/wall_edge_w.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "70513d15f43af28a0117c3dd1d5921bf5cc9f5fa211781ac5d6bdf8fa9d5e260",
+      "replaces": "60c6da3a0649039e5ad483a13902085d2fb2f943030834640cbdeb758d094934"
+    },
+    "terrain/wall_floor_shadow.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "875317f72efa6472f8140a3fbe2bb134de123221e27a1735219b41a5b11481a9",
+      "replaces": "733805112baa88de71438be3a2938a575ce4e126e3f90a2018a928a5514c91bb"
+    },
+    "terrain/water_grass_5_1.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": true,
+      "sha256": "2e38f04717dfb53c14e41eadb84a140df6a9dee16d1c1d03fd5ab03139bbe874",
+      "replaces": "9b83295005e5a5d60823e22533188e845d547d870890425899881dc896a168b9"
+    },
+    "terrain/way_next_2.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "f23288a93bc84f4e51efd819ac93f552b013237b59fc834f9035664d39b3f18c",
+      "replaces": "e05182c925d3518f719b79a106a218831c7771f948a14df3f31ae385630ea0c3"
+    },
+    "terrain/way_next_4.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "a6804bac02fbffd7c7a8d7c4d0a0d897437053f1a640725c62ed82617c80ef3f",
+      "replaces": "0ee8251b2e62bce5393756bf8a381449b55d72421f4d6ff38f2e134a2e106a83"
+    },
+    "terrain/way_next_6.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "a21c766aa4308e557c660704619736f0261455cf02363ba65782bfe30d93ab33",
+      "replaces": "0d69495a3b4fb58226235c141f7fa4f645acb49539b1abb856fab67348af1772"
+    },
+    "terrain/way_next_8.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "c6bfbc7879fbe64ec7c6b26a95fd7c65ee6509c3d435714d90610ae22e806ada",
+      "replaces": "8a595b52577ca1653c902e548efb152fb6d56f4fffd09844f3f843e099c54f82"
+    },
+    "terrain/wooden_barricade/wooden_barricade_01.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "23d69d29bc4a35a7d97da11cf86ae43824dec0f4c7e02f70aa92574ae4bb5cc7",
+      "replaces": "adaab7510ff7ca9580baed5fa95d64a13742af206eb3b957fd875499bc336ad2"
+    },
+    "terrain/worldmap.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "2cec69bb934ccbbcea1ce1a85ef6722292bcb17ba95d7441d5fb53afd5644dea",
+      "replaces": "00839d1d414e09d9acb83ac01d2a2889eaac55a429ce055371460ce708081d82"
+    },
+    "terrain/wormhole.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "9a00781ee5e94625fcdbb254dd38962596cef3d81cf256cf723cf41b3e701873",
+      "replaces": "7eb3f8345f52a264f26652df7f0bf6bacfe35e9c22661d10149512569d5614bd"
+    },
+    "trap/disturbed_pocket_of_time.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "a3b2aa0b5cf8a0e6e18a4548f745058d5f20564f89e1a761309752f1f094789a",
+      "replaces": "d77ef0f9214951a29d423aef6a89b84bf6d10c79fb8d0fd523bc39654e68dc6b"
+    },
+    "trap/poison_vines01.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "8e1aac30d08ab06e886f5c731310f556f4033773c8be3f9755b7187914560940",
+      "replaces": "c28ec0b5fca7c3551a1c8000ec0301ea8a8382a682dd9414a1aea0422f63795a"
+    },
+    "trap/trap_acid_blast_01.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "3bd24aa82cc5136b09ab0c24083d04b5aa288c7b4fa007e889cd2707443607c8",
+      "replaces": "4ab8321dac3b9ec1b28d482d550a4595923b8d01e8a4819dd0da2490460845a5"
+    },
+    "trap/trap_beartrap_01.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "76e5c597486d88cd37cb86c20828bddde8929a73b420d667f440a02e26c6ee19",
+      "replaces": "e66c01bd4b58e683688fe9fa8d42b297dce49c33bf053cbe72ac94c10c6cc02a"
+    },
+    "trap/trap_bomb_01.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "1239aa0b32b27091742e0c9e05d045c40d0ef7262632c68e5c3b89c925915ff0",
+      "replaces": "4eb1c223c62de1e490d2243466802181b51241056b4390db29538707447ad4fc"
+    },
+    "trap/trap_caltrops_01.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "ba54fcb4571f56531e88ffdab553507b1dbd52458ffca164beeb113d0291b960",
+      "replaces": "2617a640d0a066b399aa90aec42ae54142d32c169c7ed3b9ef6b77e8ff82ee9c"
+    },
+    "trap/trap_fire_rune_01.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "6271e1b1192aad7632ac460b6835731feea33e9aeddcde3445b943c3bb8b488c",
+      "replaces": "a6db280f210c6d90f77120a89a8341531cb3586329b33f1233df008b1aa44d15"
+    },
+    "trap/trap_frost_rune_01.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "70b4d0615af0c7c2dc614348d4bb8a8fe44b213a781ecf9447f0783af0db69ef",
+      "replaces": "737bd84fdb67a9a211a6a2ada81a05f4576d8ef7c6e25f14e9c7a69e8f905624"
+    },
+    "trap/trap_ground_spikes_01.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "87ccfd21ec88fc4043d8aaf07a741ab086ca9ddf32c4b43b45f1ef899efc669c",
+      "replaces": "c3e7af19a816d53b98773b454d78e0874dd70686e529110c92f68aa5cbe2984c"
+    },
+    "trap/trap_intruder_alarm_01.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "c51a90461fc7807af0f98e5b7efb31f3b85e5769093cbdb5c8cc8033d34546a0",
+      "replaces": "34b8253dd9cb6de025df1b73627f4149f1c5abf5b1ca29dd531baceae3c862fb"
+    },
+    "trap/trap_lightning_rune_02.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "ae9bb8d1b93b9dcdb1f26240b62e4422a07be21097cc2bb497d16833d0529dcb",
+      "replaces": "da59f9601b6ced8c687561f78514e85779e15f76a382f13f3fa15e3df55e2b32"
+    },
+    "trap/trap_pitfall_pit.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "741371cfe59197227879541a0da2768d746aec2de2602866594147db6b20b150",
+      "replaces": "64c644fc6f829f52f4ca30c2377fb721c0b9f8cd9a0458cbb6ab94a5099c2db6"
+    },
+    "trap/trap_poison_blast_01.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "95bde12ad4a5b7c85fe724dc0073f45edb6e0824a55dfd7294fde9c350efa964",
+      "replaces": "3f2f2bb478c5727812717378f36920eec697ce0f12377026aef3784fa7626000"
+    },
+    "trap/trap_pressure_plate_01.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "3f596fa2957672244d1876d6f087f24abb41ea6817b7c6f09b5736eb28758d1b",
+      "replaces": "a8588460847e3592c7b323ef6302d514c52054206bd3ca106a32db1e558e3d92"
+    },
+    "trap/trap_slippery_rocks_01.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "2c6819af3bdc2a2523dd66e4513eae82919c18be7eec838e102a06a0ddab3a89",
+      "replaces": "07cab8332e651969dd37d752d92cf05ee88d854366fc48c7135b3d2d00c84420"
+    },
+    "trap/trap_spiderweb_01_64.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "21dc5e6d92475d325c2a38a44b4ced2fe978d41c8c6038207ac8cfa21cac0ceb",
+      "replaces": "e2effcd60ee246ae3b77e9142ee50c86e12bd34676ac02f235bb55d206d1e571"
+    },
+    "trap/trap_teleport_01.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "cd3465fd2fee17e9a8acb4b53980f82543d5e2ec7e1d422741fe122cfab06eb6",
+      "replaces": "bd31566eecd75b261bf199f2515622a57abb538e958d64097c3c00a0efbe0ab7"
+    },
+    "trap/trap_water_jet_01.png": {
+      "width": 64,
+      "height": 64,
+      "opaque": false,
+      "sha256": "e6fe5a5b02423c97cf0ecf9e1693b9123d8505f38dded88e019062a0f7f836d5",
+      "replaces": "4d85e364ac73c615ebed245be794a38f0bad41f7616642c9cc07499580552e44"
+    }
+  }
+}

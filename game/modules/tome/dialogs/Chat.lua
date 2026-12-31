@@ -884,6 +884,13 @@ function _M:getActorPortrait(actor)
 	-- No need for anything special
 	if actor.image:find("^portrait/") then return actor end
 
+	-- A class sprite can represent many ancestries. Prefer the player's
+	-- matching dialogue portrait when the active pack supplies one.
+	if actor == self.player and Map.tiles and Map.tiles.actorImage then
+		local image = Map.tiles.actorImage(actor, true)
+		if image then return Entity.new{name=actor.name, image=image} end
+	end
+
 	-- Find the portrait
 	local pfx = (Map.tiles and Map.tiles.prefix) or "/data/gfx/shockbolt/"
 	local function has_portrait(rel)

@@ -389,7 +389,10 @@ function _M:makeMapObject(tiles, idx)
 	end
 
 	-- Texture
-	local ok, btex, btexx, btexy, w, h, tex_x, tex_y = pcall(tiles.get, tiles, self.display, self.color_r, self.color_g, self.color_b, self.color_br, self.color_bg, self.color_bb, self.image, self._noalpha and 255, self.ascii_outline, true)
+	-- Keep the portable image name on the actor, even while showing a
+	-- tileset-specific outfit. A save may later load with a different pack.
+	local image = tiles.actorImage and self.descriptor and tiles.actorImage(self) or self.image
+	local ok, btex, btexx, btexy, w, h, tex_x, tex_y = pcall(tiles.get, tiles, self.display, self.color_r, self.color_g, self.color_b, self.color_br, self.color_bg, self.color_bb, image, self._noalpha and 255, self.ascii_outline, true)
 	local dy, dh = 0, 0
 	if ok and self.auto_tall and h > w then dy = -1 dh = 1 end
 

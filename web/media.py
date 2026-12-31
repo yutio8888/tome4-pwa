@@ -6,6 +6,8 @@ import subprocess
 import tarfile
 import tempfile
 
+import amber
+
 ROOT = Path(__file__).resolve().parents[1]
 CACHE = ROOT / 'build/deps/web/archive'
 ART = 'game/modules/tome/data/gfx/open_art/'
@@ -13,6 +15,9 @@ ART_MANIFEST = ROOT / 'tools/open-art/asset_manifest.json'
 FONT = 'game/engines/default/data/font/wqy-microhei.ttc'
 ICONS = ('apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'maskable-512.png')
 INPUTS = {
+    amber.ARCHIVE: (
+        'https://github.com/yutio8888/tome4-pwa/releases/download/open-art-amber-v1/',
+        amber.INDEX['sha256']),
     'open-art-v1.tar.gz': (
         'https://github.com/yutio8888/tome4-pwa/releases/download/open-art-v1/',
         'b7aad98d3da6a17afc57c0603e92c1d424e0e228a2a7ac29fef792f6a6f461a2'),
@@ -80,6 +85,11 @@ def open_art():
     for name, content in data.items():
         if digest(content) != images[name] or not content.startswith(b'\x89PNG\r\n\x1a\n'):
             raise ValueError('Modified Open Art tile: ' + name)
+    # v1 stays independently verified. Overlay only the pinned Web edition,
+    # never any untracked PNGs found near the source tree.
+    for name, content in amber.read(dependency(amber.ARCHIVE)).items():
+        amber.check_base(name, data.get(name))
+        data[name] = content
     return data, icons
 
 

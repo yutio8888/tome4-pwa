@@ -13,7 +13,7 @@ OUTPUT = ROOT / 'build/web/tests/lua-regression'
 def cases():
     for path in sorted((ROOT / 'tests').glob('*_test.lua')):
         yield [str(path.relative_to(ROOT))]
-    for name in ('music', 'talents', 'perf_fastpaths_test', 'particle_lines'):
+    for name in ('music', 'talents', 'perf_fastpaths_test', 'particle_lines', 'amber'):
         yield [f'web/tests/{name}.lua']
     # These fixtures also have explicit branches for Web save and map paths.
     for name in ('b156_snapshot', 'b158_map_z'):
