@@ -241,7 +241,7 @@ function _M:toScreen(x, y, nb_keyframes)
 	if self.locked then
 		self:drawFrame(self.frame, x - locked_w, y, 1, 1, 1, 1, self.w + locked_w, self.h) -- locked frame
 	else
-		self:drawFrame(self.frame, x, y, 1, 1, 1, 0.75) -- unlocked frame
+		self:drawFrame(self.frame, x, y, 1, 1, 1, core.browser and 0.97 or 0.75) -- unlocked frame
 	end
 	
 	if self.status_icon then
@@ -295,6 +295,17 @@ function _M:displayAtMap(tmx, tmy, mx, my, text, force, nb_keyframes)
 
 	if not self.empty then
 		local x1, x2, y1, y2 = self.tooltip_bound_x1(), self.tooltip_bound_x2(), self.tooltip_bound_y1(), self.tooltip_bound_y2()
+		-- Only reposition map tips. Menus, locked cards and tooltips larger
+		-- than the viewport continue to use their original screen bounds.
+		local layout = core.browser and core.browser.touch and game.uiset and game.uiset.layout
+		local rect = layout and layout.is_sidebar and layout.map_rect
+		if rect and tmx and not text and not self.locked then
+			local left, right = math.max(x1, rect.x + 6), math.min(x2, rect.x + rect.w - 6)
+			if right - left >= self.w then
+				x1, x2 = left, right
+				if type(game.tooltip_x) == "number" and game.tooltip_x > (left + right) * 0.5 then mx = left end
+			end
+		end
 		if mx < x1 then mx = x1 end
 		if my < y1 then my = y1 end
 		if mx > x2 - self.w then mx = x2 - self.w end

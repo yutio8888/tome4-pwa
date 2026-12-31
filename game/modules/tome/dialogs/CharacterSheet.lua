@@ -41,6 +41,10 @@ end
 
 module(..., package.seeall, class.inherit(Dialog, mod.class.interface.TooltipsData))
 
+-- This version already keeps "main"/"off" canonical (N208). Tell the bundled
+-- chn-mod 0.3.24 superload not to reinstall its desktop-only tab callbacks.
+if core and core.browser then _M.__chn_init = true end
+
 local function mtr(en, zh)
 	-- Untagged translations also include calendar months and hand slots.
 	if zh and util and util.isZhHans and util.isZhHans() then return zh end
@@ -445,6 +449,12 @@ Mouse: Hover over stat for info
 
 	self.c_playtime = Textzone.new{width=mobile and math.max(120, math.floor(self.iw * 0.52 - 70)) or (self.iw * 0.4), auto_height=true, no_color_bleed=true, font = self.font, text=playtimetext}
 	self._mobile_playtime_text = playtimetext
+	if mobile and core.browser and util.isZhHans and util.isZhHans() then
+		-- Keep the counters together even when a long run has four-digit totals.
+		self._mobile_playtime_text = ("#GOLD#冒险日/月#LAST# %d/%s\n#GOLD#游戏时间#LAST# %s\n#GOLD#总击杀#ANTIQUE_WHITE# %d\n#GOLD#精英 / 稀有 / 首领#LAST#\n#YELLOW#%d #LAST#/ #SALMON#%d #LAST#/ #ORANGE#%d#LAST#"):format(
+			game.turn / game.calendar.DAY, game.calendar:getMonthName(game.calendar:getDayOfYear(game.turn)), playtime,
+			all_kills_kind.creature or 0, all_kills_kind.elite or 0, all_kills_kind.rare or 0, all_kills_kind.boss or 0)
+	end
 
 	local header_h = mobile and 0 or self.c_tut.h
 	if mobile then fitMobileTabs(self) end
@@ -1869,6 +1879,7 @@ function _M:drawMobileDialog(kind, actor_to_compare)
 
 			local max_l = compare(player, cmp, "max_life")
 			local life_line = ("#c00000#%s:#LAST# #00ff00#%d/%s#LAST#"):format(mtr("Life", "生命"), math.floor((player.life or 0) + 0.5), max_l)
+			if core.browser then life_line = life_line:gsub("#c00000#", "#FF8875#"):gsub("#00ff00#", "#B5E79B#") end
 			life_line = life_line .. rateSuffix(function(a) return a.life_regen end)
 			if (player.die_at or 0) ~= 0 or (cmp and (cmp.die_at or 0) ~= 0) then
 				life_line = life_line .. (" [%s: %s]"):format(mtr("Die at", "死亡阈值"), compare(player, cmp, "die_at", "%+d", "%+.0f", 1, true))

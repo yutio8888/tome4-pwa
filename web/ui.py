@@ -454,7 +454,7 @@ def paint(path, w, h, font):
         letters = {'ammo':'矢','amulet':'链','belt':'带','body':'甲','boots':'靴','cloak':'披',
                    'gem':'石','hands':'手','head':'盔','light':'灯','mainhand':'主','offhand':'副',
                    'psionic':'念','ring':'戒','tool':'具'}
-        label(letters.get(s.split('_')[0], '·'), 17, '#647685')
+        label(letters.get(s.split('_')[0], '·'), 19, '#d8c8a8')
     elif s.startswith('portrait_frame'):
         plate(d, (0,0,w-1,h-1), VOID if s.endswith('front') else INK)
     elif s.startswith('chat_ui_deco'):

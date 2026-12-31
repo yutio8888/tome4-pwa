@@ -929,8 +929,12 @@ function _M:display(x, y, nb_keyframes, screen_x, screen_y)
 			row_has_node = true
 
 			tal.entity:toScreen(self.tiles, dx+x + self.icon_offset, dy+y + self.icon_offset, self.icon_size, self.icon_size)
-			local do_shadow = util.getval(tal.do_shadow, tal) and 3 or 1
-			if do_shadow > 1 then core.display.drawQuad(dx+x + self.icon_offset, dy+y + self.icon_offset, self.icon_size, self.icon_size, 0, 0, 0, 200) end
+			local shadow = util.getval(tal.do_shadow, tal)
+			local do_shadow = shadow and (core.browser and 2 or 3) or 1
+			if shadow then
+				core.display.drawQuad(dx+x + self.icon_offset, dy+y + self.icon_offset, self.icon_size, self.icon_size,
+					0, 0, 0, type(shadow) == "number" and shadow or 200)
+			end
 
 			local rgb = tal:color()
 			self:drawFrame(self.talent_frame, dx+x, dy+y, rgb[1]/255 / do_shadow, rgb[2]/255 / do_shadow, rgb[3]/255 / do_shadow, 1)

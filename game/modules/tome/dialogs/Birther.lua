@@ -2349,6 +2349,12 @@ function _M:innerDisplay(x, y, nb_keyframes)
 	if self.is_mobile then
 		if self.mobile_tab ~= 3 then return end
 		local ty = y + (self.iy or 0) + (self._mobile_body_top or 0) + 4
+		if core.browser and self.tiles and self.tiles.prefix == Tiles.OPEN_ART_PREFIX and self.actor.image then
+			local left = x + self.iw - 68
+			-- Keep the print within the same 64px area as the class badge.
+			core.display.drawQuad(left, ty, 64, 64, 176, 132, 78, 255)
+			core.display.drawQuad(left+2, ty+2, 60, 60, 47, 39, 32, 255)
+		end
 		if self.actor.image then
 			self.actor:toScreen(self.tiles, x + self.iw - 68, ty, 64, 64)
 		end
@@ -2566,7 +2572,9 @@ function _M:setTile(f, w, h, last, nude)
 		for i, p in ipairs(ps) do self.actor:removeParticles(p) end
 		if self.actor.shader_auras then self.actor.shader_auras = {} end
 		self.replace_display = nil
-		if not nude then
+		-- Open Art only has the flat portrait here. A stock example aura
+		-- can spill across the tabs when its shader texture is unavailable.
+		if not nude and not (core.browser and self.tiles and self.tiles.prefix == Tiles.OPEN_ART_PREFIX) then
 			if self.descriptors_by_type.subclass then
 				local d = self.birth_descriptor_def.subclass[self.descriptors_by_type.subclass]
 				if d and d.birth_example_particles then

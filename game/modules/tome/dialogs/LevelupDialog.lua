@@ -793,7 +793,15 @@ function _M:generateList()
 						break_line=t.levelup_screen_break_line,
 						isgeneric=isgeneric and 0 or 1,
 						_type=tt.type,
-						do_shadow = function(item) if not self.actor:canLearnTalent(t) then return true else return false end end,
+						do_shadow = function(item)
+							if self.actor:canLearnTalent(t) then return false end
+							if core.browser then
+								-- Already usable, but another point cannot be spent.
+								if (self.actor.talents[item.talent] or 0) > 0 then return 104 end
+								return self.actor:knowTalentType(item._type) and 145 or 165
+							end
+							return true
+						end,
 						color=function(item)
 							if ((self.actor.talents[item.talent] or 0) ~= (self.actor_dup.talents[item.talent] or 0)) then return {255, 215, 0}
 							elseif self:isUnlearnable(t, true) then return colors.simple(colors.LIGHT_BLUE)
@@ -806,12 +814,14 @@ function _M:generateList()
 						local t = self.actor:getTalentFromId(item.talent)
 						local ttknown = self.actor:knowTalentType(item._type)
 						if self.actor:getTalentLevelRaw(t.id) == self:getMaxTPoints(t) then
-							return tstring{{"color", 0x00, 0xFF, 0x00}, self.actor:getTalentLevelRaw(t.id).."/"..self:getMaxTPoints(t)}
+							return tstring{core.browser and {"color", 0xA4, 0xDE, 0x96} or {"color", 0x00, 0xFF, 0x00}, self.actor:getTalentLevelRaw(t.id).."/"..self:getMaxTPoints(t)}
 						else
+							local locked = core.browser and {"color", 0xAB, 0xAB, 0xA4} or {"color", 0x80, 0x80, 0x80}
 							if not self.actor:canLearnTalent(t) then
-								return tstring{(ttknown and {"color", 0xFF, 0x00, 0x00} or {"color", 0x80, 0x80, 0x80}), self.actor:getTalentLevelRaw(t.id).."/"..self:getMaxTPoints(t)}
+								local blocked = core.browser and {"color", 0xFF, 0x89, 0x72} or {"color", 0xFF, 0x00, 0x00}
+								return tstring{ttknown and blocked or locked, self.actor:getTalentLevelRaw(t.id).."/"..self:getMaxTPoints(t)}
 							else
-								return tstring{(ttknown and {"color", "WHITE"} or {"color", 0x80, 0x80, 0x80}), self.actor:getTalentLevelRaw(t.id).."/"..self:getMaxTPoints(t)}
+								return tstring{ttknown and {"color", "WHITE"} or locked, self.actor:getTalentLevelRaw(t.id).."/"..self:getMaxTPoints(t)}
 							end
 						end
 					end

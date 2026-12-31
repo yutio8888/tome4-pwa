@@ -2549,6 +2549,9 @@ function _M.mobileBagColumns(inven_w, dp_fn)
 			{name=_t"Inventory", width=100, display_prop="name", sort="sortname"},
 		}
 	end
+	if core and core.browser then
+		mobile_cols[2].fit_text = require("mod.class.uiset.MobileMonsterInfo").truncateToPx
+	end
 	return mobile_cols, mobile_direct_draw
 end
 

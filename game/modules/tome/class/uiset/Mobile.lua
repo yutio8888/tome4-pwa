@@ -538,6 +538,25 @@ function _M.formatTargetingBannerText(info, ir_w, dp, font)
 		if value and value ~= "" then text_parts[#text_parts + 1] = value end
 	end
 	local compact = info.risk_text and is_narrow
+	-- Web touch has a details card for long names. Reserve space for the
+	-- danger, action and range before adding context. Never elide a risk.
+	if core and core.browser and info.valid and not info.tap_armed and font and font.size and ir_w then
+		add(truncateUtf8(info.stage_msg, is_narrow and 6 or 14, 42))
+		add(info.warning_text or info.risk_text)
+		add(mobileLabel("Tap or CAST", "点选或施放"))
+		local function fit(value)
+			if not value or value == "" then return end
+			local before = table.concat(text_parts, " · ")
+			if font:size(before == "" and value or before.." · "..value) <= ir_w - 4 then add(value) end
+		end
+		fit(info.range_text)
+		fit(info.visibility_text)
+		if not info.risk_text and not is_narrow then
+			fit(truncateUtf8(info.skill_name, 12, 36))
+			fit(truncateUtf8(info.target_name, 12, 36))
+		end
+		return table.concat(text_parts, " · ")
+	end
 	add(truncateUtf8(info.stage_msg, compact and 6 or 18, 54))
 	add(compact and info.risk_text or info.warning_text)
 	if not compact then add(info.visibility_text) end
@@ -571,7 +590,7 @@ end
 -- Keep the risk and next action legible even with a large label font.
 -- Measure before requesting textures. Only the selected text is rasterized.
 function _M:_drawTargetingText(info, text, rect, r, g, b)
-	local font = self._label_font
+	local font = self._aim_font or self._label_font
 	local w = rect.w - 12
 	local function fits(s)
 		local width, height = font:size(s)
@@ -596,7 +615,7 @@ function _M:_drawTargetingText(info, text, rect, r, g, b)
 			return
 		end
 	end
-	self:_drawCenteredText(text, rect.x+6, rect.y+1, w, rect.h-2, false, r,g,b,1)
+	self:_drawCenteredText(text, rect.x+6, rect.y+1, w, rect.h-2, false, r,g,b,1,self._aim_font)
 end
 
 local safeAoEBlockPath
@@ -2092,6 +2111,7 @@ local function formatResourceLabel(rname, res_def)
 	local label = tostring(translated):gsub("#[^#]*#", "")
 	if isZhLocale() then
 		local zh = RESOURCE_ZH_LABELS[rname]
+		if core and core.browser and rname == "stamina" then return zh end
 		if zh and (label == "" or not label:find("[\128-\255]")) then
 			label = zh
 		end
@@ -9216,6 +9236,7 @@ function _M:_ensureAssets()
 		end
 		local ok, f = pcall(core.display.newFont, font_path, want_sz)
 		self._label_font = (ok and f) or UI.font_bold
+		self._aim_font = core.browser and UI.font_bold or nil
 		local gsz = math.max(18, util.sp and util.sp(15) or 24)
 		self._has_glyph_font = false
 		if type(fs) == "table" and fs.exists and fs.exists("/data/font/FSEX300.ttf") then
@@ -9243,11 +9264,11 @@ function _M:onLowMemory()
 	self:clearTextCache()
 end
 
-function _M:_drawCenteredText(text, x, y, w, h, use_glyph, r, g, b, a)
-	local font = (use_glyph and self._has_glyph_font) and self._glyph_font or self._label_font
+function _M:_drawCenteredText(text, x, y, w, h, use_glyph, r, g, b, a, aim_font)
+	local font = aim_font or (use_glyph and self._has_glyph_font) and self._glyph_font or self._label_font
 	if not font or not text or text == "" then return end
 	if not w or not h or w < 8 or h < 8 then return end
-	local key = (use_glyph and self._has_glyph_font and "g:" or "t:") .. text
+	local key = (aim_font and "aim:" or use_glyph and self._has_glyph_font and "g:" or "t:") .. text
 	local tex = self._label_cache[key]
 	if not tex then
 		if (self._label_cache_count or 0) >= 160 then
@@ -9432,6 +9453,7 @@ end
 function _M:_drawBar(x, y, w, h, ratio, fr, fg, fb, bg_r, bg_g, bg_b, slot_key, label, overlay_opts)
 	if not (type(core) == "table" and core.display and core.display.drawQuad) then return end
 	local dq = core.display.drawQuad
+	if core.browser and slot_key == "res_stamina" then fr, fg, fb = 133, 83, 28 end
 	dq(x - 1, y - 1, w + 2, h + 2, 8, 10, 14, 225)
 	dq(x, y, w, h, bg_r or 26, bg_g or 20, bg_b or 24, 220)
 	local fw = math.floor(w * util.bound(ratio or 0, 0, 1) + 0.5)
@@ -12839,7 +12861,7 @@ function _M:_drawAutoFightButton(rect, plan, has_enemy, targeting, info)
 	local kind = plan and plan.kind
 	local color = has_enemy and AF_COLOR_COMBAT or AF_COLOR_IDLE
 	local alpha = targeting and 0.24 or (has_enemy or kind == "stop") and 0.88 or 0.34
-	local label = kind == "shoot" and mobileLabel("SHT", "射") or kind == "move" and mobileLabel("MOV", "进")
+	local label = kind == "shoot" and mobileLabel("SHT", "射") or kind == "move" and mobileLabel("MOV", "接近")
 		or kind == "attack" and mobileLabel("ATK", "攻") or kind == "stop" and mobileLabel("Stop", "停")
 		or mobileLabel("HLD", "停")
 	local t = kind == "skill" and plan.talent
@@ -13421,7 +13443,7 @@ function _M:drawMobileOverlay(frame_now, guards_synced)
 		-- The status strip opens read-only details.
 		if ir then
 			if type(core) == "table" and core.display and core.display.drawQuad then
-				core.display.drawQuad(ir.x, ir.y, ir.w, ir.h, 12, 16, 26, 152)
+				core.display.drawQuad(ir.x, ir.y, ir.w, ir.h, 12, 16, 26, core.browser and 228 or 152)
 				core.display.drawQuad(ir.x, ir.y, ir.w, 1, 95, 115, 150, 170)
 				core.display.drawQuad(ir.x, ir.y + ir.h - 1, ir.w, 1, 95, 115, 150, 170)
 			elseif self._frames and self._frames.panel then
@@ -13429,7 +13451,7 @@ function _M:drawMobileOverlay(frame_now, guards_synced)
 			end
 
 			info.tap_armed = sameTargetTap(self._targeting_last_tap_tile, info.x, info.y)
-			local strip_text = _M.formatTargetingBannerText(info, ir.w - 12, nil, self._label_font)
+			local aim_font = self._aim_font or self._label_font
 			local tr, tg, tb = 0.96, 0.97, 1.0
 			if info.warning_text then tr, tg, tb = 1.0, 0.72, 0.36 end
 			if not info.valid then tr, tg, tb = 1.0, 0.45, 0.42 end
@@ -13441,7 +13463,8 @@ function _M:drawMobileOverlay(frame_now, guards_synced)
 				local bar_x = ir.x + ir.w - bar_w - 8
 				local bar_y = math.floor(ir.y + (ir.h - bar_h) * 0.5)
 				local txt_w = math.max(40, bar_x - ir.x - 12)
-				self:_drawCenteredText(strip_text, ir.x + 6, ir.y + 1, txt_w, ir.h - 2, false, tr, tg, tb, 1)
+				local strip_text = _M.formatTargetingBannerText(info, core.browser and txt_w or ir.w - 12, nil, aim_font)
+				self:_drawCenteredText(strip_text, ir.x + 6, ir.y + 1, txt_w, ir.h - 2, false, tr, tg, tb, 1, self._aim_font)
 				local fr, fg, fb = 60, 200, 85
 				if info.reaction == "hostile" then fr, fg, fb = 220, 48, 48
 				elseif info.reaction == "neutral" then fr, fg, fb = 230, 190, 45
@@ -13449,6 +13472,7 @@ function _M:drawMobileOverlay(frame_now, guards_synced)
 				local hp_lbl = ("%d/%d"):format(math.floor(info.life + 0.5), math.floor(info.max_life + 0.5))
 				self:_drawBar(bar_x, bar_y, bar_w, bar_h, info.life / info.max_life, fr, fg, fb, 36, 14, 16, "target_hp", hp_lbl)
 			else
+				local strip_text = _M.formatTargetingBannerText(info, ir.w - 12, nil, aim_font)
 				self:_drawTargetingText(info, strip_text, ir, tr, tg, tb)
 			end
 		end
@@ -13468,9 +13492,11 @@ function _M:drawMobileOverlay(frame_now, guards_synced)
 		self._active_pills_layout = L
 		self._active_pills_zone_gen = self._zone_gen or 0
 		self._active_pills_map_panned = (self._map_panned == true)
-		for i = 1, #placed do
-			local p = placed[i]
-			self:_drawButton(p, p.label, { id = "mobile_pill_" .. p.id, color = p.color, alpha = 0.86 })
+		if not (core.browser and game.dialogs and #game.dialogs > 0) then
+			for i = 1, #placed do
+				local p = placed[i]
+				self:_drawButton(p, p.label, { id = "mobile_pill_" .. p.id, color = p.color, alpha = 0.86 })
+			end
 		end
 	end
 end

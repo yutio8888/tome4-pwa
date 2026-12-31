@@ -2278,7 +2278,11 @@ function _M:getDesc(name_param, compare_with, never_compare, use_actor)
 		if self.power_source.antimagic then desc:merge((_t"Infused by #ORCHID#arcane disrupting forces#LAST#\n"):toTString()) end
 		if self.power_source.technique then desc:merge((_t"Crafted by #LIGHT_UMBER#a master#LAST#\n"):toTString()) end
 		if self.power_source.psionic then desc:merge((_t"Infused by #YELLOW#psionic forces#LAST#\n"):toTString()) end
-		if self.power_source.unknown then desc:merge((_t"Powered by #CRIMSON#unknown forces#LAST#\n"):toTString()) end
+		if self.power_source.unknown then
+			local line = _t"Powered by #CRIMSON#unknown forces#LAST#\n"
+			if core.browser then line = line:gsub("#CRIMSON#", "#FF8875#") end
+			desc:merge(line:toTString())
+		end
 		self:triggerHook{"Object:descPowerSource", desc=desc, object=self}
 	end
 

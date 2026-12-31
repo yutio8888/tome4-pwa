@@ -3277,6 +3277,58 @@ static int font_display_split_anywhere_get(lua_State *L) {
 	return 1;
 }
 
+#ifdef __EMSCRIPTEN__
+/* The web font renderer and the Lua rich text layout measure different
+ * runs. Keep the same UTF-8 break rule in both. Look back only within the
+ * measured run, never across a color token or an explicit newline. */
+static size_t web_wrap_position(const char *text, size_t len, size_t cut)
+{
+	size_t p = cut;
+	for (int i = 0; i < 4 && p && p < len; ++i) {
+		int32_t before, after;
+		size_t prev = p - 1;
+		while (prev && p - prev < 4 && ((unsigned char)text[prev] & 0xc0) == 0x80) --prev;
+		if (utf8proc_iterate((const uint8_t *)text + prev, p - prev, &before) != (ssize_t)(p - prev) ||
+		    utf8proc_iterate((const uint8_t *)text + p, len - p, &after) < 1) break;
+		/* Explicit punctuation avoids linking the full Unicode property
+		 * tables into the web binary. “ ‘ （ 《 「 【 / ” ’ ） 》 」 】 */
+		bool opening = before == 0x201c || before == 0x2018 || before == 0xff08 ||
+			before == 0x300a || before == 0x300c || before == 0x3010 || before == '(';
+		bool closing = after == 0x201d || after == 0x2019 || after == 0xff09 ||
+			after == 0x300b || after == 0x300d || after == 0x3011 || after == ')' ||
+			after == 0x3001 || after == 0x3002 || after == 0xff0c || after == 0xff1f ||
+			after == 0xff01 || after == 0xff1a || after == 0xff1b || after == 0xff05 || after == '%';
+		if (!closing && !opening) break;
+		/* A short quantity belongs with its closing mark. Keep values such
+		 * as 25% and 1000/1000 together when there is space on a new line. */
+		if (before >= '0' && before <= '9') {
+			size_t first = prev;
+			while (first && p - first < 12) {
+				char c = text[first-1];
+				if (c >= '0' && c <= '9') --first;
+				else if ((c == '/' || c == '.') && first > 1 &&
+				         text[first-2] >= '0' && text[first-2] <= '9') first -= 2;
+				else break;
+			}
+			if (first) prev = first;
+		}
+		if (!prev) return cut; /* At least one whole glyph per line. */
+		p = prev;
+	}
+	return p;
+}
+
+int te4_web_string_wrap_position(lua_State *L)
+{
+	size_t len;
+	const char *text = luaL_checklstring(L, 1, &len);
+	lua_Integer pos = luaL_checkinteger(L, 2);
+	luaL_argcheck(L, pos >= 1 && (size_t)pos <= len, 2, "invalid break position");
+	lua_pushinteger(L, 1 + web_wrap_position(text, len, (size_t)pos - 1));
+	return 1;
+}
+#endif
+
 static int string_find_next_utf(lua_State *L) {
 	size_t str_len;
 	const char *str = luaL_checklstring(L, 1, &str_len);
@@ -3355,10 +3407,19 @@ static int sdl_font_draw_pinned(lua_State *L)
 	int i;
 	int inced;
 	bool force_nl = FALSE;
+	bool soft_wrap = FALSE;
 	SDL_Surface *txt = NULL;
 	while (TRUE) {
 		bool split_force = FALSE;
+		bool wrap_next = FALSE;
 		if (draw_string_split_anywhere) {
+			int used = size;
+#ifdef __EMSCRIPTEN__
+			/* A backed-up glyph would still fit the previous line on its
+			 * own. Measure the next run against the *new* line and flush the
+			 * current surface before drawing it. Preserve the logical line id. */
+			if (!no_linefeed && (soft_wrap || force_nl)) used = 0;
+#endif
 			while ((*next != '\n') && (*next != '\0') && (*next != '#')) {
 				nextutf = utf8proc_iterate((const uint8_t*)next, str_end - next, &_dummy_);
 				if (nextutf < 1) { nextutf = 1; } // WOOPS!
@@ -3371,8 +3432,15 @@ static int sdl_font_draw_pinned(lua_State *L)
 				// printf("incr %d + %d : '%s' : '%s' (%s) :=: %d + %d > %d?\n", next, nextutf, next, next+nextutf, start, size, ttw, max_width);
 				*next = old;
 
-				if (size + ttw > max_width) {
+				if (used + ttw > max_width) {
 					next -= nextutf;
+#ifdef __EMSCRIPTEN__
+					if (!no_linefeed && next > start) {
+						char *safe = start + web_wrap_position(start, str_end - start, next - start);
+						wrap_next = safe < next;
+						next = safe;
+					}
+#endif
 					split_force = TRUE;
 					break;
 				}
@@ -3404,7 +3472,7 @@ static int sdl_font_draw_pinned(lua_State *L)
 			ctx->txt = txt;
 
 			// If we must do a newline, flush the previous word and the start the new line
-			if (!no_linefeed && (force_nl || (txt && (size + txt->w > max_width)))) {
+			if (!no_linefeed && (force_nl || soft_wrap || (txt && (size + txt->w > max_width)))) {
 				// Push it & reset the surface
 				font_make_texture_line(L, s, nb_lines, is_separator, id_real_line, line_data, line_data_size, direct_uid_draw, size, scale, logical_w, logical_h);
 				is_separator = FALSE;
@@ -3432,6 +3500,7 @@ static int sdl_font_draw_pinned(lua_State *L)
 			}
 			*next = old;
 			ctx->patched_ptr = NULL;
+			soft_wrap = wrap_next;
 			if (inced) next -= inced;
 
 			if (!split_force) {

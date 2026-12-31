@@ -140,6 +140,7 @@ local mm_comp = {imageLoader("minimap/compass.png"):glTexture()}
 local mm_shadow = {imageLoader("minimap/shadow.png"):glTexture()}
 local mm_transp = {imageLoader("minimap/transp.png"):glTexture()}
 
+local toolbar_rest = core.browser and 0.83 or 0.6
 local tb_bg = {imageLoader("hotkeys/icons_bg.png"):glTexture()}
 local tb_talents = {imageLoader("hotkeys/talents.png"):glTexture()}
 local tb_inven = {imageLoader("hotkeys/inventory.png"):glTexture()}
@@ -353,7 +354,7 @@ function _M:init()
 
 	self.sizes = {}
 
-	self.tbbuttons = {inven=0.6, talents=0.6, mainmenu=0.6, lore=0.6, quest=0.6}
+	self.tbbuttons = {inven=toolbar_rest, talents=toolbar_rest, mainmenu=toolbar_rest, lore=toolbar_rest, quest=toolbar_rest, padlock=core.browser and toolbar_rest or nil}
 
 	self.buffs_base = UI:makeFrame("ui/icon-frame/frame", 40, 40)
 	self:initialize_resources()
@@ -2100,7 +2101,7 @@ function _M:displayToolbar(scale, bx, by)
 	if not game.mouse:updateZone("tb_inven", bx + x * scale, by +y*scale, tb_inven[6], tb_inven[7], nil, scale) then
 		game.mouse:unregisterZone("tb_inven")
 		local desc_fct = function(button, mx, my, xrel, yrel, bx, by, event)
-			if event == "out" then self.tbbuttons.inven = 0.6 return else self.tbbuttons.inven = 1 end
+			if event == "out" then self.tbbuttons.inven = toolbar_rest return else self.tbbuttons.inven = 1 end
 			game.tooltip_x, game.tooltip_y = 1, 1; game:tooltipDisplayAtMap(game.w, game.h, _t"Left mouse to show inventory\nRight mouse to show ingredients")
 			if button == "left" and not xrel and not yrel and event == "button" then game.key:triggerVirtual("SHOW_INVENTORY")
 			elseif button == "right" and not xrel and not yrel and event == "button" then game:registerDialog(require("mod.dialogs.ShowIngredients").new(game.party)) end
@@ -2114,7 +2115,7 @@ function _M:displayToolbar(scale, bx, by)
 	if not game.mouse:updateZone("tb_talents", bx + x * scale, by +y*scale, tb_talents[6], tb_talents[7], nil, scale) then
 		game.mouse:unregisterZone("tb_talents")
 		local desc_fct = function(button, mx, my, xrel, yrel, bx, by, event)
-			if event == "out" then self.tbbuttons.talents = 0.6 return else self.tbbuttons.talents = 1 end
+			if event == "out" then self.tbbuttons.talents = toolbar_rest return else self.tbbuttons.talents = 1 end
 			game.tooltip_x, game.tooltip_y = 1, 1; game:tooltipDisplayAtMap(game.w, game.h, _t"Left mouse to show known talents")
 			if button == "left" and not xrel and not yrel and event == "button" then game.key:triggerVirtual("USE_TALENTS") end
 		end
@@ -2127,7 +2128,7 @@ function _M:displayToolbar(scale, bx, by)
 	if not game.mouse:updateZone("tb_quest", bx + x * scale, by +y*scale, tb_quest[6], tb_quest[7], nil, scale) then
 		game.mouse:unregisterZone("tb_quest")
 		local desc_fct = function(button, mx, my, xrel, yrel, bx, by, event)
-			if event == "out" then self.tbbuttons.quest = 0.6 return else self.tbbuttons.quest = 1 end
+			if event == "out" then self.tbbuttons.quest = toolbar_rest return else self.tbbuttons.quest = 1 end
 			game.tooltip_x, game.tooltip_y = 1, 1; game:tooltipDisplayAtMap(game.w, game.h, _t"Left mouse to show message/chat log.")
 			if button == "left" and not xrel and not yrel and event == "button" then game.key:triggerVirtual("SHOW_MESSAGE_LOG") end
 		end
@@ -2140,7 +2141,7 @@ function _M:displayToolbar(scale, bx, by)
 	if not game.mouse:updateZone("tb_lore", bx + x * scale, by +y*scale, tb_lore[6], tb_lore[7], nil, scale) then
 		game.mouse:unregisterZone("tb_lore")
 		local desc_fct = function(button, mx, my, xrel, yrel, bx, by, event)
-			if event == "out" then self.tbbuttons.lore = 0.6 return else self.tbbuttons.lore = 1 end
+			if event == "out" then self.tbbuttons.lore = toolbar_rest return else self.tbbuttons.lore = 1 end
 			game.tooltip_x, game.tooltip_y = 1, 1; game:tooltipDisplayAtMap(game.w, game.h, _t"Left mouse to show quest log.\nRight mouse to show all known lore.")
 			if button == "left" and not xrel and not yrel and event == "button" then game.key:triggerVirtual("SHOW_QUESTS")
 			elseif button == "right" and not xrel and not yrel and event == "button" then game:registerDialog(require("mod.dialogs.ShowLore").new(_t"Tales of Maj'Eyal Lore", game.party)) end
@@ -2154,7 +2155,7 @@ function _M:displayToolbar(scale, bx, by)
 	if not game.mouse:updateZone("tb_mainmenu", bx + x * scale, by + y*scale, tb_mainmenu[6], tb_mainmenu[7], nil, scale) then
 		game.mouse:unregisterZone("tb_mainmenu")
 		local desc_fct = function(button, mx, my, xrel, yrel, bx, by, event)
-			if event == "out" then self.tbbuttons.mainmenu = 0.6 return else self.tbbuttons.mainmenu = 1 end
+			if event == "out" then self.tbbuttons.mainmenu = toolbar_rest return else self.tbbuttons.mainmenu = 1 end
 			game.tooltip_x, game.tooltip_y = 1, 1; game:tooltipDisplayAtMap(game.w, game.h, _t"Left mouse to show main menu")
 			if button == "left" and not xrel and not yrel and event == "button" then game.key:triggerVirtual("EXIT") end
 		end
@@ -2168,7 +2169,7 @@ function _M:displayToolbar(scale, bx, by)
 	if not game.mouse:updateZone("padlock", bx + x * scale, by +y*scale, padlock[6], padlock[7], nil, scale) then
 		game.mouse:unregisterZone("padlock")
 		local desc_fct = function(button, mx, my, xrel, yrel, bx, by, event)
-			if event == "out" then self.tbbuttons.padlock = 0.6 return else self.tbbuttons.padlock = 1 end
+			if event == "out" then self.tbbuttons.padlock = toolbar_rest return else self.tbbuttons.padlock = 1 end
 			game.tooltip_x, game.tooltip_y = 1, 1; game:tooltipDisplayAtMap(game.w, game.h, self.locked and _t"Unlock all interface elements so they can be moved and resized." or _t"Lock all interface elements so they can not be moved nor resized.")
 			if button == "left" and not xrel and not yrel and event == "button" then self:switchLocked() end
 		end

@@ -283,7 +283,9 @@ function _M:init(mm_mode)
 	self._mobile_mh = mh
 	self._mobile_preview = nil
 
-	Dialog.init(self, ("Map: #0080FF#%s"):tformat(game.old_zone_name), 1, 1)
+	local title = ("Map: #0080FF#%s"):tformat(game.old_zone_name)
+	if mobile and core.browser then title = title:gsub("#0080FF#", "#FFE2A4#", 1) end
+	Dialog.init(self, title, 1, 1)
 
 	self:_buildMapContainer(map, mw, mh, t_per_w, t_per_h, b_close, b_go)
 	self.key:addBind("EXIT", function() game:unregisterDialog(self) end)
@@ -388,6 +390,11 @@ function _M:innerDisplay(x, y, nb_keyframes)
 	local w = math.floor(disp_w / self.bsize)
 	local h = math.floor(disp_h / self.bsize)
 
+	-- Preserve the minimap's explored tiles and markers. A lighter backing
+	-- separates the black corridors from the unexplored area.
+	if self.is_mobile and core.browser then
+		core.display.drawQuad(x + self.ix, y + self.iy, w*self.bsize, h*self.bsize, 46, 56, 59, 255)
+	end
 	map:minimapDisplay(x + self.ix, y + self.iy, game.minimap_scroll_x, game.minimap_scroll_y, w, h, 0.85)
 	if self.is_mobile and self._mobile_preview and type(core) == "table" and core.display and core.display.drawQuad then
 		local px = self._mobile_preview.x - (game.minimap_scroll_x or 0)

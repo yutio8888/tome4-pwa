@@ -20,6 +20,7 @@
 -- EDGE TODO: Particles, Timed Effect Particles, Mine Tiles
 
 local Trap = require "mod.class.Trap"
+local Tiles = require "engine.Tiles"
 
 makeWarpMine = function(self, t, x, y, type, dam)
 	-- Mine values
@@ -157,6 +158,10 @@ newTalent{
 
 newTalent{
 	name = "Warp Mine Away",
+	-- The rune of shattering shares the old burst. Use the separate arrows
+	-- only in Open Art packs with this plate. Other sets infer the stock key.
+	image = core.browser and Tiles.prefix == Tiles.OPEN_ART_PREFIX and
+		fs.exists(Tiles.OPEN_ART_PREFIX.."talents/warp_mine_repulsion.png") and "talents/warp_mine_repulsion.png" or nil,
 	type = {"chronomancy/other", 1},
 	points = 1,
 	cooldown = 10,

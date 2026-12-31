@@ -1,6 +1,32 @@
 -- Local fixture installed through the same picker as a player's add-on.
 -- Tap a row in a real translated skill dialog, then cancel its successor.
 local class = require "engine.class"
+-- Measure actual rendered lines. The split helper alone cannot detect a
+-- renderer consuming the backed-up glyph again in its next iteration.
+local function checkWebLineBreaks()
+	local font = require("engine.ui.Base").font
+	local function width(text)
+		local rows = font:draw(text, 1024, 255, 255, 255)
+		return rows[1].realw
+	end
+	local function check(prefix, suffix, last)
+		local text = prefix .. suffix
+		local rows, count = font:draw("#YELLOW#"..text.."#LAST#", width(prefix)+1, 255, 255, 255)
+		assert(count == 2 and rows[1].line == rows[2].line, text)
+		assert(math.abs(rows[2].realw - width(last)) <= 1, "Stranded punctuation in "..text)
+		local left, _, right = text:splitAtSizeSimple(width(prefix)+1, font)
+		assert(left .. right == text and right == last, "Lua and C split differently in "..text)
+	end
+	check("提示保存完成", "。", "成。")
+	check("这里是地图（沼泽", "）。", "泽）。")
+	check("激活消耗 0 能量（当前 1000/1000", "）。", "1000/1000）。")
+	check("暴击伤害提高 25", "%", "25%")
+	check("按名称选择（", "物品）", "（物品）")
+	check("今天是烈火月第74天。", "」", "天。」")
+	local explicit, n = font:draw("第一行\n第二行", 1024, 255, 255, 255)
+	assert(n == 2 and explicit[1].line ~= explicit[2].line)
+end
+
 class:bindHook("ToME:load", function()
 	assert(_t("terrain changed ahead") == "前方地形变化", "chn-mod supplement was not loaded")
 	print("QA hook chn supplement loaded")
@@ -10,6 +36,7 @@ class:bindHook("ToME:load", function()
 	function Player:waitTurn(...)
 		if self ~= game.player then return wait(self, ...) end
 		Player.waitTurn = wait
+		checkWebLineBreaks()
 		local function prompt(d, step)
 			local x, y = 0, 0
 			if util.isMobileUI() then

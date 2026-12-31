@@ -341,6 +341,11 @@ function _M:_buildInventoryLayout(previous)
 		end
 		desc_top = right_top_bar_h + 2
 		desc_h = math.max(40, body_h - desc_top)
+		if core.browser then
+			-- Keep the initial and terminal scroll positions on full rows.
+			local line = TextzoneList.font_h or self.font_h
+			if line and line > 0 and desc_h >= line then desc_h = desc_h - desc_h % line end
+		end
 
 		if three_pane then
 			self._mobile_panes = {
@@ -368,6 +373,18 @@ function _M:_buildInventoryLayout(previous)
 				local x
 				if self.focus_ui and self.focus_ui.ui == self.c_inven then x = self.c_inven._last_ox - game.tooltip.w end
 				game:tooltipDisplayAtMap(x or item.last_display_x, item.last_display_y, item.object:getDesc({do_color=true}, self.equip_actor:getInven(item.object:wornInven()), nil, equip_actor))
+				-- The bag can leave enough blank space to show the description
+				-- without covering the paper doll. Use the measured card size.
+				if core.browser and x and not game.tooltip.locked then
+					local list, tip = self.c_inven.c_inven, game.tooltip
+					if list.last_display_y and tip.w + 12 <= list.w then
+						local top = list.last_display_y + (#list.list + 1) * list.row_height + 8
+						local bottom = math.min(list.last_display_y + list.h, tip.tooltip_bound_y2())
+						if top + tip.h + 4 <= bottom then
+							tip.last_display_x, tip.last_display_y = list.last_display_x + 4, top
+						end
+					end
+				end
 			elseif item.last_display_x and item.data and item.data.desc then
 				game:tooltipDisplayAtMap(item.last_display_x, item.last_display_y, item.data.desc, {up=true})
 			end

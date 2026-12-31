@@ -29,7 +29,7 @@ class WoodcutTests(unittest.TestCase):
         unchanged = {p[len(media.ART):] for p, v in self.base.items() if self.art[p] == v}
         self.assertEqual(unchanged, {'invis.png', 'ui/targetshader.png'})
         self.assertEqual(len(self.base), 3602)
-        self.assertEqual(len(self.art), 4342)
+        self.assertEqual(len(self.art), 4343)
         self.assertEqual(len([p for p in self.art if p.startswith(woodcut.ART + 'doll/')]), 113)
         for n in ('card', 'feedback', 'insanity', 'steam', 'chartframe', 'inkstrip'):
             self.assertIn(woodcut.HUD + n + '.png', self.art)
@@ -41,7 +41,7 @@ class WoodcutTests(unittest.TestCase):
 
     def test_night_prints_cover_base_and_supplemental_skills(self):
         talents = {p[8:-4]: rec for p, rec in self.records.items() if p.startswith('talents/')}
-        self.assertEqual(len(talents), 1847)
+        self.assertEqual(len(talents), 1848)
         self.assertEqual(sum('base' in r for r in talents.values()), 1347)
         self.assertEqual(sum(r['method'] == 'night proof' for r in talents.values()), 25)
         self.assertEqual(talents['stunning_blow']['sha256'],
@@ -49,9 +49,43 @@ class WoodcutTests(unittest.TestCase):
         for key in ('demon_seed', 'steamgun_mastery', 'mutated_hand',
                     *(f'possession_talent_{n}' for n in range(1, 9))):
             self.assertNotIn('base', talents[key])
+        # Warp Mine Away used to share a single tile with Shatter Afflictions.
+        self.assertEqual(talents['warp_mine_away']['sha256'],
+                         'ea43070612d2bd476beffc3ddac79168de47190b3ea0609ad65b170e8df73b6f')
+        self.assertNotIn('base', talents['warp_mine_repulsion'])
+        self.assertEqual(sum('revision' in r for r in talents.values()), 90)
         payloads = {self.art[woodcut.ART + 'talents/' + key + '.png'] for key in talents}
         self.assertEqual(len(payloads), len(talents))
         self.assertEqual({p[16:26] for p in payloads}, {bytes.fromhex('00000040000000400806')})
+
+    def test_colour_layers_preserve_previous_proofs_and_special_cases(self):
+        tiles = {k[8:-4]: v for k, v in self.records.items() if k.startswith('talents/')}
+        edits = {k: v['separation'] for k, v in tiles.items() if 'separation' in v}
+        self.assertEqual(len(edits), 1722)
+        self.assertEqual(sum(r == 'proof' for r in edits.values()), 24)
+        self.assertEqual(sum(r == 'family' for r in edits.values()), 11)
+        self.assertTrue(all(tiles[k].get('priorMethod', tiles[k]['method']) == 'night vector'
+                            and 'revision' not in tiles[k] for k in edits))
+        self.assertNotIn('warp_mine_away', edits)
+        self.assertEqual(edits['cold_flames'], 'proof')
+        self.assertEqual(edits['ice_breath'], 'family')
+
+    def test_selected_impressions_and_removed_corner_stamps(self):
+        tiles = {k[8:-4]: v for k, v in self.records.items() if k.startswith('talents/')}
+        changed = {k: v for k, v in tiles.items() if 'impression' in v}
+        self.assertEqual(len(changed), 341)
+        self.assertEqual(sum('priorBadge' in v for v in changed.values()), 189)
+        self.assertFalse(any('badge' in v for v in tiles.values()))
+        self.assertEqual(sum(v['method'] == 'impression' for v in changed.values()), 131)
+        self.assertEqual(sum(v['impression'] == 'restored' for v in changed.values()), 129)
+        self.assertEqual(sum(v['impression'] == 'pigment' for v in changed.values()), 81)
+        self.assertTrue(all(v['method'] not in ('night proof', 'night celestial')
+                            for v in changed.values()))
+        for key in ('fire_breath', 'corrosive_breath', 'dragonsfire_trap', 'feed_strengths'):
+            self.assertEqual(tiles[key]['impression'], 'breath')
+        for i in range(1, 9):
+            self.assertEqual(tiles[f'possession_talent_{i}']['impression'], 'minds')
+        self.assertNotIn('warp_mine_away', changed)
 
     def test_celestial_roles_and_emblems(self):
         records = {p[8:-4]: r for p, r in self.records.items() if p.startswith('talents/')}

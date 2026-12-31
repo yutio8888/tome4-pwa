@@ -440,6 +440,11 @@ function _M:display()
 				i=i, x=x, y=y, e=display_entity or self.default_entity,
 				tid=(ts[3] == "talent") and ts[1] or nil,
 				color=color, angle=angle, key=key, gtxt=gtxt,
+				-- The borrowed-slot number is carved into the brow of this
+				-- Open Art mask. Recognise only those eight placeholder faces.
+				numbered_mask=(gtxt or badge_auto or badge_confirm) and core.browser and Tiles.prefix == Tiles.OPEN_ART_PREFIX
+					and display_entity and type(display_entity.image) == "string"
+					and display_entity.image:match("^talents/possession_talent_[1-8]%.png$"),
 				badge_auto=badge_auto, badge_confirm=badge_confirm, badge_br=badge_br,
 				badge_br_txt=mobile_br_txt,
 				is_inventory=is_inventory, sub_entity=sub_entity,
@@ -568,6 +573,17 @@ function _M:toScreen()
 				end
 			end
 
+			if gtxt and item.numbered_mask then
+				-- The B 1.7 number ends at row 27/64. Leave the upper 45%
+				-- clear, including at fractional scales. Keep the key at right.
+				local scale = math.min(1, self.icon_w * 0.56 / math.max(1, gtxt.fw), self.icon_h * 0.40 / math.max(1, gtxt.fh))
+				local fw, fh = gtxt.fw * scale, gtxt.fh * scale
+				local x = ix0 + math.floor((self.icon_w - fw) * 0.5)
+				local y = iy0 + math.max(math.ceil(self.icon_h * 0.45), math.floor(self.icon_h * 0.67 - fh * 0.5))
+				core.display.drawQuad(x-1, y, math.ceil(fw)+2, math.ceil(fh), 19, 17, 21, 220)
+				gtxt._tex:toScreenFull(x, y, gtxt.w * scale, gtxt.h * scale, gtxt._tex_w * scale, gtxt._tex_h * scale)
+				gtxt = nil
+			end
 			if is_mobile then
 				local dropped = self.mobile_dropped_sustains
 				local drop_until = (item.tid and type(dropped) == "table") and dropped[item.tid] or nil
@@ -588,7 +604,9 @@ function _M:toScreen()
 						core.display.drawQuad(fx0 + fw0 - bw, fy0, bw, fh0, 245, 145, 38, alpha)
 					end
 				end
-				local corner_w = math.max(8, math.floor(self.icon_w * 0.44))
+				-- Allow for the two-pixel inset and one-pixel badge shadow.
+				local corner_w = item.numbered_mask and math.max(6, math.floor(self.icon_w * 0.25) - 3)
+					or math.max(8, math.floor(self.icon_w * 0.44))
 				local corner_h = math.max(8, math.floor(self.icon_h * 0.36))
 				local sub_reserve_w = 0
 				if item.sub_entity and type(item.sub_entity.toScreen) == "function" and self.icon_w >= 24 and self.icon_h >= 24 then

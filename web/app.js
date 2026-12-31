@@ -78,11 +78,12 @@ document.addEventListener('keyup', event => {
   if (event.target !== canvas) canvas.dispatchEvent(new KeyboardEvent('keyup', event));
 }, true);
 
-function notifyPlayer(text, duration) {
+function notifyPlayer(text, duration, saved = false) {
   if (!running) return;
   const notice = byId('notice');
   clearTimeout(noticeTimer);
   notice.textContent = text;
+  notice.classList.toggle('saved', saved);
   notice.hidden = false;
   noticeTimer = setTimeout(() => { notice.hidden = true; }, duration);
 }
@@ -636,7 +637,7 @@ const saves = new LocalSaves(state => {
     if (state.failure && !shownFailure) notifyPlayer('存档写入失败，请备份角色并重试。', 6000);
     if (shownFailure && !state.failure) byId('notice').hidden = true;
     if (state.lastSave && state.lastSave !== shownSave && !state.failure && !saving) {
-      notifyPlayer(statusLabel.textContent, 2000);
+      notifyPlayer(statusLabel.textContent, 2000, true);
     }
     shownFailure = !!state.failure;
     shownSave = state.lastSave;

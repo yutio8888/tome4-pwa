@@ -7,15 +7,15 @@ import stat
 import struct
 import zipfile
 
-ARCHIVE = 'ToME4-1.7.6-Woodcut-B-v1.4-OpenArt.zip'
-SHA256 = '464642aea7a6af3eefaa18d1e68af6eedee4b7b15350f8522ea1da5602a67c9c'
+ARCHIVE = 'ToME4-1.7.6-Woodcut-B-v1.7-OpenArt.zip'
+SHA256 = '7da8a6ad6452ed3658515de0056e621925bb33a4d4996cfed8edcd5ab6ffc576'
 MODULE = 'game/modules/tome/data/'
 ART = MODULE + 'gfx/open_art/'
 HUD = MODULE + 'gfx/woodcut_b/'
 NOTICES = {ART + name: 'OPEN-ART-' + name for name in ('CREDITS.txt', 'LICENSE.txt')}
 METADATA = {*NOTICES.values(), 'manifest.json', 'skin.json', 'COPYING.txt',
             'VECTOR-CREDITS.txt', 'README.md'}
-EXTRAS = {'talents': 500, 'effects': 12, 'class-icons': 8, 'portrait': 12,
+EXTRAS = {'talents': 501, 'effects': 12, 'class-icons': 8, 'portrait': 12,
           'player': 32, 'doll': 113}
 
 
@@ -48,7 +48,7 @@ def read(path, base):
                         r'gfx/(open_art|woodcut_b)/([A-Za-z0-9_-]+/)*[A-Za-z0-9_-]+\.png', name)):
                 raise ValueError('Invalid Woodcut entry: ' + name)
             names.add(name)
-        if not METADATA <= names or len(names) != 4342 + len(METADATA):
+        if not METADATA <= names or len(names) != 4343 + len(METADATA):
             raise ValueError('Incomplete Woodcut archive')
         records = json.loads(z.read('manifest.json'))
         skin = json.loads(z.read('skin.json'))
@@ -62,7 +62,7 @@ def read(path, base):
         images = {p: validate(p, z.read(p[len(MODULE):]), r, base.get(p))
                   for p, r in (tiles | plates).items()}
         talents = [r for p, r in tiles.items() if p.startswith(ART + 'talents/')]
-        if (len(talents) != 1847 or len({r['sha256'] for r in talents}) != len(talents)
+        if (len(talents) != 1848 or len({r['sha256'] for r in talents}) != len(talents)
                 or any((r.get('width', r.get('w')), r.get('height', r.get('h'))) != (64, 64)
                        for r in talents)):
             raise ValueError('Incomplete or invalid Woodcut talent set')

@@ -515,6 +515,13 @@ function _M:generate()
 			{name=_t"Category", width=20, display_prop="cat", sort="cat"},
 			{name=_t"Enc.", width=8, display_prop="encumberance", sort="encumberance"},
 		}
+		if core.browser and not self.columns then
+			-- A percentage alone can wrap the last glyph of the translated
+			-- heading under the scrollbar. Preserve padding on both sides.
+			local enc = math.ceil(self.font_bold:size(_t"Enc.")) + 14
+			default_cols[5].width = {math.max(enc, math.floor((self.w-57)*0.08)), "fixed"}
+			default_cols[3].width, default_cols[4].width = 78, 22
+		end
 	end
 
 	local list_top_y = (self._tabs_bar_h and self._tabs_bar_h > 0) and self._tabs_bar_h or (self.c_tabs and self.c_tabs.h or 0)

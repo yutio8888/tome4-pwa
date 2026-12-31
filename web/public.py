@@ -69,9 +69,9 @@ The build verifies the Amber Twilight base supplement (GPL-3.0-only).
 Its SHA-256 values and replacements are in tools/open-art/amber/manifest.json.
 Get its artwork, original sheets, prompts and the complete offline compiler at
 https://github.com/yutio8888/tome4-pwa/releases/tag/open-art-amber-v1
-The default Web edition is Vermilion Woodcut B 1.4. Its pinned archive,
+The default Web edition is Vermilion Woodcut B 1.7. Its pinned archive,
 per-image hashes, full license and credits, original sheets and compiler are at
-https://github.com/yutio8888/tome4-pwa/releases/tag/open-art-woodcut-b-v1.4
+https://github.com/yutio8888/tome4-pwa/releases/tag/open-art-woodcut-b-v1.7
 See web/woodcut.py for the exact digest and image validation rules.
 Portions of this software are copyright © The FreeType Project
 (https://freetype.org/). All rights reserved.
@@ -152,7 +152,7 @@ def test_page(template):
         ('<div class="start-actions">', '<div class="start-actions">\n        ' + link),
         ('<footer>', '<footer>' + link + '\n      '),
         ('网页版自带 Open Art 图块，支持本地单机游玩。',
-         '这是非官方网页测试版，默认使用 Open Art「朱墨木刻 B 1.4」。游戏在本机运行，存档保存在当前浏览器。'),
+         '这是非官方网页测试版，默认使用 Open Art「朱墨木刻 B 1.7」。游戏在本机运行，存档保存在当前浏览器。'),
     ):
         if template.count(old) != 1:
             raise ValueError(f'Unexpected site template near {old}')

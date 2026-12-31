@@ -1,3 +1,28 @@
+Vermilion Woodcut B 1.7 - Carved skill symbols
+This print adapts B 1.6. Its 341 selected impressions include 131 custom
+cuts and 210 contour-based prints. All 189 lower-right stamps are retired.
+The underlying works retain the terms below. The alpha stencils distributed
+with the sources are derivatives of the same credited Game-icons.net works.
+Keep the attributions in VECTOR-CREDITS.txt and the licences below with them.
+Original code and contributions under GPL v3 or later where applicable.
+See COPYING.txt.
+
+Vermilion Woodcut B 1.6 - Shape-guided colour separations
+Based on the B 1.5 Open Art pack credited below. The manifest marks the
+affected engravings under separation. The 24 colour studies and the batch
+process change pigments within existing contours. Credits and licence terms
+for the underlying works, including Game-icons.net vectors, still apply.
+Original tooling and contributions are GPL v3 or later where applicable.
+See COPYING.txt and VECTOR-CREDITS.txt.
+
+Vermilion Woodcut B 1.5 - Relief cuts for Web Open Art
+Based on the pinned B 1.4 Open Art pack credited below. Hand-authored contours,
+cuts, colouring and inlays replace 89 talent tiles, four status seals and eight
+UI plates. A new repulsion tile separates a mine from a shared rune. The manifest
+records each revision. Prior attributions are retained for the original prints.
+Third-party material retains its original terms. Original code and contributions
+are GPL v3 or later where applicable. See COPYING.txt and VECTOR-CREDITS.txt.
+
 Vermilion Woodcut B 1.4 - Night prints for Web Open Art
 This revision replaces 1,847 talent images. The 1,828 vector-based adaptations
 retain the applicable CC BY 3.0 or CC0 notices and attribution in VECTOR-CREDITS.txt.

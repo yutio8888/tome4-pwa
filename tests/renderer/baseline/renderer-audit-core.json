@@ -331,661 +331,661 @@
       },
       {
         "c_symbol": "set_text_aa",
-        "line": 7925,
+        "line": 7994,
         "lua_name": "setTextBlended",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "get_text_aa",
-        "line": 7926,
+        "line": 7995,
         "lua_name": "getTextBlended",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "sdl_redraw_screen",
-        "line": 7927,
+        "line": 7996,
         "lua_name": "forceRedraw",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "sdl_redraw_screen_for_screenshot",
-        "line": 7928,
+        "line": 7997,
         "lua_name": "forceRedrawForScreenshot",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "redrawing_for_savefile_screenshot",
-        "line": 7929,
+        "line": 7998,
         "lua_name": "redrawingForSavefileScreenshot",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "sdl_screen_size",
-        "line": 7930,
+        "line": 7999,
         "lua_name": "size",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "sdl_window_pos",
-        "line": 7931,
+        "line": 8000,
         "lua_name": "windowPos",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "sdl_get_safe_area",
-        "line": 7932,
+        "line": 8001,
         "lua_name": "getSafeArea",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "sdl_get_display_scale",
-        "line": 7933,
+        "line": 8002,
         "lua_name": "getDisplayScale",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "sdl_new_font",
-        "line": 7934,
+        "line": 8003,
         "lua_name": "newFont",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "sdl_new_surface",
-        "line": 7935,
+        "line": 8004,
         "lua_name": "newSurface",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "sdl_new_tile",
-        "line": 7936,
+        "line": 8005,
         "lua_name": "newTile",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "gl_new_fbo",
-        "line": 7937,
+        "line": 8006,
         "lua_name": "newFBO",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "gl_new_vertex",
-        "line": 7938,
+        "line": 8007,
         "lua_name": "newVO",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "gl_fbo_supports_transparency",
-        "line": 7939,
+        "line": 8008,
         "lua_name": "fboSupportsTransparency",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "gl_new_quadratic",
-        "line": 7940,
+        "line": 8009,
         "lua_name": "newQuadratic",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "gl_draw_quad",
-        "line": 7941,
+        "line": 8010,
         "lua_name": "drawQuad",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "gl_draw_quad_part",
-        "line": 7942,
+        "line": 8011,
         "lua_name": "drawQuadPart",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "gl_fbo_is_active",
-        "line": 7943,
+        "line": 8012,
         "lua_name": "FBOActive",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "is_safe_mode",
-        "line": 7944,
+        "line": 8013,
         "lua_name": "safeMode",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "set_safe_mode",
-        "line": 7945,
+        "line": 8014,
         "lua_name": "forceSafeMode",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "gl_fbo_disable",
-        "line": 7946,
+        "line": 8015,
         "lua_name": "disableFBO",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "string_find_next_utf",
-        "line": 7947,
+        "line": 8016,
         "lua_name": "stringNextUTF",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "font_display_split_anywhere",
-        "line": 7948,
+        "line": 8017,
         "lua_name": "breakTextAllCharacter",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "font_display_split_anywhere_get",
-        "line": 7949,
+        "line": 8018,
         "lua_name": "getBreakTextAllCharacter",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "sdl_surface_drawstring_newsurface",
-        "line": 7950,
+        "line": 8019,
         "lua_name": "drawStringNewSurface",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "sdl_surface_drawstring_newsurface_aa",
-        "line": 7951,
+        "line": 8020,
         "lua_name": "drawStringBlendedNewSurface",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "sdl_load_image",
-        "line": 7952,
+        "line": 8021,
         "lua_name": "loadImage",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "sdl_load_image_mem",
-        "line": 7953,
+        "line": 8022,
         "lua_name": "loadImageMemory",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "sdl_set_window_title",
-        "line": 7954,
+        "line": 8023,
         "lua_name": "setWindowTitle",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "sdl_set_window_size",
-        "line": 7955,
+        "line": 8024,
         "lua_name": "setWindowSize",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "sdl_set_window_size_restart_check",
-        "line": 7956,
+        "line": 8025,
         "lua_name": "setWindowSizeRequiresRestart",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "sdl_set_window_pos",
-        "line": 7957,
+        "line": 8026,
         "lua_name": "setWindowPos",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "sdl_get_modes_list",
-        "line": 7958,
+        "line": 8027,
         "lua_name": "getModesList",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "sdl_get_max_refresh_rate",
-        "line": 7959,
+        "line": 8028,
         "lua_name": "getMaxRefreshRate",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "sdl_set_mouse_cursor",
-        "line": 7960,
+        "line": 8029,
         "lua_name": "setMouseCursor",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "sdl_set_mouse_cursor_drag",
-        "line": 7961,
+        "line": 8030,
         "lua_name": "setMouseDrag",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "sdl_set_gamma",
-        "line": 7962,
+        "line": 8031,
         "lua_name": "setGamma",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "display_pause_anims",
-        "line": 7963,
+        "line": 8032,
         "lua_name": "pauseAnims",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "gl_translate",
-        "line": 7964,
+        "line": 8033,
         "lua_name": "glTranslate",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "gl_scale",
-        "line": 7965,
+        "line": 8034,
         "lua_name": "glScale",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "gl_rotate",
-        "line": 7966,
+        "line": 8035,
         "lua_name": "glRotate",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "gl_push",
-        "line": 7967,
+        "line": 8036,
         "lua_name": "glPush",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "gl_pop",
-        "line": 7968,
+        "line": 8037,
         "lua_name": "glPop",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "gl_identity",
-        "line": 7969,
+        "line": 8038,
         "lua_name": "glIdentity",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "gl_color",
-        "line": 7970,
+        "line": 8039,
         "lua_name": "glColor",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "gl_matrix",
-        "line": 7971,
+        "line": 8040,
         "lua_name": "glMatrix",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "gl_depth_test",
-        "line": 7972,
+        "line": 8041,
         "lua_name": "glDepthTest",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "gl_scissor",
-        "line": 7973,
+        "line": 8042,
         "lua_name": "glScissor",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "sdl_get_png_screenshot",
-        "line": 7974,
+        "line": 8043,
         "lua_name": "getScreenshot",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "gl_get_max_texture_size",
-        "line": 7975,
+        "line": 8044,
         "lua_name": "glMaxTextureSize",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "gl_counts_draws",
-        "line": 7976,
+        "line": 8045,
         "lua_name": "countDraws",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "sdl_free_surface",
-        "line": 7982,
+        "line": 8051,
         "lua_name": "__gc",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "sdl_free_surface",
-        "line": 7983,
+        "line": 8052,
         "lua_name": "close",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "sdl_surface_erase",
-        "line": 7984,
+        "line": 8053,
         "lua_name": "erase",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "sdl_surface_get_size",
-        "line": 7985,
+        "line": 8054,
         "lua_name": "getSize",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "sdl_find_empty_margins",
-        "line": 7986,
+        "line": 8055,
         "lua_name": "getEmptyMargins",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "sdl_surface_merge",
-        "line": 7987,
+        "line": 8056,
         "lua_name": "merge",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "sdl_surface_toscreen",
-        "line": 7988,
+        "line": 8057,
         "lua_name": "toScreen",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "sdl_surface_toscreen_with_texture",
-        "line": 7989,
+        "line": 8058,
         "lua_name": "toScreenWithTexture",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "sdl_surface_update_texture",
-        "line": 7990,
+        "line": 8059,
         "lua_name": "updateTexture",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "lua_display_char",
-        "line": 7991,
+        "line": 8060,
         "lua_name": "putChar",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "sdl_surface_drawstring",
-        "line": 7992,
+        "line": 8061,
         "lua_name": "drawString",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "sdl_surface_drawstring_aa",
-        "line": 7993,
+        "line": 8062,
         "lua_name": "drawStringBlended",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "sdl_surface_alpha",
-        "line": 7994,
+        "line": 8063,
         "lua_name": "alpha",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "sdl_surface_to_texture",
-        "line": 7995,
+        "line": 8064,
         "lua_name": "glTexture",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "gl_free_vertex",
-        "line": 8001,
+        "line": 8070,
         "lua_name": "__gc",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "gl_vertex_add",
-        "line": 8002,
+        "line": 8071,
         "lua_name": "addPoint",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "gl_vertex_add_quad",
-        "line": 8003,
+        "line": 8072,
         "lua_name": "addQuad",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "gl_vertex_toscreen",
-        "line": 8004,
+        "line": 8073,
         "lua_name": "toScreen",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "sdl_free_texture",
-        "line": 8010,
+        "line": 8079,
         "lua_name": "__gc",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "sdl_free_texture",
-        "line": 8011,
+        "line": 8080,
         "lua_name": "close",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "sdl_texture_toscreen",
-        "line": 8012,
+        "line": 8081,
         "lua_name": "toScreen",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "sdl_texture_toscreen_full",
-        "line": 8013,
+        "line": 8082,
         "lua_name": "toScreenFull",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "sdl_texture_toscreen_precise",
-        "line": 8014,
+        "line": 8083,
         "lua_name": "toScreenPrecise",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "sdl_texture_toscreen_highlight_hex",
-        "line": 8015,
+        "line": 8084,
         "lua_name": "toScreenHighlightHex",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "sdl_texture_outline",
-        "line": 8016,
+        "line": 8085,
         "lua_name": "makeOutline",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "gl_texture_to_sdl",
-        "line": 8017,
+        "line": 8086,
         "lua_name": "toSurface",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "gl_texture_alter_sdm",
-        "line": 8018,
+        "line": 8087,
         "lua_name": "generateSDM",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "sdl_texture_bind",
-        "line": 8019,
+        "line": 8088,
         "lua_name": "bind",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "sdl_free_font",
-        "line": 8025,
+        "line": 8094,
         "lua_name": "__gc",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "sdl_free_font",
-        "line": 8026,
+        "line": 8095,
         "lua_name": "close",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "sdl_font_size",
-        "line": 8027,
+        "line": 8096,
         "lua_name": "size",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "sdl_font_height",
-        "line": 8028,
+        "line": 8097,
         "lua_name": "height",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "sdl_font_lineskip",
-        "line": 8029,
+        "line": 8098,
         "lua_name": "lineSkip",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "sdl_font_style",
-        "line": 8030,
+        "line": 8099,
         "lua_name": "setStyle",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "sdl_font_style_get",
-        "line": 8031,
+        "line": 8100,
         "lua_name": "getStyle",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "sdl_font_draw",
-        "line": 8032,
+        "line": 8101,
         "lua_name": "draw",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "gl_free_fbo",
-        "line": 8038,
+        "line": 8107,
         "lua_name": "__gc",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "gl_fbo_toscreen",
-        "line": 8039,
+        "line": 8108,
         "lua_name": "toScreen",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "gl_fbo_posteffects",
-        "line": 8040,
+        "line": 8109,
         "lua_name": "postEffects",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "fbo_texture_bind",
-        "line": 8041,
+        "line": 8110,
         "lua_name": "bind",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "gl_fbo_use",
-        "line": 8042,
+        "line": 8111,
         "lua_name": "use",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "gl_fbo_to_png",
-        "line": 8043,
+        "line": 8112,
         "lua_name": "png",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "gl_free_quadratic",
-        "line": 8049,
+        "line": 8118,
         "lua_name": "__gc",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "gl_quadratic_sphere",
-        "line": 8050,
+        "line": 8119,
         "lua_name": "sphere",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "rng_call",
-        "line": 8326,
+        "line": 8395,
         "lua_name": "__call",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "rng_range",
-        "line": 8327,
+        "line": 8396,
         "lua_name": "range",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "rng_avg",
-        "line": 8328,
+        "line": 8397,
         "lua_name": "avg",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "rng_dice",
-        "line": 8329,
+        "line": 8398,
         "lua_name": "dice",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "rng_seed",
-        "line": 8330,
+        "line": 8399,
         "lua_name": "seed",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "rng_chance",
-        "line": 8331,
+        "line": 8400,
         "lua_name": "chance",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "rng_percent",
-        "line": 8332,
+        "line": 8401,
         "lua_name": "percent",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "rng_normal",
-        "line": 8333,
+        "line": 8402,
         "lua_name": "normal",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "rng_normal_float",
-        "line": 8334,
+        "line": 8403,
         "lua_name": "normalFloat",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "rng_float",
-        "line": 8335,
+        "line": 8404,
         "lua_name": "float",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "lua_line_init",
-        "line": 8440,
+        "line": 8509,
         "lua_name": "new",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "lua_free_line",
-        "line": 8446,
+        "line": 8515,
         "lua_name": "__gc",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "lua_line_step",
-        "line": 8447,
+        "line": 8516,
         "lua_name": "__call",
         "path": "src/core_lua.c"
       },
       {
         "c_symbol": "lua_zlib_compress",
-        "line": 8559,
+        "line": 8628,
         "lua_name": "compress",
         "path": "src/core_lua.c"
       },
@@ -1713,259 +1713,259 @@
         },
         "direct_calls": {
           "glBindFramebufferEXT": [
-            5757,
-            5817,
-            6110,
-            6113,
-            6181,
-            6197
+            5826,
+            5886,
+            6179,
+            6182,
+            6250,
+            6266
           ],
           "glCheckFramebufferStatusEXT": [
-            5760,
-            6196
+            5829,
+            6265
           ],
           "glClear": [
-            5776,
-            6372,
-            6919,
-            6961
+            5845,
+            6441,
+            6988,
+            7030
           ],
           "glColorPointer": [
-            4261,
-            4406,
-            4702,
-            4773,
-            4938,
-            4998,
-            5076,
-            5136,
-            5798,
-            6481,
-            6871,
-            7889
+            4330,
+            4475,
+            4771,
+            4842,
+            5007,
+            5067,
+            5145,
+            5205,
+            5867,
+            6550,
+            6940,
+            7958
           ],
           "glDeleteFramebuffersEXT": [
-            6119
+            6188
           ],
           "glDeleteTextures": [
-            4719,
-            4896,
-            6117
+            4788,
+            4965,
+            6186
           ],
           "glDisable": [
-            5290,
-            5384,
-            6456,
-            6863
+            5359,
+            5453,
+            6525,
+            6932
           ],
           "glDrawArrays": [
-            4299,
-            4435,
-            4672,
-            4960,
-            5030,
-            5100,
-            5158,
-            5802,
-            5810,
-            6512,
-            6932,
-            6979,
-            7912
+            4368,
+            4504,
+            4741,
+            5029,
+            5099,
+            5169,
+            5227,
+            5871,
+            5879,
+            6581,
+            7001,
+            7048,
+            7981
           ],
           "glDrawBuffers": [
-            6356
+            6425
           ],
           "glEnable": [
-            5289,
-            5339,
-            6516,
-            6982
+            5358,
+            5408,
+            6585,
+            7051
           ],
           "glFramebufferTexture2DEXT": [
-            5758,
-            5816,
-            6112,
-            6192
+            5827,
+            5885,
+            6181,
+            6261
           ],
           "glGenFramebuffersEXT": [
-            5750,
-            6180
+            5819,
+            6249
           ],
           "glGenTextures": [
             3196,
-            4120,
-            4166,
-            4706,
-            4817,
-            5675,
-            6185
+            4189,
+            4235,
+            4775,
+            4886,
+            5744,
+            6254
           ],
           "glGetError": [
             1317,
             1333,
-            5469
+            5538
           ],
           "glGetTexImage": [
-            3882,
-            4103,
-            7643
+            3951,
+            4172,
+            7712
           ],
           "glGetTexLevelParameteriv": [
-            3877,
-            3878,
-            4077,
-            4078
+            3946,
+            3947,
+            4146,
+            4147
           ],
           "glLoadIdentity": [
-            5257,
-            5768,
-            5773,
-            5777,
-            6364,
-            6369,
-            6895,
-            6898
+            5326,
+            5837,
+            5842,
+            5846,
+            6433,
+            6438,
+            6964,
+            6967
           ],
           "glMatrixMode": [
-            5766,
-            5770,
-            5830,
-            5832,
-            6281,
-            6283,
-            6362,
-            6366,
-            6893,
-            6897,
-            6951,
-            6953
+            5835,
+            5839,
+            5899,
+            5901,
+            6350,
+            6352,
+            6431,
+            6435,
+            6962,
+            6966,
+            7020,
+            7022
           ],
           "glOrtho": [
-            5769,
-            6365,
-            6896
+            5838,
+            6434,
+            6965
           ],
           "glPixelStorei": [
-            7416,
-            7642
+            7485,
+            7711
           ],
           "glPopAttrib": [
-            5824,
-            6286,
-            6954
+            5893,
+            6355,
+            7023
           ],
           "glPopMatrix": [
-            5189,
-            5245,
-            5272,
-            5831,
-            6282,
-            6952
+            5258,
+            5314,
+            5341,
+            5900,
+            6351,
+            7021
           ],
           "glPushAttrib": [
-            5763,
-            6359,
-            6891
+            5832,
+            6428,
+            6960
           ],
           "glPushMatrix": [
-            5173,
-            5233,
-            5271,
-            5767,
-            6363,
-            6894
+            5242,
+            5302,
+            5340,
+            5836,
+            6432,
+            6963
           ],
           "glReadPixels": [
-            7417
+            7486
           ],
           "glRotatef": [
-            5221
+            5290
           ],
           "glScalef": [
-            5174
+            5243
           ],
           "glScissor": [
-            5373
+            5442
           ],
           "glTexCoordPointer": [
-            4262,
-            4407,
-            4660,
-            4950,
-            5016,
-            5090,
-            5148,
-            5800,
-            6490,
-            6879,
-            7890
+            4331,
+            4476,
+            4729,
+            5019,
+            5085,
+            5159,
+            5217,
+            5869,
+            6559,
+            6948,
+            7959
           ],
           "glTexImage2D": [
             1314,
-            4124,
-            5686,
-            6188
+            4193,
+            5755,
+            6257
           ],
           "glTexParameteri": [
             1300,
             1301,
             1302,
-            4122,
-            4123,
-            4823,
-            5687,
-            5688,
-            5689,
-            6189,
-            6190,
-            6191
+            4191,
+            4192,
+            4892,
+            5756,
+            5757,
+            5758,
+            6258,
+            6259,
+            6260
           ],
           "glTexSubImage2D": [
             1330
           ],
           "glTranslatef": [
-            5206,
-            7887,
-            7913
+            5275,
+            7956,
+            7982
           ],
           "glVertexPointer": [
-            4271,
-            4408,
-            4667,
-            4957,
-            5027,
-            5097,
-            5155,
-            5799,
-            6497,
-            6888,
-            7888
+            4340,
+            4477,
+            4736,
+            5026,
+            5096,
+            5166,
+            5224,
+            5868,
+            6566,
+            6957,
+            7957
           ],
           "glViewport": [
-            5765,
-            6361,
-            6892
+            5834,
+            6430,
+            6961
           ],
           "gluDeleteQuadric": [
-            6022
+            6091
           ],
           "gluErrorString": [
             1319,
             1335,
-            5474
+            5543
           ],
           "gluNewQuadric": [
-            6007
+            6076
           ],
           "gluQuadricNormals": [
-            6009
+            6078
           ],
           "gluQuadricTexture": [
-            6010
+            6079
           ],
           "gluSphere": [
-            6088
+            6157
           ]
         },
         "native_constants": {
@@ -1974,181 +1974,181 @@
           ],
           "GL_BGRA": [
             137,
-            3882
+            3951
           ],
           "GL_BLEND": [
-            6456,
-            6516,
-            6863,
-            6982
+            6525,
+            6585,
+            6932,
+            7051
           ],
           "GL_CLAMP_TO_EDGE": [
             1300,
             1301
           ],
           "GL_COLOR_ATTACHMENT0": [
-            6112,
-            6192,
-            6193
+            6181,
+            6261,
+            6262
           ],
           "GL_COLOR_ATTACHMENT0_EXT": [
-            5758,
-            5816
+            5827,
+            5885
           ],
           "GL_COLOR_BUFFER_BIT": [
-            5776,
-            6372,
-            6919,
-            6961
+            5845,
+            6441,
+            6988,
+            7030
           ],
           "GL_DEPTH_TEST": [
-            5289,
-            5290
+            5358,
+            5359
           ],
           "GL_FLOAT": [
-            4261,
-            4262,
-            4271,
-            4406,
-            4407,
-            4408,
-            4660,
-            4667,
-            4702,
-            4773,
-            4938,
-            4950,
-            4957,
-            4998,
-            5016,
-            5027,
-            5076,
-            5090,
-            5097,
-            5136,
-            5148,
-            5155,
-            5798,
-            5799,
-            5800,
-            6481,
-            6490,
-            6497,
-            6871,
-            6879,
-            6888,
-            7888,
-            7889,
-            7890
+            4330,
+            4331,
+            4340,
+            4475,
+            4476,
+            4477,
+            4729,
+            4736,
+            4771,
+            4842,
+            5007,
+            5019,
+            5026,
+            5067,
+            5085,
+            5096,
+            5145,
+            5159,
+            5166,
+            5205,
+            5217,
+            5224,
+            5867,
+            5868,
+            5869,
+            6550,
+            6559,
+            6566,
+            6940,
+            6948,
+            6957,
+            7957,
+            7958,
+            7959
           ],
           "GL_FRAMEBUFFER_COMPLETE_EXT": [
-            5761,
-            6198
+            5830,
+            6267
           ],
           "GL_FRAMEBUFFER_EXT": [
-            5757,
-            5758,
-            5760,
-            5816,
-            5817,
-            6110,
-            6112,
-            6113,
+            5826,
+            5827,
+            5829,
+            5885,
+            5886,
+            6179,
             6181,
-            6192,
-            6196,
-            6197,
-            6290,
-            6292,
-            6355,
-            6918,
-            6960
+            6182,
+            6250,
+            6261,
+            6265,
+            6266,
+            6359,
+            6361,
+            6424,
+            6987,
+            7029
           ],
           "GL_LINEAR": [
             1302,
-            4122,
-            4123,
-            5689,
-            6191
+            4191,
+            4192,
+            5758,
+            6260
           ],
           "GL_MODELVIEW": [
-            5770,
-            5832,
-            6283,
-            6366,
-            6897,
-            6953
+            5839,
+            5901,
+            6352,
+            6435,
+            6966,
+            7022
           ],
           "GL_NEAREST": [
-            4823
+            4892
           ],
           "GL_NO_ERROR": [
             1318,
             1334,
-            5469
+            5538
           ],
           "GL_PACK_ALIGNMENT": [
-            7416,
-            7642
+            7485,
+            7711
           ],
           "GL_PROJECTION": [
-            5766,
-            5830,
-            6281,
-            6362,
-            6893,
-            6951
+            5835,
+            5899,
+            6350,
+            6431,
+            6962,
+            7020
           ],
           "GL_QUADS": [
-            4299,
-            4672,
-            4960,
-            5100,
-            5158,
-            5802,
-            5810,
-            6512,
-            6932,
-            6979,
-            7912
+            4368,
+            4741,
+            5029,
+            5169,
+            5227,
+            5871,
+            5879,
+            6581,
+            7001,
+            7048,
+            7981
           ],
           "GL_REPEAT": [
             1300,
             1301,
-            5687,
-            5688,
-            6189,
-            6190
+            5756,
+            5757,
+            6258,
+            6259
           ],
           "GL_RGB": [
             141,
-            7417,
-            7643
+            7486,
+            7712
           ],
           "GL_RGBA": [
             131,
             135,
-            4103,
-            4124,
-            5686,
-            6188
+            4172,
+            4193,
+            5755,
+            6257
           ],
           "GL_RGBA8": [
-            5686,
-            6188
+            5755,
+            6257
           ],
           "GL_SCISSOR_TEST": [
-            5339,
-            5384
+            5408,
+            5453
           ],
           "GL_TEXTURE0": [
             318,
-            5418,
-            5434,
-            6462,
-            6469,
-            7682,
-            7684
+            5487,
+            5503,
+            6531,
+            6538,
+            7751,
+            7753
           ],
           "GL_TEXTURE_2D": [
             1300,
@@ -2157,114 +2157,114 @@
             1314,
             1330,
             3197,
-            3873,
-            3877,
-            3878,
-            3882,
-            4074,
-            4077,
-            4078,
-            4103,
-            4121,
-            4122,
-            4123,
-            4124,
-            4167,
-            4231,
-            4242,
-            4327,
-            4338,
-            4707,
-            4775,
-            4797,
-            4818,
-            4823,
-            4940,
-            5000,
-            5078,
-            5138,
-            5436,
-            5453,
-            5682,
-            5686,
-            5687,
-            5688,
-            5689,
-            5695,
+            3942,
+            3946,
+            3947,
+            3951,
+            4143,
+            4146,
+            4147,
+            4172,
+            4190,
+            4191,
+            4192,
+            4193,
+            4236,
+            4300,
+            4311,
+            4396,
+            4407,
+            4776,
+            4844,
+            4866,
+            4887,
+            4892,
+            5009,
+            5069,
+            5147,
+            5207,
+            5505,
+            5522,
+            5751,
+            5755,
+            5756,
+            5757,
             5758,
-            5816,
-            6112,
-            6187,
-            6188,
-            6189,
-            6190,
-            6191,
-            6192,
-            6463,
-            6471,
-            6920,
-            6962,
-            7639,
-            7643,
-            7683,
-            7691,
-            7857,
-            7869
+            5764,
+            5827,
+            5885,
+            6181,
+            6256,
+            6257,
+            6258,
+            6259,
+            6260,
+            6261,
+            6532,
+            6540,
+            6989,
+            7031,
+            7708,
+            7712,
+            7752,
+            7760,
+            7926,
+            7938
           ],
           "GL_TEXTURE_3D": [
-            5436,
-            5453
+            5505,
+            5522
           ],
           "GL_TEXTURE_HEIGHT": [
-            3878,
-            4078
+            3947,
+            4147
           ],
           "GL_TEXTURE_MAG_FILTER": [
-            4123,
-            4823
+            4192,
+            4892
           ],
           "GL_TEXTURE_MIN_FILTER": [
             1302,
-            4122,
-            5689,
-            6191
+            4191,
+            5758,
+            6260
           ],
           "GL_TEXTURE_WIDTH": [
-            3877,
-            4077
+            3946,
+            4146
           ],
           "GL_TEXTURE_WRAP_S": [
             1300,
-            5687,
-            6189
+            5756,
+            6258
           ],
           "GL_TEXTURE_WRAP_T": [
             1301,
-            5688,
-            6190
+            5757,
+            6259
           ],
           "GL_TRIANGLE_FAN": [
-            4435,
-            5030
+            4504,
+            5099
           ],
           "GL_TRUE": [
-            6010
+            6079
           ],
           "GL_UNSIGNED_BYTE": [
             1314,
             1330,
-            3882,
-            4103,
-            4124,
-            5686,
-            6188,
-            7417,
-            7643
+            3951,
+            4172,
+            4193,
+            5755,
+            6257,
+            7486,
+            7712
           ],
           "GL_VIEWPORT_BIT": [
-            5763,
-            6359,
-            6891
+            5832,
+            6428,
+            6960
           ]
         },
         "native_types": {
@@ -2275,212 +2275,212 @@
             1317,
             1328,
             1333,
-            5464,
-            5760,
-            6167,
-            6196
+            5533,
+            5829,
+            6236,
+            6265
           ],
           "GLfloat": [
-            4248,
-            4254,
-            4265,
-            4355,
-            4367,
-            4379,
-            4650,
-            4651,
-            4653,
-            4661,
-            4682,
-            4753,
-            4918,
-            4943,
-            4951,
-            4974,
-            5003,
-            5017,
-            5056,
-            5080,
-            5081,
-            5083,
-            5091,
-            5111,
-            5112,
-            5113,
-            5114,
-            5116,
-            5141,
+            4317,
+            4323,
+            4334,
+            4424,
+            4436,
+            4448,
+            4719,
+            4720,
+            4722,
+            4730,
+            4751,
+            4822,
+            4987,
+            5012,
+            5020,
+            5043,
+            5072,
+            5086,
+            5125,
             5149,
-            6475,
-            6483,
-            6491,
-            6865,
-            6873,
-            6881,
-            7733,
-            7734,
-            7735
+            5150,
+            5152,
+            5160,
+            5180,
+            5181,
+            5182,
+            5183,
+            5185,
+            5210,
+            5218,
+            6544,
+            6552,
+            6560,
+            6934,
+            6942,
+            6950,
+            7802,
+            7803,
+            7804
           ],
           "GLint": [
             130,
             1305,
-            3293,
-            3876,
-            4064,
-            4065,
-            4066
+            3345,
+            3945,
+            4133,
+            4134,
+            4135
           ],
           "GLubyte": [
-            3881,
-            4063,
-            4089,
-            4106,
-            4107
+            3950,
+            4132,
+            4158,
+            4175,
+            4176
           ],
           "GLuint": [
             3190,
-            3854,
-            4058,
-            4114,
-            4230,
-            4326,
-            4704,
-            4749,
-            4795,
-            4812,
-            4902,
-            4912,
-            4966,
-            5036,
-            5106,
-            5423,
-            5621,
-            5670,
-            5744,
-            6166,
-            6411,
-            7853
+            3923,
+            4127,
+            4183,
+            4299,
+            4395,
+            4773,
+            4818,
+            4864,
+            4881,
+            4971,
+            4981,
+            5035,
+            5105,
+            5175,
+            5492,
+            5690,
+            5739,
+            5813,
+            6235,
+            6480,
+            7922
           ],
           "GLvoid": [
-            7418,
-            7644
+            7487,
+            7713
           ]
         },
         "path": "src/core_lua.c",
         "tgl_wrapper_calls": {
           "tfglBindTexture": [
             3197,
-            4121,
-            4167,
-            4242,
-            4338,
-            4707,
-            4818,
-            5436,
-            5453,
-            5682,
-            6187,
-            7857
+            4190,
+            4236,
+            4311,
+            4407,
+            4776,
+            4887,
+            5505,
+            5522,
+            5751,
+            6256,
+            7926
           ],
           "tglActiveTexture": [
-            5418,
-            5434,
-            6462,
-            6469,
-            7682,
-            7684
+            5487,
+            5503,
+            6531,
+            6538,
+            7751,
+            7753
           ],
           "tglBindFramebufferEXT": [
-            6290,
-            6292,
-            6355,
-            6918,
-            6960
+            6359,
+            6361,
+            6424,
+            6987,
+            7029
           ],
           "tglBindTexture": [
-            3873,
-            4074,
-            4231,
-            4327,
-            4775,
-            4797,
-            4940,
-            5000,
-            5078,
-            5138,
-            5695,
-            6463,
-            6471,
-            6920,
-            6962,
-            7639,
-            7683,
-            7691,
-            7869
+            3942,
+            4143,
+            4300,
+            4396,
+            4844,
+            4866,
+            5009,
+            5069,
+            5147,
+            5207,
+            5764,
+            6532,
+            6540,
+            6989,
+            7031,
+            7708,
+            7752,
+            7760,
+            7938
           ],
           "tglClearColor": [
-            5775,
-            5834,
-            6371,
-            6900
+            5844,
+            5903,
+            6440,
+            6969
           ],
           "tglColor4f": [
-            5407,
-            7882
+            5476,
+            7951
           ]
         },
         "userdata_tags": {
           "gl{fbo}": [
-            6156,
-            6298,
-            6329,
-            6396,
-            6415,
-            6799,
-            6800,
-            6801,
-            7490,
-            7672,
-            8587
+            6225,
+            6367,
+            6398,
+            6465,
+            6484,
+            6868,
+            6869,
+            6870,
+            7559,
+            7741,
+            8656
           ],
           "gl{program}": [
-            6560
+            6629
           ],
           "gl{quadratic}": [
-            6003,
-            6019,
-            6069,
-            8588
+            6072,
+            6088,
+            6138,
+            8657
           ],
           "gl{texture}": [
             3192,
-            3854,
-            4058,
-            4116,
-            4230,
-            4326,
-            4749,
-            4795,
-            4814,
-            4902,
-            4912,
-            4966,
-            5036,
-            5106,
-            5423,
-            5621,
-            5672,
-            5969,
-            7853,
-            8586
+            3923,
+            4127,
+            4185,
+            4299,
+            4395,
+            4818,
+            4864,
+            4883,
+            4971,
+            4981,
+            5035,
+            5105,
+            5175,
+            5492,
+            5690,
+            5741,
+            6038,
+            7922,
+            8655
           ],
           "gl{vertexes}": [
-            7742,
-            7752,
-            7765,
-            7793,
-            7839,
-            8589
+            7811,
+            7821,
+            7834,
+            7862,
+            7908,
+            8658
           ]
         }
       },

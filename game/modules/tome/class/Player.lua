@@ -293,6 +293,14 @@ function _M:describeFloor(x, y, force)
 
 	local g = game.level.map(x, y, game.level.map.TERRAIN)
 	if g and g.change_level then
+		if core.browser and util.isMobileUI() then
+			if (config.settings.locale or ""):sub(1, 2) == "zh" then
+				game.logPlayer(self, "#YELLOW_GREEN#%s。点「进入」通行。", g:getName())
+			else
+				game.logPlayer(self, "#YELLOW_GREEN#%s. Tap Enter to use.", g:getName())
+			end
+			return
+		end
 		game.logPlayer(self, "#YELLOW_GREEN#There is %s here (press '<', '>' or right click to use).", g:getName():a_an())
 		local sx, sy = game.level.map:getTileToScreen(x, y, true)
 		game.flyers:add(sx, sy, 60, 0, -1.5, ("Level change (%s)!"):tformat(g:getName()), colors.simple(colors.YELLOW_GREEN), true)

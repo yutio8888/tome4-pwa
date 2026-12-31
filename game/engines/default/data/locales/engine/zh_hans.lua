@@ -1478,7 +1478,7 @@ Check out the following folder on your computer:
 ]], "_t")
 t("Updating addon: #LIGHT_GREEN#%s", "正在更新插件: #LIGHT_GREEN#%s", "tformat")
 t("Quit", "退出", "_t")
-t("Really exit T-Engine/ToME?", "真的要退出 T-Engine/马基·埃亚尔的传说", "_t")
+t("Really exit T-Engine/ToME?", "确定要退出《马基·埃亚尔的传说》吗？", "_t")
 t("Really exit T-Engine/ToME?\n\nPress Quit to close the app, or Cancel to stay on the main menu.", "真的要退出 T-Engine/马基·埃亚尔的传说吗？\n\n点击「退出」关闭应用，或点击「取消」留在主菜单。", "_t")
 t("Continue", "继续", "_t")
 t([[Welcome to #LIGHT_GREEN#Tales of Maj'Eyal#LAST#!

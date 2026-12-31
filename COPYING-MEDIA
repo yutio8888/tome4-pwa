@@ -18,12 +18,13 @@ The build verifies Amber Twilight by ToME Open Art contributors,
 the editable sources at https://github.com/yutio8888/tome4-pwa/releases/tag/open-art-amber-v1
 The supplement replaces 356 base images and adds 178 files. The remaining
 base artwork retains its original notices and licenses.
-The default Web images and desktop HUD are Vermilion Woodcut B 1.4. Its
-4,342 images use the terms in OPEN-ART-LICENSE.txt and OPEN-ART-CREDITS.txt,
+The default Web images and desktop HUD are Vermilion Woodcut B 1.7. Its
+4,343 images use the terms in OPEN-ART-LICENSE.txt and OPEN-ART-CREDITS.txt,
 including CC BY 3.0 and CC0 credits for the individual vector sources.
-The 1,847 talent images include 1,828 vector-based adaptations and 19
-independent celestial prints. The ledger, source sheets and compiler are at
-https://github.com/yutio8888/tome4-pwa/releases/tag/open-art-woodcut-b-v1.4
+The 1,848 talent images include selectively reworked prints, vector-based
+adaptations, original contours and 19 independent celestial prints.
+B 1.6 supplies new colour separations for 1,722 of these engravings. The ledger, source sheets and compiler are at
+https://github.com/yutio8888/tome4-pwa/releases/tag/open-art-woodcut-b-v1.7
 The home screen icons are the Open Art project's dragon shield artwork,
 licensed under GNU GPL v3. The render source and build notes accompany it.
 

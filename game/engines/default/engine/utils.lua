@@ -1070,7 +1070,16 @@ function string.removeUIDCodes(str)
 	return str:lpegSub("#" * Puid * "#", "")
 end
 
-function string.splitAtSizeSimple(str, size, font)
+-- The same run is measured by the C font renderer and Lua list layouts.
+-- Preserve tokens between characters and do not duplicate the first glyph
+-- when the preceding, differently coloured run used up the entire line.
+local function webSplitRun(raw, str, posmap, pos, pos2, partial, font, measure)
+	local cut = pos == 1 and (partial and 0 or pos2) or core.browser.stringWrapPosition(str, pos) - 1
+	local last = posmap and posmap[cut] or cut
+	return raw:sub(1, last), measure(font, str:sub(1, cut)), raw:sub(last + 1), measure(font, str:sub(cut + 1))
+end
+
+function string.splitAtSizeSimple(str, size, font, partial)
 	local fontoldsize = font.simplesize or font.size
 	local left, right
 	local cs = 0
@@ -1081,6 +1090,9 @@ function string.splitAtSizeSimple(str, size, font)
 
 		local ps = fontoldsize(font, left)
 		if ps > size then
+			if core.browser and core.browser.stringWrapPosition then
+				return webSplitRun(str, str, nil, pos, pos2, partial, font, fontoldsize)
+			end
 			right = str:sub(pos)
 			return oldleft, fontoldsize(font, oldleft), right, fontoldsize(font, right)
 		end
@@ -1090,7 +1102,7 @@ function string.splitAtSizeSimple(str, size, font)
 	return str, fontoldsize(font, str), "", 0
 end
 
-function string.splitAtSize(bstr, size, font)
+function string.splitAtSize(bstr, size, font, partial)
 	local str, posmap = bstr:removeColorCodesT()
 	local fontoldsize = font.simplesize or font.size
 	local left, right
@@ -1102,6 +1114,9 @@ function string.splitAtSize(bstr, size, font)
 
 		local ps = fontoldsize(font, left)
 		if ps > size then
+			if core.browser and core.browser.stringWrapPosition then
+				return webSplitRun(bstr, str, posmap, pos, pos2, partial, font, fontoldsize)
+			end
 			local left = bstr:sub(1, posmap[oldpos2])
 			right = bstr:sub(posmap[pos])
 			return left, fontoldsize(font, left), right, fontoldsize(font, right)
@@ -1138,7 +1153,7 @@ function string.splitLine(str, max_width, font)
 			else
 				local left, left_size, right, right_size
 				while true do
-					left, left_size, right, right_size = v:splitAtSize(max_width - cur_size, font)
+					left, left_size, right, right_size = v:splitAtSize(max_width - cur_size, font, cur_size > 0)
 
 					-- Add to current line
 					cur_line = cur_line..(cur_size==0 and "" or " ")..left
@@ -1733,7 +1748,7 @@ function tstring:splitLines(max_width, font, max_lines)
 						else
 							local left, left_size, right, right_size
 							while true do
-								left, left_size, right, right_size = vv:splitAtSizeSimple(max_width - cur_size, font)
+								left, left_size, right, right_size = vv:splitAtSizeSimple(max_width - cur_size, font, cur_size > 0)
 
 								-- Add to current line
 								ret[#ret+1] = left

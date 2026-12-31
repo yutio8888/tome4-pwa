@@ -342,11 +342,13 @@ static int draw_shader_layer(lua_State *L)
 }
 
 void te4_web_register_save_clone(lua_State *L);
+int te4_web_string_wrap_position(lua_State *L);
 
 void te4_web_init(lua_State *L)
 {
     static const luaL_Reg browser[] = {
         {"setScene", set_scene}, {"textFocus", text_focus},
+        {"stringWrapPosition", te4_web_string_wrap_position},
         {"webSetting", web_setting}, {"showPanel", show_panel},
         {"displaySize", display_size}, {"showDisplayOptions", show_display},
         {"drawShaderLayer", draw_shader_layer},
