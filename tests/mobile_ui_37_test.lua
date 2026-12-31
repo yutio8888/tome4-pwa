@@ -221,6 +221,7 @@ package.loaded["engine.ui.Inventory"] = {
 	new = function(t)
 		local inv = {
 			w = t.width, h = t.height, columns = t.columns, inven = t.inven,
+			special_bg = t.special_bg,
 			fct = t.fct, on_select = t.select, inven_list = {},
 			c_inven = { list = {}, sel = 1, scrollbar = { pos = 0, max = 100 } },
 		}
@@ -395,6 +396,19 @@ run_scenario("ShowEquipInven: flattened bar, transmo weapon direct equip + To Ba
 	}
 
 	local d = ShowEquipInven.new("Inventory", actor, nil, function() end)
+
+	local bg = d.c_inven.special_bg
+	local browser = core.browser
+	core.browser = {}
+	local tint = bg(d.c_inven.inven_list[1])
+	local normal = bg(d.c_inven.inven_list[2])
+	local empty = bg({})
+	core.browser = browser
+	assert_true(tint.r <= 1 and tint.r > tint.g and tint.g > tint.b and tint.b >= 0, "normalized amber tint")
+	assert_true(tint.a > 0 and tint.a < 1, "show selection underneath chest items")
+	assert_false(normal or empty, "no chest tint for ordinary or absent items")
+	assert_eq(bg(d.c_inven.inven_list[1]), colors.GOLD, "preserve native chest tint")
+	assert_eq(colors.GOLD.r, 255, "never change global gold")
 
 	-- Select transmo chest weapon -> primary is Wield (NOT blocked by To Bag!), plus To Bag, Transmogrify; Tag moved to More!
 	d:select(d.c_inven.inven_list[1])

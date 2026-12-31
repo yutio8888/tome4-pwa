@@ -44,6 +44,15 @@ end
 
 local isObjectIdentifiedSafe = MobileCompare.isObjectIdentifiedSafe
 
+-- ListColumns passes special_bg directly to drawFrame as 0..1 multipliers.
+-- Tint the blue Web selector lightly enough to show selection underneath.
+local web_transmo_tint = {r=1, g=0.38, b=0.08, a=0.70}
+local function transmoBackground(item)
+	if item.object and item.object.__transmo then
+		return core.browser and web_transmo_tint or colors.GOLD
+	end
+end
+
 local function getSafeObjectDisplayName(o, opts)
 	return MobileCompare.getSafeObjectDisplayName(o, opts)
 end
@@ -487,7 +496,7 @@ function _M:_buildInventoryLayout(previous)
 		select_tab=function(item) self:select(item) end,
 		on_drag=not mobile and function(item) self:onDrag(item) end or nil,
 		on_drag_end=not mobile and function() self:onDragTakeoff() end or nil,
-		special_bg=function(item) if item.object and item.object.__transmo then return colors.GOLD end end,
+		special_bg=transmoBackground,
 	}
 	if previous then
 		restoreBagSettings(self.c_inven, previous)
