@@ -62,7 +62,15 @@ PROBE = """
 
 
 class GameSite(Site):
+    # The disposable profile uses this loopback server as a rejecting
+    # proxy. Never relay external traffic or include first-run downloads
+    # in the game's CPU samples.
+    def do_CONNECT(self):
+        self.send_error(403)
+
     def do_GET(self):
+        if not self.path.startswith('/'):
+            return self.send_error(403)
         if not self.path.startswith('/?'):
             return super().do_GET()
         html = (Path(self.directory) / 'index.html').read_text()
@@ -141,6 +149,7 @@ def check(server, browser, seconds):
     percent = 100 * (end - start) / rate / elapsed
     print(json.dumps(dict(seconds=round(elapsed, 2), processes=[count, count2],
                           peakOneSecond=round(max(samples), 2),
+                          peakMachine=round(max(samples) / os.cpu_count(), 2),
                           percentOneCore=round(percent, 2),
                           percentMachine=round(percent / os.cpu_count(), 2))), flush=True)
     assert server.state == hidden
@@ -193,6 +202,9 @@ def main():
             prefs = {'browser.shell.checkDefaultBrowser': False, 'browser.translations.enable': False,
                      'browser.startup.homepage_override.mstone': 'ignore', 'startup.homepage_welcome_url': '',
                      'browser.newtabpage.enabled': False, 'webgl.force-enabled': True, 'gfx.webrender.software': True,
+                     'network.proxy.type': 1, 'network.proxy.no_proxies_on': '127.0.0.1,localhost',
+                     'network.proxy.http': '127.0.0.1', 'network.proxy.http_port': server.server_port,
+                     'network.proxy.ssl': '127.0.0.1', 'network.proxy.ssl_port': server.server_port,
                      'network.captive-portal-service.enabled': False, 'network.connectivity-service.enabled': False}
             (profile / 'user.js').write_text(''.join(f'user_pref("{k}", {json.dumps(v)});\n' for k,v in prefs.items()))
             cmd = ['firefox', '--no-remote', '--profile', str(profile), '--width', '1200', '--height', '900']
@@ -200,6 +212,7 @@ def main():
             exe = os.environ.get('WEB_CHROMIUM') or subprocess.check_output(
                 ['node', '-p', "require('playwright').chromium.executablePath()"], text=True).strip()
             cmd = [exe, '--ozone-platform=x11', '--user-data-dir=' + str(profile),
+                   '--proxy-server=http://127.0.0.1:' + str(server.server_port),
                    '--no-first-run', '--no-default-browser-check',
                    '--disable-background-networking', '--disable-sync', '--enable-unsafe-swiftshader',
                    '--use-angle=swiftshader', '--window-size=1200,900']

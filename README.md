@@ -92,7 +92,11 @@ env PATH="$PWD/build/venv/bin:$PATH" python3 -B -m unittest discover -s web/test
 
 安装 Playwright 和对应浏览器后，可用 `node web/tests/addons.cjs firefox --seams` 检查放大后的地图接缝和技能栏上下边缘。将 `firefox` 换成 `chromium` 可在另一款浏览器复测。追加 `--deflate` 可验证压缩的 GFX 包。测试只用临时生成的色块，无需原版素材。
 
-运行 `node web/tests/background.cjs firefox` 检查隐藏时启动、存档、音频和快速恢复。需要 FFmpeg 和可用的音频输出，测试用静音样本。Linux 下先运行 `node web/tests/smoke.cjs chromium` 建立测试角色，再用 `python3 -B web/tests/background_cpu.py firefox --seconds 20` 在独立的 Xvfb 中切换真实标签页。它使用系统 Firefox、python-xlib 和 Pillow，统计整个测试浏览器进程树的单核占用率及整机占比，并检查后台帧数和返回后保存。两项测试也支持 `chromium`。网页只能暂停自身工作，无法给浏览器其他进程设置 CPU 配额。
+运行 `node web/tests/background.cjs firefox` 检查隐藏时启动、存档、音频和快速恢复。需要 FFmpeg 和可用的音频输出，测试用静音样本。
+
+Linux 下先运行 `node web/tests/smoke.cjs chromium` 建立测试角色，再用 `python3 -B web/tests/background_cpu.py firefox --seconds 30` 在独立的 Xvfb 中切换真实标签页。测试使用系统 Firefox、python-xlib 和 Pillow，检查后台帧数和返回后保存。两项测试也支持 `chromium`。
+
+CPU 测试只在临时配置中将外部 HTTP 和 HTTPS 请求送至拒绝转发的回环服务器，减少新配置下载数据带来的干扰。它统计测试浏览器整个进程树，`percentMachine` 和 `peakMachine` 是相对整机的平均占比和最高一秒占比，`percentOneCore` 和 `peakOneSecond` 以单个逻辑核为基准。回归检查要求隐藏期间游戏帧数不变，且每秒占用低于半个逻辑核。网页只能暂停自身工作，无法给浏览器其他进程设置 CPU 配额。
 
 运行 `node web/tests/addons.cjs chromium --translation` 和 `node web/tests/addons.cjs firefox --translation` 检查内置汉化、同名导入、启停持久化、建角、补充译文、技能列表选择与取消，以及「网页设置」和「汉化」之间的切换。
 
