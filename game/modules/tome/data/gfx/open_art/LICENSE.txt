@@ -1,3 +1,27 @@
+Vermilion Woodcut B 1.3 · Desktop HUD and expansion artwork
+Portraits, equipment prints and terrain revised for 1.3. The original player panel shapes, seals and resource
+symbols in data/gfx/woodcut_b follow the project's GNU GPL v3 art policy.
+The extra player prints and portraits are original, AI-assisted artwork under the same terms.
+Supplementary class seals and talent and effect icons use the credited Web Open Art
+vectors. Their respective CC BY 3.0 or CC0 terms still apply, see VECTOR-CREDITS.txt.
+The game includes no commercial expansions or bonus class code. UI support only.
+The desktop UI extension to mod.class.uiset.Minimalist is GPL-3.0-or-later.
+See COPYING.txt. The existing portraits retain the credits and terms below.
+
+License
+
+朱墨木刻 · Vermilion Woodcut B / 1.0 · Web Open Art
+ToME4 1.7.6. Local evaluation build. 3,602 registered PNG files.
+3,600 changed images, plus the transparent placeholder and existing targeting mask.
+The Lua tables and image paths are unchanged from Web Open Art (Amber Twilight v1).
+New illustrations use original generated reference sheets and a procedural print compiler.
+The woodcut collection follows this project's GNU GPL v3 policy for original art.
+Derived vector work retains its upstream attribution and applicable terms, including CC BY 3.0.
+See COPYING.txt, the art archive's manifest.json and the corresponding source archive.
+
+The following historical notices apply to upstream inputs and unchanged components.
+Their original counts and descriptions refer to earlier editions.
+
 ToME Open Art Pack (`open_art`) — License Notice
 ================================================
 

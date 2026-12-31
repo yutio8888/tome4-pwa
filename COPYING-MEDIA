@@ -4,7 +4,7 @@ The original game's restricted artwork, sound effects, fonts and music are
 excluded. Original game's media terms are at https://te4.org/license.
 No rights in optional files imported locally by a player are granted here.
 
-The interface is drawn by web/ui.py. The default effects are generated
+The base interface is drawn by web/ui.py. The default effects are generated
 on demand by web/effects.js. Players may optionally import effects locally
 from their own game and engine packages. These audio files remain private
 to the browser profile and are excluded from this distribution.
@@ -13,11 +13,16 @@ The independent Open Art pack has separate per-file licenses. Please see
 OPEN-ART-CREDITS.txt, OPEN-ART-LICENSE.txt, tools/open-art/asset_manifest.json
 and the independently distributed Open Art source files and notices at
 https://github.com/yutio8888/tome4-pwa/releases/tag/open-art-v1
-The default Web artwork includes Amber Twilight by ToME Open Art contributors,
+The build verifies Amber Twilight by ToME Open Art contributors,
 2026, GNU GPL v3 only. See COPYING, tools/open-art/amber/manifest.json and
 the editable sources at https://github.com/yutio8888/tome4-pwa/releases/tag/open-art-amber-v1
 The supplement replaces 356 base images and adds 178 files. The remaining
 base artwork retains its original notices and licenses.
+The default Web images and desktop HUD are Vermilion Woodcut B 1.3. Its
+4,342 images use the terms in OPEN-ART-LICENSE.txt and OPEN-ART-CREDITS.txt,
+including CC BY 3.0 and CC0 credits for the individual vector sources.
+The full ledger, source sheets, prompts and compiler are available at
+https://github.com/yutio8888/tome4-pwa/releases/tag/open-art-woodcut-b-v1.3
 The home screen icons are the Open Art project's dragon shield artwork,
 licensed under GNU GPL v3. The render source and build notes accompany it.
 

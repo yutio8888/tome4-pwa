@@ -1,10 +1,12 @@
 # ToME4 PWA · Open Art
 
-[开始游戏](https://yutio8888.github.io/tome4-pwa/) · [琥珀暮野](https://github.com/yutio8888/tome4-pwa/releases/tag/open-art-amber-v1) · [Open Art 基础包](https://github.com/yutio8888/tome4-pwa/releases/tag/open-art-v1) · [Pages 构建记录](https://github.com/yutio8888/tome4-pwa/actions/workflows/pages.yml)
+[开始游戏](https://yutio8888.github.io/tome4-pwa/) · [朱墨木刻 B 1.3](https://github.com/yutio8888/tome4-pwa/releases/tag/open-art-woodcut-b-v1.3) · [Open Art 基础包](https://github.com/yutio8888/tome4-pwa/releases/tag/open-art-v1) · [Pages 构建记录](https://github.com/yutio8888/tome4-pwa/actions/workflows/pages.yml)
 
 这是基于 T-Engine4 和 Tales of Maj’Eyal 1.7.6 的非官方网页移植。游戏在浏览器里以 WebAssembly 和 WebGL 2 运行，支持简体中文、键鼠和触屏。在主菜单打开「设置与管理 → 离线与更新」，点击「下载离线包」，显示就绪后可以在同一浏览器离线游玩。可从「操作指南」下载当前部署对应的源码。
 
-默认图块为 **Open Art「琥珀暮野」**。林地、洞窟和雪地采用新的像素画，门、楼梯、商店和陷阱有独立标识。已有角色可直接使用。若已在本机启用原版图形包，请在主菜单「设置与管理 → 扩展管理」停用它并重启，即可查看新版。
+默认图块为 **Open Art「朱墨木刻 B 1.3」**。新版调整了人物的朝向与姿势，并为背包配上高分辨率立绘。桌面简约界面缩小了左上角角色栏，地图名称改用深底浅字。手机沿用触控布局。扩展职业配有图标和外观，网页不包含商业扩展，也不改变解锁条件。
+
+已有角色可以直接读档，无需安装美术插件。已启用原版图形包或旧版木刻插件的玩家，若想使用网页内置图块，请在主菜单「设置与管理 → 扩展管理」停用相应的图形包并重启。离线用户可以在「设置与管理 → 离线与更新」检查更新。
 
 ## 游玩和存档
 
@@ -50,6 +52,7 @@
 
 - [Open Art v1](https://github.com/yutio8888/tome4-pwa/releases/download/open-art-v1/open-art-v1.tar.gz) 单独发布，提供 3,424 张替代图块和图标、PWA 图标及相应的素材来源与许可。构建时按 SHA-256 核验整个归档，再按[逐文件清单](tools/open-art/asset_manifest.json)核对图块。缓存命中时也会重新检查。
 - [琥珀暮野美术包](https://github.com/yutio8888/tome4-pwa/releases/tag/open-art-amber-v1)提供 534 张成品与单独下载的原稿和生成器，使用 GPL-3.0-only。网页按[补充清单](tools/open-art/amber/manifest.json)校验后替换 356 张并新增 178 张，合计 3,602 张 Open Art 图片。[制作与复编说明](tools/open-art/amber/README.md)列出文件来源和对照测试步骤。
+- [朱墨木刻 B 1.3 美术包](https://github.com/yutio8888/tome4-pwa/releases/tag/open-art-woodcut-b-v1.3)含 4,279 张 Open Art 图片和 63 张桌面界面图。[构建脚本](web/woodcut.py)核对 3,602 个旧图像键、677 个新增图像键及界面图的清单、尺寸和 SHA-256。原画、生成提示词、矢量来源和复编工具随同一 Release 单独提供。
 - [汉化打包脚本](web/translation.py)从独立 Release 取得 GPLv3+ 的汉化补充，核对原包与运行脚本的 SHA-256。游戏包和可下载的源码包均包含 36 份原始 Lua 文件，Git 不保存插件压缩包。
 - [资源加载器](web/media.py)从 Debian 的上游源包取得文泉驿微米黑。[界面生成器](web/ui.py)绘制控件和背景，[音效代码](web/effects.js)在浏览器中即时合成音效。网页不附带背景音乐。
 - [源码检查](web/tests/source_only.py)从 Git 暂存区读取实际文件内容。[打包脚本](web/pack.py)仅接收允许的源码类型和经检查或生成的资源。[发布脚本](web/public.py)从文件清单生成静态站点及对应源码包。
@@ -57,6 +60,8 @@
 Open Art v1 的 SHA-256 为 `b7aad98d3da6a17afc57c0603e92c1d424e0e228a2a7ac29fef792f6a6f461a2`。
 
 琥珀暮野 v1 成品的 SHA-256 为 `21204c59a55a7bb899ef543d6c2eb8e0d1e2ff87cb0f51b07bfb1018682c83aa`。
+
+朱墨木刻 B 1.3 成品的 SHA-256 为 `11ea33d82ad57853ab613db23282a1f0e2734c07ef4eccd9c19c6a56bab1eee8`。
 
 ## 本地构建
 

@@ -12,6 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import pack
 import media
 import ui
+import woodcut
 
 
 class BrowserPackTests(unittest.TestCase):
@@ -47,8 +48,8 @@ class BrowserPackTests(unittest.TestCase):
             for item in Path(tmp).iterdir():
                 self.assertEqual(item.read_bytes(), (site / item.name).read_bytes())
         self.assertEqual(paths, ordinary + sorted(assets) + list(translations))
-        additions = sum(t['replaces'] is None for t in media.amber.TILES.values())
-        self.assertEqual(sum(path.startswith(media.ART) and path.endswith('.png') for path in paths), 3424 + additions)
+        self.assertEqual(sum(path.startswith(media.ART) and path.endswith('.png') for path in paths), 4279)
+        self.assertEqual(sum(path.startswith(woodcut.HUD) and path.endswith('.png') for path in paths), 63)
         self.assertEqual(len(list(ui.layout())), 1283)
         self.assertTrue(all('/sound/' not in path and '/music/' not in path and '/shockbolt/' not in path
                             for path in paths))

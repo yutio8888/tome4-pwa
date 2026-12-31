@@ -2368,3 +2368,5 @@ function _M:setupMouse(mouse)
 		game.mouse:delegate(button, mx, my, xrel, yrel, nil, nil, event, "playmap", extra)
 	end)
 end
+
+if core.browser and not core.browser.touch then require("mod.class.uiset.Woodcut")(_M) end

@@ -264,6 +264,7 @@ InventoryUI.default_tabslist = function(self)
 	return tabslist
 end
 
+if core.browser then dofile("/mod/class/WoodcutAppearance.lua") end
 class:triggerHook{"ToME:load"}
 
 ------------------------------------------------------------------------

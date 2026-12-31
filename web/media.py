@@ -7,14 +7,18 @@ import tarfile
 import tempfile
 
 import amber
+import woodcut
 
 ROOT = Path(__file__).resolve().parents[1]
 CACHE = ROOT / 'build/deps/web/archive'
-ART = 'game/modules/tome/data/gfx/open_art/'
+ART = woodcut.ART
 ART_MANIFEST = ROOT / 'tools/open-art/asset_manifest.json'
 FONT = 'game/engines/default/data/font/wqy-microhei.ttc'
 ICONS = ('apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'maskable-512.png')
 INPUTS = {
+    woodcut.ARCHIVE: (
+        'https://github.com/yutio8888/tome4-pwa/releases/download/open-art-woodcut-b-v1.3/',
+        woodcut.SHA256),
     amber.ARCHIVE: (
         'https://github.com/yutio8888/tome4-pwa/releases/download/open-art-amber-v1/',
         amber.INDEX['sha256']),
@@ -109,7 +113,12 @@ def font():
 
 def collect(site):
     import ui
-    images, icons = open_art()
+    base, icons = open_art()
+    images, art_notices = woodcut.read(dependency(woodcut.ARCHIVE), base)
+    for rel, name in woodcut.NOTICES.items():
+        if (ROOT / rel).read_bytes() != art_notices[name]:
+            raise ValueError('In-game credits differ from Woodcut release: ' + name)
+        (site / name).write_bytes(art_notices[name])
     typeface, notices = font()
     for name, data in icons.items():
         (site / name).write_bytes(data)

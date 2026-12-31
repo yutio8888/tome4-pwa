@@ -31,7 +31,7 @@ web/serve.py web/standalone.js web/index.html web/style.css web/offline-worker.j
 web/platform.c web/save_clone.c web/addon_manifest.c web/vorbis.c web/renderer/webgl2_backend.c web/renderer/webgl2_backend.h
 web/tests/pixels.html web/tests/web_stream_test.h web/XIPH-LICENSE.txt web/media.py web/ui.py web/ui_layout.json
 web/manifest.webmanifest
-tools/open-art/asset_manifest.json tools/open-art/amber/manifest.json web/amber.py
+tools/open-art/asset_manifest.json tools/open-art/amber/manifest.json web/amber.py web/woodcut.py
 """.split()
 LIB_NOTICES = ('SDL3-3.4.22/LICENSE.txt', 'SDL3_image-3.4.8/LICENSE.txt',
                'SDL3_ttf-3.2.2/LICENSE.txt', 'libpng-1.6.44/LICENSE',
@@ -65,10 +65,14 @@ game/thirdparty, third-party and the source distributions. The Open Art license
 and credits are in game/modules/tome/data/gfx/open_art. Each asset is credited
 in tools/open-art/asset_manifest.json. The pack and its graphics sources are
 available from https://github.com/yutio8888/tome4-pwa/releases/tag/open-art-v1
-The Web edition applies the Amber Twilight supplement (GPL-3.0-only).
+The build verifies the Amber Twilight base supplement (GPL-3.0-only).
 Its SHA-256 values and replacements are in tools/open-art/amber/manifest.json.
 Get its artwork, original sheets, prompts and the complete offline compiler at
 https://github.com/yutio8888/tome4-pwa/releases/tag/open-art-amber-v1
+The default Web edition is Vermilion Woodcut B 1.3. Its pinned archive,
+per-image hashes, full license and credits, original sheets and compiler are at
+https://github.com/yutio8888/tome4-pwa/releases/tag/open-art-woodcut-b-v1.3
+See web/woodcut.py for the exact digest and image validation rules.
 Portions of this software are copyright © The FreeType Project
 (https://freetype.org/). All rights reserved.
 
@@ -148,7 +152,7 @@ def test_page(template):
         ('<div class="start-actions">', '<div class="start-actions">\n        ' + link),
         ('<footer>', '<footer>' + link + '\n      '),
         ('网页版自带 Open Art 图块，支持本地单机游玩。',
-         '这是非官方网页测试版，默认使用 Open Art「琥珀暮野」。游戏在本机运行，存档保存在当前浏览器。'),
+         '这是非官方网页测试版，默认使用 Open Art「朱墨木刻 B 1.3」。游戏在本机运行，存档保存在当前浏览器。'),
     ):
         if template.count(old) != 1:
             raise ValueError(f'Unexpected site template near {old}')
