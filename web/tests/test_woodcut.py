@@ -46,18 +46,37 @@ class WoodcutTests(unittest.TestCase):
         self.assertEqual(sum(r['method'] == 'night proof' for r in talents.values()), 25)
         self.assertEqual(talents['stunning_blow']['sha256'],
                          '27b9b6091cc7799d8fb2df2e2e4e6850e86b12b56f60c327bf8b66728b9ac865')
-        songs = {k for k in talents if k.startswith(('chant_', 'hymn_'))}
-        self.assertEqual(len(songs), 16)
-        self.assertEqual({k for k, r in talents.items() if r['method'] == 'night celestial'},
-                         songs | {'moonlight_ray', 'sun_beam'})
-        for key in songs:
-            self.assertEqual(talents[key]['portrait'], 'talents/night/singers.png')
         for key in ('demon_seed', 'steamgun_mastery', 'mutated_hand',
                     *(f'possession_talent_{n}' for n in range(1, 9))):
             self.assertNotIn('base', talents[key])
         payloads = {self.art[woodcut.ART + 'talents/' + key + '.png'] for key in talents}
         self.assertEqual(len(payloads), len(talents))
         self.assertEqual({p[16:26] for p in payloads}, {bytes.fromhex('00000040000000400806')})
+
+    def test_celestial_roles_and_emblems(self):
+        records = {p[8:-4]: r for p, r in self.records.items() if p.startswith('talents/')}
+        pairs = [
+            ('chant_acolyte', 'chant_of_fortitude', 'ankh'),
+            ('chant_illuminate', 'chant_of_fortress', 'tower'),
+            ('chant_adept', 'chant_of_resistance', 'shelter'),
+            ('chant_radiant', 'chant_of_light', 'sun'),
+            ('hymn_acolyte', 'hymn_of_shadows', 'shadows'),
+            ('hymn_incantor', 'hymn_of_detection', 'eye'),
+            ('hymn_adept', 'hymn_of_perseverance', 'impact'),
+            ('hymn_nocturnalist', 'hymn_of_moonlight', 'eclipse'),
+        ]
+        forms = {form for _, form, _ in pairs}
+        other = {skill for skill, _, _ in pairs}
+        self.assertEqual({k for k, r in records.items() if 'portrait' in r}, forms)
+        self.assertEqual({k for k, r in records.items() if r['method'] == 'night celestial'},
+                         forms | other | {'moonlight_ray', 'shadow_blast', 'twilight_surge'})
+        for skill, form, symbol in pairs:
+            self.assertEqual(records[skill]['role'], 'beams' if skill == 'hymn_nocturnalist' else 'book')
+            self.assertEqual(records[form]['role'], 'singer')
+            self.assertEqual(records[skill]['symbol'], symbol)
+            self.assertEqual(records[form]['symbol'], symbol)
+        for key in ('starfall', 'sun_beam', 'dirge_acolyte'):
+            self.assertEqual(records[key]['method'], 'night vector')
 
     def test_unexpected_art_or_base(self):
         key = 'terrain/grass.png'

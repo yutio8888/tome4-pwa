@@ -1,8 +1,8 @@
 Vermilion Woodcut B 1.4 - Night prints for Web Open Art
-This revision replaces 1,847 talent images. The 1,829 vector-based adaptations
+This revision replaces 1,847 talent images. The 1,828 vector-based adaptations
 retain the applicable CC BY 3.0 or CC0 notices and attribution in VECTOR-CREDITS.txt.
 The 25 proof interiors and the original celestial masters use AI-assisted linework.
-The 18 independent celestial prints (moonlight_ray, sun_beam, chant_* and hymn_*),
+The 19 independent celestial prints (see the manifest for individual sources),
 original contributions and build code follow the project's GPL v3 or later terms
 where copyright applies. See COPYING.txt. No commercial art or expansion is included.
 The archive and sources are at
@@ -1305,7 +1305,6 @@ talents/sentinel.png	delapouite/watchtower.svg	Delapouite	CC BY 3.0	http://delap
 talents/set_up.png	lorc/two-shadows.svg	Lorc	CC BY 3.0	http://lorcblog.blogspot.com
 talents/sever_lifeline.png	skoll/breaking-chain.svg	Skoll	CC BY 3.0	https://game-icons.net
 talents/shadow_ambush.png	lorc/split-body.svg	Lorc	CC BY 3.0	http://lorcblog.blogspot.com
-talents/shadow_blast.png	lorc/shadow-grasp.svg	Lorc	CC BY 3.0	http://lorcblog.blogspot.com
 talents/shadow_combat.png	lorc/broad-dagger.svg	Lorc	CC BY 3.0	http://lorcblog.blogspot.com
 talents/shadow_cunning.png	lorc/cowled.svg	Lorc	CC BY 3.0	http://lorcblog.blogspot.com
 talents/shadow_dance.png	lorc/sensuousness.svg	Lorc	CC BY 3.0	http://lorcblog.blogspot.com
@@ -1467,6 +1466,7 @@ talents/sudden_growth.png	lorc/leaf-swirl.svg	Lorc	CC BY 3.0	http://lorcblog.blo
 talents/suffer_for_me.png	lorc/broken-heart-zone.svg	Lorc	CC BY 3.0	http://lorcblog.blogspot.com
 talents/summon.png	lorc/aura.svg	Lorc	CC BY 3.0	http://lorcblog.blogspot.com
 talents/summon_control.png	lorc/awareness.svg	Lorc	CC BY 3.0	http://lorcblog.blogspot.com
+talents/sun_beam.png	lorc/sundial.svg	Lorc	CC BY 3.0	http://lorcblog.blogspot.com
 talents/sun_flare.png	lorc/aura.svg	Lorc	CC BY 3.0	http://lorcblog.blogspot.com
 talents/sun_vengeance.png	lorc/ubisoft-sun.svg	Lorc	CC BY 3.0	http://lorcblog.blogspot.com
 talents/sunburst.png	lorc/deadly-strike.svg	Lorc	CC BY 3.0	http://lorcblog.blogspot.com
@@ -1575,7 +1575,6 @@ talents/turn_back_the_clock.png	lorc/stopwatch.svg	Lorc	CC BY 3.0	http://lorcblo
 talents/turtle.png	lorc/turtle-shell.svg	Lorc	CC BY 3.0	http://lorcblog.blogspot.com
 talents/twilight.png	lorc/night-sky.svg	Lorc	CC BY 3.0	http://lorcblog.blogspot.com
 talents/twilight_glyph.png	lorc/maze-saw.svg	Lorc	CC BY 3.0	http://lorcblog.blogspot.com
-talents/twilight_surge.png	lorc/eclipse.svg	Lorc	CC BY 3.0	http://lorcblog.blogspot.com
 talents/twist_fate.png	lorc/divided-spiral.svg	Lorc	CC BY 3.0	http://lorcblog.blogspot.com
 talents/twist_the_knife.png	lorc/bone-knife.svg	Lorc	CC BY 3.0	http://lorcblog.blogspot.com
 talents/tyrant.png	lorc/crown.svg	Lorc	CC BY 3.0	http://lorcblog.blogspot.com

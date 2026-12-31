@@ -8,7 +8,7 @@ import struct
 import zipfile
 
 ARCHIVE = 'ToME4-1.7.6-Woodcut-B-v1.4-OpenArt.zip'
-SHA256 = '369f6dcff8d0e7c71d03c06158fbd91fb0de5fdf334b65eae26491b475575654'
+SHA256 = '464642aea7a6af3eefaa18d1e68af6eedee4b7b15350f8522ea1da5602a67c9c'
 MODULE = 'game/modules/tome/data/'
 ART = MODULE + 'gfx/open_art/'
 HUD = MODULE + 'gfx/woodcut_b/'
