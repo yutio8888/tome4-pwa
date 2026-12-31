@@ -17,7 +17,7 @@ FONT = 'game/engines/default/data/font/wqy-microhei.ttc'
 ICONS = ('apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'maskable-512.png')
 INPUTS = {
     woodcut.ARCHIVE: (
-        'https://github.com/yutio8888/tome4-pwa/releases/download/open-art-woodcut-b-v1.3/',
+        'https://github.com/yutio8888/tome4-pwa/releases/download/open-art-woodcut-b-v1.4/',
         woodcut.SHA256),
     amber.ARCHIVE: (
         'https://github.com/yutio8888/tome4-pwa/releases/download/open-art-amber-v1/',

@@ -1,3 +1,15 @@
+Vermilion Woodcut B 1.4 - Night prints for Web Open Art
+This revision replaces 1,847 talent images. The 1,829 vector-based adaptations
+retain the applicable CC BY 3.0 or CC0 notices and attribution in VECTOR-CREDITS.txt.
+The 25 proof interiors and the original celestial masters use AI-assisted linework.
+The 18 independent celestial prints (moonlight_ray, sun_beam, chant_* and hymn_*),
+original contributions and build code follow the project's GPL v3 or later terms
+where copyright applies. See COPYING.txt. No commercial art or expansion is included.
+The archive and sources are at
+https://github.com/yutio8888/tome4-pwa/releases/tag/open-art-woodcut-b-v1.4
+
+Previous notices and current vector credits follow.
+
 Vermilion Woodcut B 1.3 · Desktop HUD and expansion artwork
 Portraits, equipment prints and terrain revised for 1.3. The original player panel shapes, seals and resource
 symbols in data/gfx/woodcut_b follow the project's GNU GPL v3 art policy.
@@ -87,6 +99,7 @@ base artwork keeps its original notices and licenses above.
 Source sheets, prompts, procedural art and the offline compiler:
 https://github.com/yutio8888/tome4-pwa/releases/tag/open-art-amber-v1
 
+B 1.4. Talent vectors reprinted with spot colours and new interior cuts.
 Woodcut B. Recoloured, re-rendered and recomposed for Web Open Art.
 Upstream game-icons/icons revision 82d948812bfe3f269ef8f731dcdb07b08160edc4.
 https://game-icons.net/ • https://creativecommons.org/licenses/by/3.0/
@@ -544,14 +557,6 @@ talents/celerity.png	lorc/wingfoot.svg	Lorc	CC BY 3.0	http://lorcblog.blogspot.c
 talents/celestial_surge.png	lorc/star-swirl.svg	Lorc	CC BY 3.0	http://lorcblog.blogspot.com
 talents/chain_lightning.png	willdabeast/chain-lightning.svg	Willdabeast	CC BY 3.0	http://wjbstories.blogspot.com
 talents/channel_staff.png	lorc/wizard-staff.svg	Lorc	CC BY 3.0	http://lorcblog.blogspot.com
-talents/chant_acolyte.png	delapouite/sun-priest.svg	Delapouite	CC BY 3.0	http://delapouite.com
-talents/chant_adept.png	lorc/music-spell.svg	Lorc	CC BY 3.0	http://lorcblog.blogspot.com
-talents/chant_illuminate.png	lorc/sunbeams.svg	Lorc	CC BY 3.0	http://lorcblog.blogspot.com
-talents/chant_of_fortitude.png	custom_svgs/chant_of_fortitude.svg	ToME Open Art Pack Contributors	CC0 1.0	tools/open-art/custom_svgs/
-talents/chant_of_fortress.png	custom_svgs/chant_of_fortress.svg	ToME Open Art Pack Contributors	CC0 1.0	tools/open-art/custom_svgs/
-talents/chant_of_light.png	custom_svgs/chant_of_light.svg	ToME Open Art Pack Contributors	CC0 1.0	tools/open-art/custom_svgs/
-talents/chant_of_resistance.png	custom_svgs/chant_of_resistance.svg	ToME Open Art Pack Contributors	CC0 1.0	tools/open-art/custom_svgs/
-talents/chant_radiant.png	lorc/barbed-sun.svg	Lorc	CC BY 3.0	http://lorcblog.blogspot.com
 talents/charge_leech.png	lorc/wind-hole.svg	Lorc	CC BY 3.0	http://lorcblog.blogspot.com
 talents/charged_aura.png	lorc/power-lightning.svg	Lorc	CC BY 3.0	http://lorcblog.blogspot.com
 talents/charged_shield.png	lorc/lightning-shield.svg	Lorc	CC BY 3.0	http://lorcblog.blogspot.com
@@ -944,14 +949,6 @@ talents/hunted_player.png	lorc/hunting-horn.svg	Lorc	CC BY 3.0	http://lorcblog.b
 talents/hurricane.png	lorc/tornado.svg	Lorc	CC BY 3.0	http://lorcblog.blogspot.com
 talents/hurricane_throw.png	lorc/wind-hole.svg	Lorc	CC BY 3.0	http://lorcblog.blogspot.com
 talents/hydra.png	lorc/hydra.svg	Lorc	CC BY 3.0	http://lorcblog.blogspot.com
-talents/hymn_acolyte.png	delapouite/moon-orbit.svg	Delapouite	CC BY 3.0	http://delapouite.com
-talents/hymn_adept.png	lorc/music-spell.svg	Lorc	CC BY 3.0	http://lorcblog.blogspot.com
-talents/hymn_incantor.png	lorc/sing.svg	Lorc	CC BY 3.0	http://lorcblog.blogspot.com
-talents/hymn_nocturnalist.png	lorc/evil-moon.svg	Lorc	CC BY 3.0	http://lorcblog.blogspot.com
-talents/hymn_of_detection.png	delapouite/eye-target.svg	Delapouite	CC BY 3.0	http://delapouite.com
-talents/hymn_of_moonlight.png	delapouite/moon-orbit.svg	Delapouite	CC BY 3.0	http://delapouite.com
-talents/hymn_of_perseverance.png	lorc/bell-shield.svg	Lorc	CC BY 3.0	http://lorcblog.blogspot.com
-talents/hymn_of_shadows.png	lorc/shadow-follower.svg	Lorc	CC BY 3.0	http://lorcblog.blogspot.com
 talents/ice_armour.png	lorc/ice-shield.svg	Lorc	CC BY 3.0	http://lorcblog.blogspot.com
 talents/ice_breath.png	lorc/fire-breath.svg	Lorc	CC BY 3.0	http://lorcblog.blogspot.com
 talents/ice_claw.png	lorc/shining-claw.svg	Lorc	CC BY 3.0	http://lorcblog.blogspot.com
@@ -1089,7 +1086,6 @@ talents/mitosis.png	lorc/mucous-pillar.svg	Lorc	CC BY 3.0	http://lorcblog.blogsp
 talents/mobile_defence.png	lorc/aura.svg	Lorc	CC BY 3.0	http://lorcblog.blogspot.com
 talents/moment_of_prescience.png	lorc/omega.svg	Lorc	CC BY 3.0	http://lorcblog.blogspot.com
 talents/momentum.png	lorc/blade-fall.svg	Lorc	CC BY 3.0	http://lorcblog.blogspot.com
-talents/moonlight_ray.png	delapouite/moon-orbit.svg	Delapouite	CC BY 3.0	http://delapouite.com
 talents/mortal_terror.png	lorc/screaming.svg	Lorc	CC BY 3.0	http://lorcblog.blogspot.com
 talents/mountainhewn.png	lorc/mountains.svg	Lorc	CC BY 3.0	http://lorcblog.blogspot.com
 talents/mucus.png	lorc/fleshy-mass.svg	Lorc	CC BY 3.0	http://lorcblog.blogspot.com
@@ -1471,7 +1467,6 @@ talents/sudden_growth.png	lorc/leaf-swirl.svg	Lorc	CC BY 3.0	http://lorcblog.blo
 talents/suffer_for_me.png	lorc/broken-heart-zone.svg	Lorc	CC BY 3.0	http://lorcblog.blogspot.com
 talents/summon.png	lorc/aura.svg	Lorc	CC BY 3.0	http://lorcblog.blogspot.com
 talents/summon_control.png	lorc/awareness.svg	Lorc	CC BY 3.0	http://lorcblog.blogspot.com
-talents/sun_beam.png	lorc/sundial.svg	Lorc	CC BY 3.0	http://lorcblog.blogspot.com
 talents/sun_flare.png	lorc/aura.svg	Lorc	CC BY 3.0	http://lorcblog.blogspot.com
 talents/sun_vengeance.png	lorc/ubisoft-sun.svg	Lorc	CC BY 3.0	http://lorcblog.blogspot.com
 talents/sunburst.png	lorc/deadly-strike.svg	Lorc	CC BY 3.0	http://lorcblog.blogspot.com

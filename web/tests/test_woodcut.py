@@ -39,6 +39,26 @@ class WoodcutTests(unittest.TestCase):
         for key, name in woodcut.NOTICES.items():
             self.assertEqual((media.ROOT / key).read_bytes(), self.notices[name])
 
+    def test_night_prints_cover_base_and_supplemental_skills(self):
+        talents = {p[8:-4]: rec for p, rec in self.records.items() if p.startswith('talents/')}
+        self.assertEqual(len(talents), 1847)
+        self.assertEqual(sum('base' in r for r in talents.values()), 1347)
+        self.assertEqual(sum(r['method'] == 'night proof' for r in talents.values()), 25)
+        self.assertEqual(talents['stunning_blow']['sha256'],
+                         '27b9b6091cc7799d8fb2df2e2e4e6850e86b12b56f60c327bf8b66728b9ac865')
+        songs = {k for k in talents if k.startswith(('chant_', 'hymn_'))}
+        self.assertEqual(len(songs), 16)
+        self.assertEqual({k for k, r in talents.items() if r['method'] == 'night celestial'},
+                         songs | {'moonlight_ray', 'sun_beam'})
+        for key in songs:
+            self.assertEqual(talents[key]['portrait'], 'talents/night/singers.png')
+        for key in ('demon_seed', 'steamgun_mastery', 'mutated_hand',
+                    *(f'possession_talent_{n}' for n in range(1, 9))):
+            self.assertNotIn('base', talents[key])
+        payloads = {self.art[woodcut.ART + 'talents/' + key + '.png'] for key in talents}
+        self.assertEqual(len(payloads), len(talents))
+        self.assertEqual({p[16:26] for p in payloads}, {bytes.fromhex('00000040000000400806')})
+
     def test_unexpected_art_or_base(self):
         key = 'terrain/grass.png'
         name = media.ART + key

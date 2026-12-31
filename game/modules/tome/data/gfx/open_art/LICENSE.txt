@@ -1,3 +1,15 @@
+Vermilion Woodcut B 1.4 - Night prints for Web Open Art
+This revision replaces 1,847 talent images. The 1,829 vector-based adaptations
+retain the applicable CC BY 3.0 or CC0 notices and attribution in VECTOR-CREDITS.txt.
+The 25 proof interiors and the original celestial masters use AI-assisted linework.
+The 18 independent celestial prints (moonlight_ray, sun_beam, chant_* and hymn_*),
+original contributions and build code follow the project's GPL v3 or later terms
+where copyright applies. See COPYING.txt. No commercial art or expansion is included.
+The archive and sources are at
+https://github.com/yutio8888/tome4-pwa/releases/tag/open-art-woodcut-b-v1.4
+
+Previous notices and current vector credits follow.
+
 Vermilion Woodcut B 1.3 · Desktop HUD and expansion artwork
 Portraits, equipment prints and terrain revised for 1.3. The original player panel shapes, seals and resource
 symbols in data/gfx/woodcut_b follow the project's GNU GPL v3 art policy.

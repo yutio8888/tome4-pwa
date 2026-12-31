@@ -7,8 +7,8 @@ import stat
 import struct
 import zipfile
 
-ARCHIVE = 'ToME4-1.7.6-Woodcut-B-v1.3-OpenArt.zip'
-SHA256 = '11ea33d82ad57853ab613db23282a1f0e2734c07ef4eccd9c19c6a56bab1eee8'
+ARCHIVE = 'ToME4-1.7.6-Woodcut-B-v1.4-OpenArt.zip'
+SHA256 = '369f6dcff8d0e7c71d03c06158fbd91fb0de5fdf334b65eae26491b475575654'
 MODULE = 'game/modules/tome/data/'
 ART = MODULE + 'gfx/open_art/'
 HUD = MODULE + 'gfx/woodcut_b/'
@@ -61,6 +61,11 @@ def read(path, base):
             raise ValueError('Woodcut manifest does not match the base or the image set')
         images = {p: validate(p, z.read(p[len(MODULE):]), r, base.get(p))
                   for p, r in (tiles | plates).items()}
+        talents = [r for p, r in tiles.items() if p.startswith(ART + 'talents/')]
+        if (len(talents) != 1847 or len({r['sha256'] for r in talents}) != len(talents)
+                or any((r.get('width', r.get('w')), r.get('height', r.get('h'))) != (64, 64)
+                       for r in talents)):
+            raise ValueError('Incomplete or invalid Woodcut talent set')
         notices = {name: z.read(name) for name in NOTICES.values()}
         if z.read('VECTOR-CREDITS.txt') not in notices['OPEN-ART-CREDITS.txt']:
             raise ValueError('Missing Woodcut vector credits')
