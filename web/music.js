@@ -3,8 +3,9 @@
 // Read only the requested entry from an imported local ZIP. The bundled
 // Vorbis decoder handles both Safari without Ogg and other Web Audio clients.
 class MusicTrack {
-  constructor(context, output, file, entry) {
+  constructor(context, output, file, entry, hidden) {
     this.context = context;
+    this.hidden = hidden;
     this.output = output;
     this.file = file;
     this.entry = entry;
@@ -23,12 +24,14 @@ class MusicTrack {
 
   wait(ms) {
     return new Promise(resolve => {
-      const timer = setTimeout(() => this.wake(), ms);
+      let timer;
       this.wake = () => {
         clearTimeout(timer);
         this.wake = null;
         resolve();
       };
+      // Suspended tracks wake on visibility, audio state or stop only.
+      if (ms !== undefined) timer = setTimeout(this.wake, ms);
     });
   }
 
@@ -61,9 +64,13 @@ class MusicTrack {
         if (!ptr) throw new Error('音乐解码器启动失败');
         let bytes, pos = 0, received = 0, duration = 0;
         while (!this.stopped) {
+          if (this.hidden || this.context.state !== 'running') {
+            await this.wait();
+            continue;
+          }
           const ahead = this.until - this.context.currentTime;
-          if (ahead > 1.2 || this.context.state !== 'running' || document.hidden) {
-            await this.wait(ahead > 1.2 ? (ahead - .7) * 1000 : 250);
+          if (ahead > 1.2) {
+            await this.wait((ahead - .7) * 1000);
             continue;
           }
           const result = Module._te4_music_pull(ptr);
@@ -76,6 +83,7 @@ class MusicTrack {
               if (part.done || (received += part.value.length) > length) throw new Error('曲目数据不完整');
               bytes = part.value;
               pos = 0;
+              if (this.hidden || this.context.state !== 'running') continue;
             }
             const chunk = bytes.subarray(pos, pos + 32768);
             if (!Module.ccall('te4_music_feed', 'number', ['number','array','number'],
@@ -101,6 +109,7 @@ class MusicTrack {
 class LocalMusic {
   constructor(change) {
     this.change = change;
+    this.hidden = document.hidden;
     this.wanted = new Set();
     this.playing = new Map();
     this.enabled = false;
@@ -125,7 +134,7 @@ class LocalMusic {
     }
     if (this.enabled) for (const name of this.wanted) {
       if (this.playing.has(name) || this.playing.size >= 4) continue;
-      const track = new MusicTrack(this.context, this.output, this.archive.file, this.archive.tracks.get(name));
+      const track = new MusicTrack(this.context, this.output, this.archive.file, this.archive.tracks.get(name), this.hidden);
       this.playing.set(name, track);
       track.play().catch(error => {
         if (track.stopped) return;
@@ -143,6 +152,9 @@ class LocalMusic {
     if (!this.archive) return;
     if (!this.context) {
       this.context = new AudioContext({latencyHint:'playback'});
+      this.context.onstatechange = () => {
+        for (const track of this.playing.values()) track.wake?.();
+      };
       this.output = this.context.createGain();
       this.output.gain.value = .25;
       this.output.connect(this.context.destination);
@@ -161,10 +173,16 @@ class LocalMusic {
     this.visibility();
   }
 
-  visibility() {
+  visibility(hidden = document.hidden) {
+    const changed = this.hidden !== hidden;
+    this.hidden = hidden;
     if (!this.context) return;
-    if (!this.enabled || document.hidden) this.context.suspend().catch(() => {});
-    else if (this.context.state !== 'running') this.context.resume().catch(() => {});
+    if (changed) for (const track of this.playing.values()) {
+      track.hidden = hidden;
+      track.wake?.();
+    }
+    if (!this.enabled || hidden) this.context.suspend().catch(() => {});
+    else if (changed || this.context.state !== 'running') this.context.resume().catch(() => {});
   }
 
   close() {

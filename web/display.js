@@ -125,14 +125,22 @@ class DesktopDisplay {
   }
 
   watch(fit) {
+    let poll, hidden = false, pendingSize = false;
     const resized = () => {
+      if (hidden) {
+        pendingSize = true;
+        return;
+      }
       fit();
       clearTimeout(this.timer);
-      this.timer = setTimeout(() => this.apply(), 120);
+      this.timer = setTimeout(() => {
+        this.timer = null;
+        this.apply();
+      }, 120);
     };
     let density, media;
     const checkDensity = () => {
-      if (document.hidden || density === window.devicePixelRatio) return;
+      if (hidden || density === window.devicePixelRatio) return;
       density = window.devicePixelRatio;
       if (media) media.onchange = null;
       media = matchMedia('(resolution: ' + density + 'dppx)');
@@ -141,12 +149,26 @@ class DesktopDisplay {
     };
     const observer = new ResizeObserver(resized);
     observer.observe(this.frame);
-    checkDensity();
     // A monitor switch can leave the CSS viewport unchanged and Chromium
     // can miss the media event. No layout reads on an unchanged display.
-    const poll = setInterval(checkDensity, 1000);
+    this.visibility = value => {
+      hidden = value;
+      clearInterval(poll);
+      if (hidden) {
+        pendingSize ||= !!this.timer;
+        clearTimeout(this.timer);
+        this.timer = null;
+      } else {
+        if (density !== window.devicePixelRatio) checkDensity();
+        else if (pendingSize) resized();
+        pendingSize = false;
+        poll = setInterval(checkDensity, 1000);
+      }
+    };
+    this.visibility(document.hidden);
     this.stop = () => {
       this.ready = false;
+      this.visibility = null;
       observer.disconnect();
       if (media) media.onchange = null;
       clearInterval(poll);

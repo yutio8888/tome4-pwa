@@ -81,8 +81,10 @@ class GameEffects {
     this.silence();
   }
 
-  resume() {
-    if (this.enabled && this.context.state !== 'running')
+  resume(restoring = false) {
+    // A rapid tab switch can race the pending suspend() while the
+    // observable state is still "running". Queue the resume in order.
+    if (this.enabled && !document.hidden && (restoring || this.context.state !== 'running'))
       this.context.resume().catch(() => {});
   }
 

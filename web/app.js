@@ -487,12 +487,36 @@ sound.onclick = () => {
   soundState();
   focusGame();
 };
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden) effects.silence();
-  else effects.resume();
-  music.visibility();
-});
+// Some browsers keep delivering animation frames to a hidden game. Stop
+// Emscripten's scheduler too. Only resume a loop that we actually paused.
+// IDBFS still flushes closed archives. A save between Lua yields continues
+// on the next visible frame, never by persisting an incomplete archive.
+let pageAway = false, backgrounded = document.hidden, resumeStartup;
+function waitForForeground() {
+  // Startup is sequential: at most one stage can be waiting for the page.
+  if (backgrounded) return new Promise(resolve => { resumeStartup = resolve; });
+}
+function gameVisibility() {
+  const hidden = pageAway || document.hidden;
+  if (backgrounded === hidden) return;
+  backgrounded = hidden;
+  desktop?.visibility?.(hidden);
+  if (hidden) {
+    if (running) Module.pauseMainLoop();
+    effects.silence();
+  } else {
+    if (running) Module.resumeMainLoop();
+    effects.resume(true);
+    resumeStartup?.();
+    resumeStartup = null;
+  }
+  music.visibility(hidden);
+}
+document.addEventListener('visibilitychange', gameVisibility);
+window.addEventListener('pagehide', () => { pageAway = true; gameVisibility(); });
+window.addEventListener('pageshow', () => { pageAway = false; gameVisibility(); });
 for (const event of ['pointerdown', 'keydown']) canvas.addEventListener(event, () => {
+  if (backgrounded) return;
   effects.resume();
   if (music.enabled) music.visibility();
 });
@@ -846,6 +870,7 @@ async function expandPack(body, bytes, expected, downloaded = false) {
 async function assets(fs) {
   message.textContent = '正在读取游戏资源';
   const {manifest, body, expanded, cached, downloaded} = await (Module.embeddedPack || fetchPack)();
+  await waitForForeground();
   const {files, bytes} = manifest;
   if (expanded) {
     message.textContent = '正在展开游戏资源　' + (bytes / 1048576).toFixed(1) + ' MiB';
@@ -863,6 +888,7 @@ async function assets(fs) {
   }
   if (expected !== content.length)
     throw new Error('游戏资源不完整，请刷新重试。');
+  await waitForForeground();
   const dirs = new Set();
   let offset = 0;
   for (const [path, size] of files) {
@@ -899,6 +925,7 @@ async function start() {
   // Acquire the profile before requesting the large asset pack. A second
   // tab should see a stable explanation even while the first is loading.
   await saves.open(Module);
+  await waitForForeground();
   if (ended) return;
   // Only offer recovery after a successful read, before the engine can
   // change the working files. Never export a failed or partial restore.
@@ -925,6 +952,8 @@ async function start() {
   effects.local = addons.effects;
   message.textContent = '正在启动游戏';
   await new Promise(resolve => setTimeout(resolve, 40));
+  await waitForForeground();
+  if (ended) return;
   desktop?.start(displayLimit);
   const result = Module.callMain(['--home', '/user', '--renderer=webgl2', '--flush-stdout']);
   if (result) throw new Error('引擎未能启动（' + result + '）');

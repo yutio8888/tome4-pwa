@@ -14,6 +14,7 @@
 - 主菜单打开 **设置与管理 → 网页设置**。进入地图后，按 F9 或点触屏右上角的「菜单」，选「网页设置」。「游戏选项」里也有同名标签页。
 - 在这里调节着色器、雾效、亮度、音效、背景音乐和网页全屏。桌面还可调整渲染分辨率和界面大小。手机可在地图内双指缩放。
 - 桌面用方向键或小键盘移动，**Z** 自动探索，**Ctrl + S** 保存游戏，**Ctrl + 逗号** 打开快捷工具。触屏建角时，点上沿的小箭头可以唤起键盘或返回。
+- 切到其他标签页或最小化窗口后，浏览器一旦报告页面隐藏，游戏就会暂停绘制、回合和音频。回到页面后继续运行。若切走时正在打包存档，返回后会接着保存。关闭页面前请等到「已保存」。
 - 「存档管理」「扩展管理」「操作指南」在同一菜单中。主菜单还提供「安装游戏」和「离线与更新」。安装和离线选项按当前浏览器的支持情况显示。
 - 存档存放在当前浏览器的站点数据中。换域名、换设备或清理浏览器前，请先保存游戏，在「存档管理」中下载角色备份，再到新站的主菜单导入。扩展文件需要另行保留。
 - 可以在本机导入自己有权使用的扩展。部分扩展会执行 Lua 代码，请只导入可信文件，并先备份角色。
@@ -90,6 +91,8 @@ env PATH="$PWD/build/venv/bin:$PATH" python3 -B -m unittest discover -s web/test
 ```
 
 安装 Playwright 和对应浏览器后，可用 `node web/tests/addons.cjs firefox --seams` 检查放大后的地图接缝和技能栏上下边缘。将 `firefox` 换成 `chromium` 可在另一款浏览器复测。追加 `--deflate` 可验证压缩的 GFX 包。测试只用临时生成的色块，无需原版素材。
+
+运行 `node web/tests/background.cjs firefox` 检查隐藏时启动、存档、音频和快速恢复。需要 FFmpeg 和可用的音频输出，测试用静音样本。Linux 下先运行 `node web/tests/smoke.cjs chromium` 建立测试角色，再用 `python3 -B web/tests/background_cpu.py firefox --seconds 20` 在独立的 Xvfb 中切换真实标签页。它使用系统 Firefox、python-xlib 和 Pillow，统计整个测试浏览器进程树的单核占用率及整机占比，并检查后台帧数和返回后保存。两项测试也支持 `chromium`。网页只能暂停自身工作，无法给浏览器其他进程设置 CPU 配额。
 
 运行 `node web/tests/addons.cjs chromium --translation` 和 `node web/tests/addons.cjs firefox --translation` 检查内置汉化、同名导入、启停持久化、建角、补充译文、技能列表选择与取消，以及「网页设置」和「汉化」之间的切换。
 
