@@ -14,9 +14,10 @@ TITLE = 'ToME4-1.7.6-OpenArt'
 ICONS = ('crest.png', 'wyrm.png')
 APP_ICONS = ('icon-192.png', 'icon-512.png', 'maskable-512.png', 'apple-touch-icon.png')
 SCRIPTS = ('install.js', 'storage.js', 'characters.js', 'recovery.js', 'addons.js', 'addon-manager.js',
-           'effects.js', 'music.js', 'asset-cache.js', 'offline.js', 'display.js', 'app.js', 'tome.js')
+           'effects.js', 'music-stream.js', 'music.js', 'asset-cache.js', 'offline.js', 'display.js', 'app.js', 'tome.js')
 NOTICES = ('COPYING.txt', 'COPYING-MEDIA.txt', 'OPEN-ART-LICENSE.txt', 'OPEN-ART-CREDITS.txt', 'XIPH-LICENSE.txt')
 CACHE_FILES = ('index.html', 'style.css', 'assets.json', 'assets.bin', 'tome.wasm',
+               'music-worker.js', 'music-worklet.js',
                *SCRIPTS, *ICONS, *NOTICES, 'manifest.webmanifest', *APP_ICONS)
 FILES = (*CACHE_FILES, 'offline-worker.js')
 QUICK_START = """ToME4 1.7.6 · Open Art
@@ -32,6 +33,7 @@ python3 -B serve.py
 主菜单中选“设置与管理 → 网页设置”。进入地图后，在游戏菜单直接选“网页设置”，也可进入“游戏选项”切换标签页。
 手机横屏并点右上角的“菜单”。建角或对话时，点上沿的小箭头可使用“输入”和“返回”。桌面按 Ctrl + 逗号可打开快捷工具。
 桌面按 F11 切换浏览器全屏，Esc 打开游戏菜单或返回。若 Esc 会退出全屏，可用 F9。
+浏览器可能优先处理 Ctrl+W 等组合键。绑定或使用游戏快捷键时，可用数字 1 左侧的反引号键（`）代替 Ctrl。例如，按住反引号键再按 W，游戏收到的就是 Ctrl+W。
 桌面在“网页设置”中调整渲染分辨率和界面大小。全屏时把鼠标移到画面上沿中央也能找到“画面”。
 更改着色器、雾效或亮度后，先保存角色并返回主菜单，在“网页设置”中点“重启并应用”。
 在地图内双指张开放大，捏合缩小。手机点“菜单 → 保存游戏”，桌面按 Ctrl+S。等出现“已保存”和时间再退出。
@@ -48,7 +50,7 @@ python3 -B serve.py
 原版图形包在 ToME 1.7.6 安装目录的 game/modules 下，文件名为 tome-gfx.team 或 tome-1.7.6-gfx.team。
 导入后重启，默认使用原版贴图。停用或移除后重启恢复 Open Art。
 原版音乐包在同一目录，文件名为 tome-music.team 或 tome-1.7.6-music.team。导入并启用后重启，在“网页设置”中开启“背景音乐”。
-游戏音效请从同一目录选择 tome.team 或 tome-1.7.6.team。按钮音效可另选 game/engines 里的 te4.teae 或 te4-1.7.6.teae。
+游戏音效请从同一目录选择 tome.team 或 tome-1.7.6.team。网页不播放通用按钮音。
 浏览器只提取已识别的音效，不保存或运行本体和引擎包。重启后点“音效”开启，缺失的音效由程序合成。
 启用的文件合计上限 2 GiB。图形包、音效与音乐包可随时停用，角色无需这些包也能读档。
 只选可信的原文件，无需解压。角色备份不含扩展，换设备请另存这些文件。
@@ -152,7 +154,8 @@ def html(site, output):
     with output.open('w', encoding='utf-8', newline='\n') as stream:
         stream.write(head)
         stream.write(f'<script type="application/json" id="game-manifest">{manifest}</script>\n')
-        for key, name in (('wasm', 'tome.wasm'), ('pack', 'assets.bin')):
+        for key, name in (('wasm', 'tome.wasm'), ('pack', 'assets.bin'),
+                          ('music-worker', 'music-worker.js'), ('music-worklet', 'music-worklet.js')):
             stream.write(f'<script type="application/octet-stream" id="game-{key}">')
             with (site / name).open('rb') as source:
                 while data := source.read(3 * 1024 * 1024):

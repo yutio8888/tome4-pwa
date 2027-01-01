@@ -17,10 +17,30 @@ function fixture(name, stored) {
 module.exports = async function testMusic({page, url, desktop, errors, log, prompts, wait, snap,
     tap, ready, tool, result, stored, select, finish, apply, restart, checkLayout}) {
   const hidden = () => page.evaluate(() => document.querySelector('#music').hidden);
-  const playing = name => page.waitForFunction(cue => {
-    const t = music.playing.get(cue);
-    return !!music.error || (t?.sources.size && t.until > music.context.currentTime);
-  }, name);
+  const fallback = process.argv.includes('--no-music-worker');
+  if (fallback) await page.addInitScript(() => { window.Worker = undefined; });
+  const playing = async (name, threaded = !fallback) => {
+    await page.waitForFunction(cue => {
+      const track = music.playing.get(cue);
+      return music.error || (track?.node || (track?.sources?.size && track.until > music.context.currentTime));
+    }, name);
+    assert.equal(await page.evaluate(() => music.error), '');
+    assert.equal(await page.evaluate(() => !!music.worker), threaded);
+    await page.evaluate(cue => {
+      const track = music.playing.get(cue);
+      const signal = window.signal = music.context.createAnalyser();
+      (track.node || music.output).connect(signal);
+    }, name);
+    await page.waitForFunction(() => {
+      const samples = new Float32Array(signal.fftSize);
+      signal.getFloatTimeDomainData(samples);
+      return samples.some(value => Math.abs(value) > .00001);
+    });
+    await page.evaluate(cue => {
+      (music.playing.get(cue).node || music.output).disconnect(signal);
+      delete window.signal;
+    }, name);
+  };
   assert.ok(await hidden());
   await select(fixture('tome-music.team', true));
   await apply();
@@ -45,28 +65,73 @@ module.exports = async function testMusic({page, url, desktop, errors, log, prom
   } else await tool('#music');
   await playing('The saga begins.ogg');
   assert.deepEqual(errors, []);
-  // Verify actual samples, two concurrent layers, continuity and looping.
+  // Measure the signal on the rendering thread, not just the JS playhead.
+  // This spans the 3.25-second loop boundary and exceeds the worker queue.
+  if (process.argv.includes('--stall')) {
+    await page.evaluate(async () => {
+      const url = 'data:text/javascript;charset=utf-8,' + encodeURIComponent(`
+        class Meter extends AudioWorkletProcessor {
+          constructor() {
+            super();
+            this.frames = this.gap = this.max = 0;
+          }
+          process(inputs) {
+            const samples = inputs[0][0];
+            const live = samples && samples.some(v => Math.abs(v) > .000001);
+            if (live || this.frames) {
+              this.frames += 128;
+              this.gap = live ? 0 : this.gap + 128;
+              this.max = Math.max(this.gap, this.max);
+              if (this.frames % 4096 === 0)
+                this.port.postMessage({elapsed:this.frames / sampleRate, gap:this.max / sampleRate});
+            }
+            return true;
+          }
+        }
+        registerProcessor('test-meter', Meter);
+      `);
+      await music.context.audioWorklet.addModule(url);
+      const meter = window.meter = new AudioWorkletNode(music.context, 'test-meter');
+      meter.port.onmessage = e => { window.level = e.data; };
+      music.output.connect(meter);
+      meter.connect(music.context.destination);
+    });
+    await page.waitForFunction(() => window.level?.elapsed > .2);
+    if (fallback) await page.waitForFunction(() =>
+      [...music.playing.values()][0].until - music.context.currentTime > 5);
+    const seconds = fallback ? 2.35 : 4.2;
+    const start = await page.evaluate(duration => {
+      const end = performance.now() + duration * 1000;
+      while (performance.now() < end) { /* simulate a synchronous level change */ }
+      return level.elapsed;
+    }, seconds);
+    await page.waitForFunction(end => level.elapsed > end, start + seconds);
+    const gap = await page.evaluate(() => {
+      music.output.disconnect(meter);
+      meter.disconnect();
+      return level.gap;
+    });
+    assert.ok(gap < .01, 'music dropped out for ' + gap + 's');
+    console.log('PASS music during', seconds, 's stall, longest silence', gap);
+  }
   await page.evaluate(() => {
-    const track = music.playing.get('The saga begins.ogg');
-    const sample = [...track.sources][0].buffer;
-    if (!sample.getChannelData(0).some(v => Math.abs(v) > 0.00001)) throw Error('No music signal');
-    if (sample.length > 16384 || effects.enabled) throw Error('Unexpected audio state');
-    window.oldTrack = track;
+    window.oldTrack = music.playing.get('The saga begins.ogg');
+    if (effects.enabled) throw Error('Unexpected audio state');
     Module.onMusic('The saga begins.ogg\nweather/rain.ogg');
   });
   await playing('weather/rain.ogg');
   assert.ok(await page.evaluate(() => music.playing.size === 2 &&
     music.playing.get('The saga begins.ogg') === window.oldTrack));
-  await page.waitForFunction(() => window.oldTrack.until > 3.5 && window.oldTrack.sources.size > 0);
+  await page.waitForFunction(() => music.context.currentTime > 3.5 && !window.oldTrack.stopped);
   await page.evaluate(() => Module.onMusic('The saga begins.ogg'));
   await page.waitForFunction(() => music.playing.size === 1);
   await tool('#sound');
-  await page.waitForFunction(() => effects.enabled && effects.cache.size);
+  await page.waitForFunction(() => effects.enabled && effects.context.state === 'running');
   await tool('#sound');
   assert.ok(await page.evaluate(() => music.enabled && music.playing.size === 1 && !effects.enabled));
   await page.evaluate(() => Module.onMusic('absent.ogg'));
   await page.waitForFunction(() => !music.playing.size && !music.wanted.size);
-  assert.ok(await page.evaluate(() => window.oldTrack.stopped && !window.oldTrack.sources.size &&
+  assert.ok(await page.evaluate(() => window.oldTrack.stopped && !window.oldTrack.sources?.size &&
     music.enabled && !music.error && musicButton.title.includes('暂无匹配曲目')));
   await page.evaluate(() => Module.onMusic('The saga begins.ogg'));
   await playing('The saga begins.ogg');
@@ -79,7 +144,7 @@ module.exports = async function testMusic({page, url, desktop, errors, log, prom
     await require('./mobile-birth.cjs')({page, tap, log, name:'Audio'});
     await playing('Rainy Day.ogg');
     assert.deepEqual(errors, []);
-    assert.ok(await page.evaluate(() => window.oldTrack.stopped && !window.oldTrack.sources.size &&
+    assert.ok(await page.evaluate(() => window.oldTrack.stopped && !window.oldTrack.sources?.size &&
       !music.playing.has('The saga begins.ogg')));
     await tap(853,30);
     await tap(385,87);
@@ -122,6 +187,19 @@ module.exports = async function testMusic({page, url, desktop, errors, log, prom
   await restart();
   await tool('#music');
   await playing('The saga begins.ogg');
+  if (!fallback) {
+    // Exercise both mid-playback failure paths on the Deflate archive.
+    // A dead worker/worklet must not leave a silent, apparently enabled UI.
+    assert.ok(await page.evaluate(failWorker => {
+      const track = music.playing.get('The saga begins.ogg');
+      if (failWorker) music.worker.dispatchEvent(new ErrorEvent('error', {message:'test decoder failure'}));
+      // Chromium delivers 'error' and Firefox 'processorerror' to this property.
+      else track.node.onprocessorerror(new ErrorEvent('processorerror'));
+      return track.stopped && !music.worker && music.enabled && music.playing.size === 1;
+    }, desktop));
+    await playing('The saga begins.ogg', false);
+    console.log('PASS music recovery after', desktop ? 'decoder error' : 'processor error');
+  }
   await tool('#music');
   assert.ok(await page.evaluate(() => !music.enabled && !music.playing.size));
   await tool('#addons');

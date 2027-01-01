@@ -46,7 +46,7 @@ setInterval(() => {
   const r = canvas.getBoundingClientRect();
   const mode = document.fullscreenElement ? 'page' :
     matchMedia('(display-mode: fullscreen)').matches ? 'browser' : 'window';
-  const data = {mode, scene, tools:tools.open && b.width > 0, focus:document.activeElement.id, density:devicePixelRatio,
+  const data = {mode, scene, running, tools:tools.open && b.width > 0, focus:document.activeElement.id, density:devicePixelRatio,
     size:[canvas.width,canvas.height], actual:[r.x,r.y,r.width,r.height],
     viewport:[innerWidth,innerHeight], firefox:navigator.userAgent.split(' ').pop(),
     button:[mozInnerScreenX+b.x+b.width/2,mozInnerScreenY+b.y+b.height/2]};
@@ -155,12 +155,15 @@ def check(server, browser, size, density, out):
         xtest.fake_input(d, X.KeyRelease, code)
         d.sync()
 
-    def button():
-        ctrl = d.keysym_to_keycode(XK.string_to_keysym('Control_L'))
-        xtest.fake_input(d, X.KeyPress, ctrl)
-        key('comma')
-        xtest.fake_input(d, X.KeyRelease, ctrl)
+    def chord(modifier, symbol):
+        code = d.keysym_to_keycode(XK.string_to_keysym(modifier))
+        xtest.fake_input(d, X.KeyPress, code)
+        key(symbol)
+        xtest.fake_input(d, X.KeyRelease, code)
         d.sync()
+
+    def button():
+        chord('Control_L', 'comma')
         until = time.monotonic() + 5
         while not server.state.get('tools'):
             if time.monotonic() >= until:
@@ -185,7 +188,7 @@ def check(server, browser, size, density, out):
                 raise RuntimeError('Firefox exited')
             time.sleep(0.15)
             s = server.state
-            if not s or s['mode'] != mode or s['scene'] != scene or s['focus'] != 'canvas':
+            if not s or not s['running'] or s['mode'] != mode or s['scene'] != scene or s['focus'] != 'canvas':
                 stable = 0
                 continue
             w, h = s['viewport']
@@ -210,6 +213,21 @@ def check(server, browser, size, density, out):
         Image.frombytes('RGB', size, pixels.data, 'raw', 'BGRX').save(out / (name + '.png'))
 
     expect('ready', 'window', 2)
+    # Quest log uses Ctrl+Q. The game-only prefix must never quit Firefox.
+    chord('grave', 'q')
+    expect('shortcut-quests', 'window', 1)
+    key('Escape')
+    expect('shortcut-back', 'window', 2)
+    # A real browser accelerator should prompt before closing. Cancelling
+    # must leave a live engine, not just an open tab with an exit screen.
+    chord('Control_L', 'w')
+    time.sleep(0.7)
+    key('Escape')
+    expect('cancel-close', 'window', 2)
+    key('i')
+    expect('inventory', 'window', 1)
+    key('Escape')
+    expect('inventory-back', 'window', 2)
     key('F11')
     expect('F11', 'browser', 2)
     key('Escape')

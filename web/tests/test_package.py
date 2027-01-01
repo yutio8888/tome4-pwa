@@ -60,7 +60,8 @@ class DeliveryTests(unittest.TestCase):
 
     def test_embedded_data(self):
         page = Path(str(self.title) + '.html').read_bytes()
-        for key, name in [('pack', 'assets.bin'), ('wasm', 'tome.wasm'), ('manifest', 'assets.json')]:
+        for key, name in [('pack', 'assets.bin'), ('wasm', 'tome.wasm'), ('manifest', 'assets.json'),
+                          ('music-worker', 'music-worker.js'), ('music-worklet', 'music-worklet.js')]:
             marker = b'id="game-' + key.encode() + b'">'
             start = page.index(marker) + len(marker)
             end = page.index(b'</script>', start)

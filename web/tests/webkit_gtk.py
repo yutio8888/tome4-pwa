@@ -226,13 +226,17 @@ class Game:
         assert self.js("!byId('music').hidden && !music.enabled && !effects.enabled")
         assert self.js("music.wanted.has('The saga begins.ogg')")
         self.js("byId('music').click()")
-        self.wait("music.error || [...music.playing.values()].some(t => t.sources.size)")
+        self.wait("music.error || music.playing.size")
         assert not self.js("music.error"), self.js("music.error")
-        assert self.js("""(() => {
-            const track = [...music.playing.values()][0];
-            const buffer = [...track.sources][0].buffer;
-            return buffer.length <= 16384 && buffer.getChannelData(0).some(x => Math.abs(x) > 0.00001);
+        self.js("window.meter = music.context.createAnalyser()")
+        self.js("music.output.connect(meter)")
+        self.wait("""(() => {
+            const samples = new Float32Array(meter.fftSize);
+            meter.getFloatTimeDomainData(samples);
+            return samples.some(x => Math.abs(x) > 0.00001);
         })()""")
+        self.js("music.output.disconnect(meter)")
+        print('Music output verified:', 'worker' if self.js("!!music.worker") else 'buffered')
         self.window.hide()
         self.wait("document.hidden && music.context.state === 'suspended'")
         self.window.show_all()

@@ -169,6 +169,9 @@ async function run() {
     await page.waitForFunction(() => document.activeElement.id === 'ime');
     await tool('type');
     await page.waitForFunction(() => document.activeElement.id === 'ime');
+    // A compatibility mousedown follows pointerup on Chromium touchscreens.
+    await tap(180,34);
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'ime');
     // Simulate composition updates through Chromium, then a mobile keyboard
     // which reports a deletion through beforeinput alone, without a key code.
     const ime = page.locator('#ime');
@@ -384,7 +387,7 @@ async function run() {
     }
     if (alchemist) {
       await tool('sound');
-      await waitLog(/\[SFX\] actions\/coins/);
+      await page.waitForFunction(() => effects.enabled && effects.context.state === 'running');
       const cast = async () => {
         const before = lines.length;
         await tap(...hud.bomb);
@@ -410,7 +413,7 @@ async function run() {
       const cooled = async () => {
         const before = lines.length;
         await tap(...hud.bomb);
-        await waitLog(/炸弹投掷还有3回合才能冷却/, before);
+        await waitLog(/炸弹投掷(?:还有3回合才能冷却|仍在冷却中，还需3回合)/, before);
         assert.equal(await page.evaluate(() => scene), 2, 'cooling talent re-entered targeting');
         assert.ok(!lines.slice(before).some(line => /琥珀星火施放了.*炸弹投掷/.test(line)));
       };
@@ -522,7 +525,7 @@ async function run() {
     await waitLog(/Loading tile.*object\/artifact\/orb_scrying/);
     await screen('05-inventory');
     await tool('sound');
-    await waitLog(/\[SFX\] actions\/coins/);
+    await page.waitForFunction(() => effects.enabled && effects.context.state === 'running');
     const inventory = lines.length;
     await tap(59,148); // equipped greatsword
     await tap(68,391); // unequip
@@ -531,7 +534,8 @@ async function run() {
     await tap(321,75); // unequipped sword
     await tap(68,391); // re-equip
     await waitLog(/\[SFX\] actions\/wear/, inventory);
-    await waitLog(/\[SFX\] ui\/subtle_button_sound/, inventory);
+    assert.ok(!lines.slice(inventory).some(line => line.includes('[SFX] ui/subtle_button_sound')));
+    assert.ok(await page.evaluate(() => !effects.cache.has('ui/subtle_button_sound')));
     await tool('sound');
     assert.equal(await page.locator('#sound').getAttribute('aria-pressed'), 'false');
     assert.ok(await page.evaluate(() => !effects.active.size));

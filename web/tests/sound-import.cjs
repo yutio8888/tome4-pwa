@@ -48,6 +48,9 @@ module.exports = async function testSound({page, url, desktop, prompts, snap, to
     !effects.cache.size && !addons.safe && !addons.changed && !Module.FS.analyzePath('/game/modules/tome.team').exists));
   await toggle();
   const report = await page.evaluate(async () => {
+    // Previously imported engine archives must not re-enable button clicks.
+    if (await effects.play('ui/subtle_button_sound') || effects.cache.has('ui/subtle_button_sound'))
+      throw Error('Unexpected local UI click');
     const original = await effects.sample('actions/coins');
     const button = await effects.sample('ui/subtle_button_sound');
     const fallback = await effects.sample('actions/punch1');
@@ -93,7 +96,7 @@ module.exports = async function testSound({page, url, desktop, prompts, snap, to
   assert.ok(await page.evaluate(() => !!music.archive));
   await tool('#addons');
   await finish('[aria-label="启用 原版游戏音效"]');
-  prompts.push({pattern:/合成音效/, ok:true});
+  prompts.push({pattern:/静音/, ok:true});
   await finish(button);
   await restart();
   assert.deepEqual(await current(), ['actions/punch1']);

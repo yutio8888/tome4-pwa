@@ -27,7 +27,7 @@ src/bzip2/LICENSE src/utf8proc/LICENSE src/zlib/README
 tests/renderer_sdl_gpu_pixel_test.c
 web/shaders.py tools/renderer-shader-profile/shader_profile_probe.c
 web/CMakeLists.txt web/build.sh web/deps.sh web/pack.py web/translation.py web/package.py web/public.py
-web/serve.py web/standalone.js web/index.html web/style.css web/offline-worker.js
+web/serve.py web/standalone.js web/index.html web/style.css web/offline-worker.js web/music-decoder.js web/music-worklet.js
 web/platform.c web/save_clone.c web/addon_manifest.c web/vorbis.c web/renderer/webgl2_backend.c web/renderer/webgl2_backend.h
 web/tests/pixels.html web/tests/web_stream_test.h web/XIPH-LICENSE.txt web/media.py web/ui.py web/ui_layout.json
 web/manifest.webmanifest

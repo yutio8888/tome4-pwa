@@ -66,6 +66,22 @@ target_link_options(tome PRIVATE
     -sFORCE_FILESYSTEM -lidbfs.js
     $<$<CONFIG:Debug>:-sASSERTIONS=1> $<$<CONFIG:Debug>:-g2>)
 
+# A worker owns its decoder and heap, never a second copy of the game.
+# Inline Wasm so the very same worker can run from the portable HTML file.
+add_executable(music-worker vorbis.c)
+target_compile_definitions(music-worker PRIVATE TE4_MUSIC_ONLY)
+set_target_properties(music-worker PROPERTIES SUFFIX ".js"
+    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/site"
+    LINK_DEPENDS "${CMAKE_CURRENT_LIST_DIR}/music-stream.js;${CMAKE_CURRENT_LIST_DIR}/music-decoder.js")
+target_link_options(music-worker PRIVATE
+    --no-entry -sUSE_VORBIS=1 -sENVIRONMENT=worker -sFILESYSTEM=0
+    -sSINGLE_FILE=1 -sSINGLE_FILE_BINARY_ENCODE=0 -sWASM_ASYNC_COMPILATION=0
+    -sEXPORTED_RUNTIME_METHODS=ccall,HEAPU8
+    -sSTACK_SIZE=262144 -sINITIAL_MEMORY=4194304 -sALLOW_MEMORY_GROWTH=1
+    -sMAXIMUM_MEMORY=67108864 -sMALLOC=emmalloc
+    "SHELL:--post-js '${CMAKE_CURRENT_LIST_DIR}/music-stream.js'"
+    "SHELL:--post-js '${CMAKE_CURRENT_LIST_DIR}/music-decoder.js'")
+
 # Use the native pixel test's fixtures and expectations on the browser ABI.
 # Do not ship any of the harness, font fixtures or logs with the game.
 file(GLOB RENDERER_CORE CONFIGURE_DEPENDS "${S}/renderer/*.c")

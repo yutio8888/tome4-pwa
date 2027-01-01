@@ -303,6 +303,7 @@ class WebAddonManager {
       const active = this.started.get(item.key) === item.installed;
       const loaded = this.loaded.get(item.module)?.has(item.id);
       const state = !item.enabled ? '已停用' : this.safe ? '已跳过' : !active ? '待重启' :
+        item.key === 'sfx:boot' ? '按钮已静音' :
         sfx && !this.effects.has(item.clips[0].cue) ? '已改用合成音效' :
         !menu && item.module === 'tome' && this.loaded.has('tome') ?
           (music || sfx ? '已启用' : gfx ? '已挂载' : loaded ? '已加载' : '本局未加载') : '已启用';
@@ -325,6 +326,7 @@ class WebAddonManager {
       remove.onclick = () => {
         if (confirm(local === item && item.type === 'addon' && this.translationEnabled ?
             '移除本地汉化补充？重启后将改用内置版，角色会保留。' :
+            item.key === 'sfx:boot' ? '移除“' + item.name + '”？按钮仍会保持静音。' :
             sfx ? '移除“' + item.name + '”？重启后对应声音恢复为合成音效，音乐和角色不受影响。' :
             music ? '移除本地音乐包？重启后不再播放背景音乐，音效和角色不受影响。' :
             gfx ? '移除原版图形包？重启后将使用 Open Art，角色不受影响。' :

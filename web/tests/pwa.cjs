@@ -174,9 +174,16 @@ async function run() {
     assert.ok(cached.every(key=>key.startsWith(url) && !key.endsWith('.tar.gz')));
     assert.equal(cached.filter(key=>key.startsWith(url+'assets.bin?')).length,1);
     for (const file of ['manifest.webmanifest','install.js','addons.js','addon-manager.js',
-      'apple-touch-icon.png',...manifest.icons.map(i=>i.src)])
+      'music-stream.js','music-worker.js','music-worklet.js','apple-touch-icon.png',...manifest.icons.map(i=>i.src)])
       assert.ok(cached.includes(url+file),file);
     await capture('03-offline');
+    if (process.argv.includes('--music')) {
+      const sample = require('./music.cjs').fixture('tome-music.team', false);
+      await page.evaluate(async bytes => {
+        addons.selected = [new File([bytes], 'tome-music.team')];
+        await addons.install();
+      }, new Uint8Array(sample.buffer));
+    }
     // Only the on-disk profile survives. Start a new browser without
     // connectivity, even when testing the production HTTPS site.
     await page.goto('about:blank');
@@ -222,6 +229,22 @@ async function run() {
       catch { return false; }
     }),false);
     await capture('05-relaunch');
+    if (process.argv.includes('--music')) {
+      await openTools(page);
+      await page.locator('#music').tap();
+      await page.waitForFunction(() => music.error || music.playing.size);
+      assert.ok(await page.evaluate(() => music.worker && !music.error && music.playing.size === 1));
+      await page.evaluate(() => {
+        window.meter = music.context.createAnalyser();
+        music.output.connect(meter);
+      });
+      await page.waitForFunction(() => {
+        const data = new Float32Array(meter.fftSize);
+        meter.getFloatTimeDomainData(data);
+        return data.some(value => Math.abs(value) > .00001);
+      });
+      console.log('PASS offline music worker, worklet and local compressed track');
+    }
     assert.deepEqual(failures,[]);
     check.coldOfflineStart = true;
     check.cachedUrls = cached.length;

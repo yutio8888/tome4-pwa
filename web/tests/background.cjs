@@ -61,7 +61,7 @@ async function run(page, url) {
     })]);
     window.track = music.playing.get('silent.ogg');
   }, new Uint8Array(data));
-  await page.waitForFunction(() => track?.until > 1 && effects.enabled);
+  await page.waitForFunction(() => (track?.node || track?.until > 1) && effects.enabled);
   console.log('PASS streaming silent Vorbis and enabled effects');
   const committed = await page.evaluate(() => {
     window.pauseOnSave = start => {
@@ -80,17 +80,17 @@ async function run(page, url) {
     return pauseOnSave(true);
   });
   await page.waitForFunction(() => document.hidden && effects.context.state === 'suspended' &&
-    music.context.state === 'suspended' && !!track.wake);
+    music.context.state === 'suspended' && track.paused);
   const start = await page.evaluate(() => {
     window.sleeping = track.wake;
-    return {frame:MainLoop.currentFrameNumber, until:track.until, saving:saves.saving};
+    return {frame:MainLoop.currentFrameNumber, until:music.context.currentTime, saving:saves.saving};
   });
   assert.ok(start.saving, 'caught a save between Lua yields');
   await page.setViewportSize({width:1200, height:750});
   await page.waitForTimeout(1600);
   const frozen = await page.evaluate(() => ({
-    frame:MainLoop.currentFrameNumber, until:track.until, saving:saves.saving,
-    parked:track.wake === sleeping, effects:effects.active.size, saved:Number(saves.lastSave)
+    frame:MainLoop.currentFrameNumber, until:music.context.currentTime, saving:saves.saving,
+    parked:track.paused && track.wake === sleeping, effects:effects.active.size, saved:Number(saves.lastSave)
   }));
   assert.deepEqual(frozen, {...start, parked:true, effects:0, saved:committed});
   await page.evaluate(() => {
@@ -101,7 +101,7 @@ async function run(page, url) {
   await page.waitForTimeout(220);
   assert.equal(await page.evaluate(() => MainLoop.currentFrameNumber), start.frame);
   await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow', {persisted:true})));
-  await page.waitForFunction(({until, committed}) => track.until > until && effects.context.state === 'running' &&
+  await page.waitForFunction(({until, committed}) => !track.paused && music.context.currentTime > until && effects.context.state === 'running' &&
     !saves.pending && !automatic.busy && Number(saves.lastSave) > committed && canvas.width === 1200,
     {until:start.until, committed});
   console.log('PASS paused open archive, no frames or audio polling, resumed save, audio and resize');

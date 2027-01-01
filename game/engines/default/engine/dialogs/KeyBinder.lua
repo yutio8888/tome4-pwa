@@ -82,7 +82,15 @@ function _M:use(item)
 		local title = ("      Press a key (escape to cancel, backspace to remove) for: %s"):tformat(tostring(t.name))
 		local font = self.font
 		local w, h = font:size(title:removeColorCodes())
-		local d = engine.Dialog.new(title, w + 20, h + 25, nil, nil, nil, font)
+		local warning, hint
+		if not t.single_key and util.isBrowser() then
+			local zh = util.isZhHans()
+			warning = zh and "浏览器可能用 Ctrl+W 关闭标签页。" or "Ctrl+W may close the browser tab."
+			hint = zh and "绑定和使用时，可按住 1 左侧的反引号键（`）代替 Ctrl。" or "To bind or use Ctrl shortcuts, hold ` (left of 1) instead of Ctrl."
+			w = math.max(w, (font:size(warning)), (font:size(hint)))
+		end
+		local extra = hint and 2 * (h + 4) or 0
+		local d = engine.Dialog.new(title, w + 20, h + 25 + (hint and 10 or 0) + extra, nil, nil, nil, font)
 		d:keyCommands{__DEFAULT=function(sym, ctrl, shift, alt, meta, unicode)
 			-- Modifier keys are not treated
 			if not t.single_key and (sym == KeyBind._LCTRL or sym == KeyBind._RCTRL or
@@ -128,7 +136,12 @@ function _M:use(item)
 		}
 
 		d.drawDialog = function(self, s)
-			s:drawColorStringBlendedCentered(self.font, curcol == 1 and _t"Bind key" or _t"Bind alternate key", 2, 2, self.iw - 2, self.ih - 2)
+			local label = curcol == 1 and _t"Bind key" or _t"Bind alternate key"
+			s:drawColorStringBlendedCentered(self.font, label, 2, 2, self.iw - 2, self.ih - 2 - extra)
+			if hint then
+				s:drawColorStringBlendedCentered(self.font, warning, 0, self.ih - extra, self.iw, h, 255, 193, 122)
+				s:drawColorStringBlendedCentered(self.font, hint, 0, self.ih - extra + h + 4, self.iw, h)
+			end
 		end
 		game:registerDialog(d)
 	elseif curcol == 3 then

@@ -1,106 +1,87 @@
 'use strict';
 
-// Read only the requested entry from an imported local ZIP. The bundled
-// Vorbis decoder handles both Safari without Ogg and other Web Audio clients.
-class MusicTrack {
-  constructor(context, output, file, entry, hidden) {
+// Compatibility path for insecure HTTP, blocked workers and older WebKit.
+// Decode in short slices, but schedule well beyond the next busy game turn.
+class MusicTrack extends MusicStream {
+  constructor(context, output, file, entry, paused) {
+    super(file, entry, paused);
     this.context = context;
-    this.hidden = hidden;
     this.output = output;
-    this.file = file;
-    this.entry = entry;
     this.sources = new Set();
     this.until = 0;
-    this.stopped = false;
+    this.sliceStart = performance.now();
   }
 
   stop() {
-    this.stopped = true;
-    this.reader?.cancel().catch(() => {});
-    this.wake?.();
+    super.stop();
     for (const source of this.sources) source.stop();
     this.sources.clear();
   }
 
-  wait(ms) {
-    return new Promise(resolve => {
-      let timer;
-      this.wake = () => {
-        clearTimeout(timer);
-        this.wake = null;
-        resolve();
-      };
-      // Suspended tracks wake on visibility, audio state or stop only.
-      if (ms !== undefined) timer = setTimeout(this.wake, ms);
-    });
+  delay() {
+    const ahead = this.until - this.context.currentTime;
+    // ~2 MiB per 44.1 kHz stereo layer + at most one chunk.
+    if (ahead >= 6) return (ahead - 4) * 1000;
+    if (ahead > .5 && performance.now() - this.sliceStart >= 4) return 0;
+    return null;
   }
 
-  schedule(ptr) {
-    const heap = Module.HEAPU8.buffer;
-    const [rate, channels, frames] = new Uint32Array(heap, ptr, 3);
-    const buffer = this.context.createBuffer(channels, frames, rate);
-    for (let c = 0; c < channels; ++c) {
-      buffer.getChannelData(c).set(new Float32Array(heap, ptr + 12 + c * 16384 * 4, frames));
-    }
+  async wait(ms) {
+    await super.wait(ms);
+    this.sliceStart = performance.now();
+  }
+
+  schedule(rate, pcm) {
+    const buffer = this.context.createBuffer(pcm.length, pcm[0].length, rate);
+    pcm.forEach((channel, c) => buffer.getChannelData(c).set(channel));
     const source = this.context.createBufferSource();
     source.buffer = buffer;
     source.connect(this.output);
     source.onended = () => this.sources.delete(source);
-    this.until = Math.max(this.until, this.context.currentTime + .015);
+    const now = this.context.currentTime;
+    if (this.until <= now) this.until = now + .025;
     source.start(this.until);
     this.sources.add(source);
     this.until += buffer.duration;
-    return buffer.duration;
+  }
+}
+
+class ThreadedMusicTrack {
+  constructor(worker, id, context, output, file, entry, paused, onFailure) {
+    this.worker = worker;
+    this.id = id;
+    this.paused = paused;
+    this.stopped = false;
+    this.node = new AudioWorkletNode(context, 'tome-music', {
+      numberOfInputs:0, numberOfOutputs:1, outputChannelCount:[2]
+    });
+    try {
+      const {port1, port2} = new MessageChannel();
+      this.node.port.postMessage(port1, [port1]);
+      worker.postMessage({type:'start', id, paused, file, entry, rate:context.sampleRate, port:port2}, [port2]);
+      this.node.connect(output);
+      this.node.onprocessorerror = onFailure;
+    } catch (error) {
+      // A browser may expose both APIs but reject a transferred port.
+      // This node isn't in the scene yet, so fallback cannot stop it.
+      this.node.port.postMessage(null);
+      this.node.disconnect();
+      throw error;
+    }
   }
 
-  async play() {
-    const {start, packed, length, method} = this.entry;
-    while (!this.stopped) {
-      let stream = this.file.slice(start, start + packed).stream();
-      if (method === 8) stream = stream.pipeThrough(new DecompressionStream('deflate-raw'));
-      const reader = this.reader = stream.getReader();
-      const ptr = Module._te4_music_open();
-      try {
-        if (!ptr) throw new Error('音乐解码器启动失败');
-        let bytes, pos = 0, received = 0, duration = 0;
-        while (!this.stopped) {
-          if (this.hidden || this.context.state !== 'running') {
-            await this.wait();
-            continue;
-          }
-          const ahead = this.until - this.context.currentTime;
-          if (ahead > 1.2) {
-            await this.wait((ahead - .7) * 1000);
-            continue;
-          }
-          const result = Module._te4_music_pull(ptr);
-          if (result === 1) {
-            duration += this.schedule(ptr);
-          } else if (result === 0) {
-            if (!bytes || pos === bytes.length) {
-              const part = await reader.read();
-              if (this.stopped) return;
-              if (part.done || (received += part.value.length) > length) throw new Error('曲目数据不完整');
-              bytes = part.value;
-              pos = 0;
-              if (this.hidden || this.context.state !== 'running') continue;
-            }
-            const chunk = bytes.subarray(pos, pos + 32768);
-            if (!Module.ccall('te4_music_feed', 'number', ['number','array','number'],
-              [ptr, chunk, chunk.length])) throw new Error('无法读取曲目');
-            pos += chunk.length;
-          } else if (result === -1 && duration >= .1) {
-            break;
-          } else {
-            throw new Error('无法解码这首 Ogg Vorbis 曲目');
-          }
-        }
-      } finally {
-        if (ptr) Module._te4_music_close(ptr);
-        this.reader = null;
-        await reader.cancel().catch(() => {});
-      }
-    }
+  pause(paused) {
+    if (this.paused === paused) return;
+    this.paused = paused;
+    this.worker.postMessage({type:'pause', id:this.id, paused});
+  }
+
+  stop() {
+    this.stopped = true;
+    this.node.onprocessorerror = null;
+    this.node.port.postMessage(null);
+    this.node.disconnect();
+    this.worker.postMessage({type:'stop', id:this.id});
   }
 }
 
@@ -114,6 +95,61 @@ class LocalMusic {
     this.playing = new Map();
     this.enabled = false;
     this.error = '';
+    this.serial = 0;
+  }
+
+  async prepare(context) {
+    if (!context.audioWorklet || !globalThis.AudioWorkletNode || !globalThis.Worker) return;
+    const script = name => Module.musicScript ? Module.musicScript(name) : name + '.js';
+    let worker, timer;
+    try {
+      worker = new Worker(script('music-worker'), {name:'ToME music'});
+      const ready = new Promise((resolve, reject) => {
+        worker.onmessage = ({data}) => { if (data.type === 'ready') resolve(); };
+        worker.onerror = event => { event.preventDefault(); reject(Error(event.message)); };
+      });
+      const timeout = new Promise((_, reject) => {
+        timer = setTimeout(() => reject(Error('Music worker timed out')), 10000);
+      });
+      await Promise.race([
+        Promise.all([ready, context.audioWorklet.addModule(script('music-worklet'))]), timeout
+      ]);
+      if (context !== this.context) return;
+      worker.onmessage = ({data}) => {
+        for (const [name, track] of this.playing) {
+          if (track.id === data.id) this.failed(name, track, Error(data.reason));
+        }
+      };
+      worker.onerror = event => {
+        event.preventDefault();
+        this.fallback(worker, Error(event.message));
+      };
+      this.worker = worker;
+    } catch (error) {
+      console.warn('Using buffered music playback', error);
+    } finally {
+      clearTimeout(timer);
+      if (worker !== this.worker) worker?.terminate();
+    }
+  }
+
+  fallback(worker, error) {
+    if (this.worker !== worker) return;
+    console.warn('Switching to buffered music playback', error);
+    for (const track of this.playing.values()) track.stop();
+    this.playing.clear();
+    worker.terminate();
+    this.worker = null;
+    this.update();
+  }
+
+  failed(name, track, error) {
+    if (track.stopped) return;
+    track.stop();
+    this.playing.delete(name);
+    console.warn('Music unavailable', name, error);
+    this.error = '音乐播放失败，请检查本地音乐包';
+    this.change();
   }
 
   select(names) {
@@ -132,37 +168,51 @@ class LocalMusic {
         this.playing.delete(name);
       }
     }
-    if (this.enabled) for (const name of this.wanted) {
+    if (this.enabled && !this.starting) for (const name of this.wanted) {
       if (this.playing.has(name) || this.playing.size >= 4) continue;
-      const track = new MusicTrack(this.context, this.output, this.archive.file, this.archive.tracks.get(name), this.hidden);
-      this.playing.set(name, track);
-      track.play().catch(error => {
-        if (track.stopped) return;
-        track.stop();
-        this.playing.delete(name);
-        console.warn('Music unavailable', name, error);
-        this.error = '音乐播放失败，请检查本地音乐包';
-        this.change();
-      });
+      const entry = this.archive.tracks.get(name);
+      const file = this.archive.file.slice(entry.start, entry.start + entry.packed);
+      const paused = this.hidden || this.context.state !== 'running';
+      const worker = this.worker;
+      if (worker) {
+        try {
+          const track = new ThreadedMusicTrack(worker, ++this.serial, this.context, this.output,
+            file, entry, paused, error => this.fallback(worker, error));
+          this.playing.set(name, track);
+        } catch (error) {
+          return this.fallback(worker, error);
+        }
+      } else {
+        const track = new MusicTrack(this.context, this.output, file, entry, paused);
+        this.playing.set(name, track);
+        track.play(Module).catch(error => this.failed(name, track, error));
+      }
     }
     this.change();
+  }
+
+  syncPlayback() {
+    const paused = this.hidden || this.context.state !== 'running';
+    for (const track of this.playing.values()) track.pause(paused);
   }
 
   async enable() {
     if (!this.archive) return;
     if (!this.context) {
-      this.context = new AudioContext({latencyHint:'playback'});
-      this.context.onstatechange = () => {
-        for (const track of this.playing.values()) track.wake?.();
-      };
-      this.output = this.context.createGain();
+      const context = this.context = new AudioContext({latencyHint:'playback'});
+      context.onstatechange = () => this.syncPlayback();
+      this.output = context.createGain();
       this.output.gain.value = .25;
-      this.output.connect(this.context.destination);
+      this.output.connect(context.destination);
+      this.starting = this.prepare(context);
     }
     this.enabled = true;
     this.error = '';
     this.change();
-    await this.context.resume();
+    const context = this.context;
+    await Promise.all([context.resume(), this.starting]);
+    if (context !== this.context) return;
+    this.starting = null;
     if (this.enabled) this.update();
   }
 
@@ -177,17 +227,19 @@ class LocalMusic {
     const changed = this.hidden !== hidden;
     this.hidden = hidden;
     if (!this.context) return;
-    if (changed) for (const track of this.playing.values()) {
-      track.hidden = hidden;
-      track.wake?.();
-    }
+    if (changed) this.syncPlayback();
     if (!this.enabled || hidden) this.context.suspend().catch(() => {});
     else if (changed || this.context.state !== 'running') this.context.resume().catch(() => {});
   }
 
   close() {
     this.disable();
-    this.context?.close().catch(() => {});
+    this.worker?.terminate();
+    this.worker = null;
+    if (this.context) {
+      this.context.onstatechange = null;
+      this.context.close().catch(() => {});
+    }
     this.context = this.archive = null;
   }
 }

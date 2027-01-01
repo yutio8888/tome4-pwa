@@ -304,6 +304,84 @@ canvas.addEventListener('pointerdown', event => {
   ime.style.top = Math.max(0, Math.min(event.clientY - rect.top + 18, rect.height - 38)) + 'px';
 });
 canvas.addEventListener('pointerup', focusGame);
+// A tap can open the text editor before Chromium synthesizes mousedown.
+// Keep that compatibility event from moving focus back to the canvas.
+if (touch) canvas.addEventListener('mousedown', event => {
+  if (field) event.preventDefault();
+});
+
+// Firefox and other browsers may consume Ctrl+W, Ctrl+Tab, etc. before
+// dispatching the second key. A physical Backquote chord puts Ctrl into
+// SDL's modifier state without pressing a browser accelerator. Delay the
+// prefix until another key so tapping Backquote still sends a normal key.
+if (desktop) {
+  let prefix = null, virtual = false;
+  const physical = new Set();
+  function control(type, code = 'ControlRight') {
+    canvas.dispatchEvent(new KeyboardEvent(type, {
+      key:'Control', code, location:code === 'ControlRight' ? 2 : 1,
+      ctrlKey:type === 'keydown', bubbles:true, cancelable:true
+    }));
+  }
+  function release(tap) {
+    const held = prefix;
+    prefix = null;
+    if (virtual) {
+      virtual = false;
+      if (!physical.has('ControlRight')) control('keyup');
+    } else if (tap && held) {
+      for (const type of ['keydown', 'keyup'])
+        canvas.dispatchEvent(new KeyboardEvent(type, held));
+    }
+  }
+  canvas.addEventListener('keydown', event => {
+    if (!event.isTrusted || !running || field || event.isComposing || event.keyCode === 229) return;
+    if (event.key === 'Control') {
+      physical.add(event.code);
+      return;
+    }
+    if (event.code === 'Backquote' && (prefix || (!event.ctrlKey && !event.shiftKey &&
+        !event.altKey && !event.metaKey && event.key !== 'Dead'))) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      if (!event.repeat) prefix = event;
+      return;
+    }
+    if (!prefix || event.ctrlKey || event.metaKey || event.key === 'Shift' || event.key === 'Alt') return;
+    event.preventDefault();
+    if (!virtual) {
+      virtual = true;
+      control('keydown');
+    }
+  }, true);
+  canvas.addEventListener('keyup', event => {
+    if (!prefix || event.code !== 'Backquote' || !event.isTrusted) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    release(true);
+  }, true);
+  document.addEventListener('keyup', event => {
+    if (event.key === 'Control') physical.delete(event.code);
+  }, true);
+  function clear() {
+    release(false);
+    for (const code of physical) control('keyup', code);
+    physical.clear();
+  }
+  canvas.addEventListener('blur', clear);
+  window.addEventListener('blur', clear);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) clear(); });
+  // If the browser takes a real Ctrl chord, ask before losing the game.
+  // This is a last resort only; ordinary navigation has no extra prompt.
+  window.addEventListener('beforeunload', event => {
+    if (physical.size && !ended) {
+      clear();
+      event.preventDefault();
+      event.returnValue = true;
+    }
+  });
+}
+
 canvas.oncontextmenu = event => event.preventDefault();
 canvas.addEventListener('keydown', event => {
   if ((event.ctrlKey || event.metaKey) && event.code === 'KeyS') {

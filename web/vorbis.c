@@ -5,6 +5,7 @@
 #include <string.h>
 #include <vorbis/vorbisfile.h>
 
+#ifndef TE4_MUSIC_ONLY
 /* effects.js copies each contiguous channel to Web Audio and frees this
  * block immediately. All pointers stay inside the synchronous call. */
 typedef struct {
@@ -58,13 +59,15 @@ done:
     return out;
 }
 
+#endif
+
 /* Optional, user-provided background music. Consume a ZIP entry as a stream:
  * neither the complete track nor its decoded PCM needs to fit in memory.
  * A pull returns 0 for more input, 1 for a PCM chunk, -1 for a clean end
  * of stream and -2 for an invalid or unsupported bitstream. */
 enum { MUSIC_FRAMES = 16384 };
 typedef struct {
-    /* Shared with music.js while copying the current chunk into Web Audio. */
+    /* Shared with music-stream.js while copying the current PCM chunk. */
     uint32_t rate, channels, frames;
     float samples[2][MUSIC_FRAMES];
     ogg_sync_state sync;

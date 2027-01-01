@@ -27,7 +27,7 @@ esac
 python3 -B web/pack.py --site "$site"
 cp web/manifest.webmanifest web/install.js "$site/"
 cp web/style.css web/app.js web/display.js web/storage.js web/characters.js web/recovery.js web/addons.js web/addon-manager.js \
-    web/effects.js web/music.js web/asset-cache.js web/offline.js "$site/"
+    web/effects.js web/music-stream.js web/music.js web/music-worklet.js web/asset-cache.js web/offline.js "$site/"
 cp web/index.html "$site/"
 cp COPYING "$site/COPYING.txt"
 cp web/XIPH-LICENSE.txt "$site/"

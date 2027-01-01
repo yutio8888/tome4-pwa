@@ -23,6 +23,11 @@
       .catch(error => Module.onAbort(error.message));
   };
 
+  // A file: page has an opaque origin in Chromium. Its worklet can load
+  // an inline data URL, but importing a blob:null module fails CORS.
+  Module.musicScript = name => 'data:text/javascript;base64,' +
+    document.getElementById('game-' + name).textContent;
+
   Module.embeddedPack = () => {
     const manifest = JSON.parse(take('game-manifest'));
     const data = take('game-pack');

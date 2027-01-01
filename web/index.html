@@ -162,6 +162,7 @@
       <div><dt>快捷工具</dt><dd><kbd>Ctrl</kbd> + <kbd>,</kbd></dd></div>
       <div><dt>保存游戏</dt><dd><kbd>Ctrl</kbd> + <kbd>S</kbd></dd></div>
     </dl>
+    <p class="keyboard-guide">浏览器可能用 <kbd>Ctrl</kbd> + <kbd>W</kbd> 关闭标签页。绑定和使用组合键时，按住数字 1 左侧的 <kbd>&#96;</kbd> 键代替 <kbd>Ctrl</kbd>，再按目标键。</p>
     <div class="touch-guide">
       <p>建议横屏游玩。种族、职业、战役和难度默认解锁，首次游玩推荐科纳克人和狂战士。点击姓名栏输入，或选择“随机姓名”。</p>
       <dl>
@@ -241,7 +242,7 @@
       <p><b>tome.team</b> 或 <b>tome-1.7.6.team</b> 提供游戏音效。重启后点「网页设置 → 音效」开启，缺少的声音自动用合成音效补齐。</p>
       <p><b>tome-music.team</b> 只提供背景音乐。重启后点「网页设置 → 背景音乐」开启。</p>
       <p><b>tome-gfx.team</b> 启用原版贴图，停用后恢复 Open Art。</p>
-      <p>如需原版按钮音效，可再从 <b>game/engines</b> 选择 <b>te4.teae</b> 或 <b>te4-1.7.6.teae</b>。</p>
+      <p>网页不播放通用按钮音。无需为音效导入引擎包。</p>
       <p>只保存在当前浏览器，角色备份不含扩展。请保留原文件，大包需额外空间和内存。</p>
       <p id="addon-note">更改在重启后生效。已有角色需要保留存档依赖的插件和 DLC。</p>
       <button id="addon-disable" hidden>全部停用</button>
@@ -339,6 +340,7 @@
   <script src="addons.js"></script>
   <script src="addon-manager.js"></script>
   <script src="effects.js"></script>
+  <script src="music-stream.js"></script>
   <script src="music.js"></script>
   <script src="asset-cache.js"></script>
   <script src="offline.js"></script>

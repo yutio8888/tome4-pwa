@@ -10,6 +10,7 @@
 #include "renderer/compat/legacy_texture_draw.h"
 #include "luasocket/except.h"
 #include <emscripten/emscripten.h>
+#include <emscripten/html5.h>
 #include <SDL3/SDL.h>
 
 /* Profile code imports the LuaSocket helpers even when playing offline.
@@ -172,6 +173,11 @@ static int set_scene(lua_State *L)
     static int waiting;
     int next = lua_toboolean(L, 1) ? 0 : lua_toboolean(L, 2) ? 2 : 1;
     int in_menu = lua_toboolean(L, 3);
+    /* SDL installs a beforeunload handler when it creates the window.
+     * It sends TERMINATING even when the user cancels navigation. By the
+     * first scene the window exists; leave confirmation to the page and
+     * only exit the game on its own quit action. */
+    if (scene < 0) emscripten_set_beforeunload_callback(NULL, NULL);
     if (scene != next || tools_in_menu != in_menu) {
         scene = next;
         tools_in_menu = in_menu;

@@ -60,11 +60,8 @@ class GameEffects {
       this.output.connect(this.context.destination);
     }
     this.enabled = true;
-    const id = ++this.generation;
+    this.generation++;
     await this.context.resume();
-    if (id !== this.generation) return;
-    if (!await this.play('actions/coins') && id === this.generation)
-      throw new Error('无法播放游戏音效');
   }
 
   silence() {
@@ -213,6 +210,9 @@ class GameEffects {
   }
 
   async play(name, pitch = 1, volume = 1, x = 0, y = 0, min = 0, max = 0, channel = '') {
+    // Ignore the generic UI click before touching either the local or
+    // synthesized sample cache. Inventory and world actions still play.
+    if (name === 'ui/subtle_button_sound') return false;
     const ctx = this.context;
     if (!this.enabled || document.hidden || ctx.state !== 'running' || this.pending + this.active.size >= 12)
       return false;
@@ -232,7 +232,7 @@ class GameEffects {
       source.buffer = sample;
       source.playbackRate.value = Math.max(0.25, Math.min(4, pitch));
       const gain = ctx.createGain();
-      // Per-event gains keep UI sounds audible without boosting the wind.
+      // Keep action cues audible without boosting the wind.
       const level = GameEffects.levels[cue] ?? 1;
       gain.gain.value = level * Math.max(0, Math.min(2, volume)) / (1 + Math.hypot(x, y) / 9);
       source.connect(gain);
