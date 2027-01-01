@@ -1368,7 +1368,43 @@ function _M:changeLevelFailure(lev, zone, params, level, old_zone, old_level)
 	new_level = false
 end
 
+-- Older saves can contain both the original terrain function and several
+-- pending copies of its encounter. Use the just-added entry as the reference.
+local function checkPointZeroRift(self, rift)
+	local pending = self.on_level_load_fcts and self.on_level_load_fcts["town-point-zero-1"]
+	local before = pending and #pending
+	if rift:change_level_check(self.player) then return true end
+	if not before or before == 0 or #pending ~= before + 1 or not debug or not debug.getinfo then return end
+
+	-- LuaJIT deterministic dumps retain source and line information. Never
+	-- merge callbacks carrying data, captured state or a different body.
+	local function encounter(entry)
+		if entry.data ~= nil or type(entry.fct) ~= "function" then return end
+		local info = debug.getinfo(entry.fct, "Su")
+		if not info or info.source ~= "@/data/zones/unhallowed-morass/grids.lua" or info.nups ~= 0 then return end
+		local ok, code = pcall(string.dump, entry.fct, "d")
+		if ok then return code end
+	end
+	local reference = encounter(pending[#pending])
+	if not reference then return end
+	local seen, keep = false, 0
+	for i = 1, #pending do
+		local same = encounter(pending[i]) == reference
+		if not same or not seen then
+			keep = keep + 1
+			pending[keep] = pending[i]
+		end
+		if same then seen = true end
+	end
+	for i = #pending, keep + 1, -1 do pending[i] = nil end
+end
+
 function _M:changeLevelReal(lev, zone, params)
+	if params.point_zero_rift then
+		local rift = params.point_zero_rift
+		params.point_zero_rift = nil
+		if checkPointZeroRift(self, rift) then return end
+	end
 	-- Unlock first!
 	if not params.temporary_zone_shift_back and self.zone and self.zone.temp_shift_zone and zone and zone ~= self.zone.short_name then
 		self:changeLevelReal(1, "useless", {temporary_zone_shift_back=true})
@@ -3060,8 +3096,19 @@ do return end
 					self.log("You cannot go into the wilds with the following effects: %s", table.concat(stop, ", "))
 				else
 					-- Do not unpause, the player is allowed first move on next level
-					if e.change_level_check and e:change_level_check(self.player) then return end
-					self:changeLevel((e.change_zone or e.change_level_abs) and e.change_level or self.level.level + e.change_level, e.change_zone, {keep_old_lev=e.keep_old_lev, force_down=e.force_down, auto_zone_stair=e.change_zone_auto_stairs, auto_level_stair=e.change_level_auto_stairs, temporary_zone_shift_back=e.change_level_shift_back})
+					-- Defer the Morass encounter until the level checks and any
+					-- transmutation dialog have passed, even for saved terrain.
+					local rift
+					if e.change_level_check and e.define_as == "RIFT_HOME" and self.zone.short_name == "unhallowed-morass"
+						and e.change_zone == "town-point-zero" and e.change_level == 1 then
+						rift = e
+					elseif e.change_level_check and e:change_level_check(self.player) then return end
+					local lev = (e.change_zone or e.change_level_abs) and e.change_level or self.level.level + e.change_level
+					self:changeLevel(lev, e.change_zone, {
+						keep_old_lev=e.keep_old_lev, force_down=e.force_down, auto_zone_stair=e.change_zone_auto_stairs,
+						auto_level_stair=e.change_level_auto_stairs, temporary_zone_shift_back=e.change_level_shift_back,
+						point_zero_rift=rift,
+					})
 				end
 			else
 				self.log("There is no way out of this level here.")
