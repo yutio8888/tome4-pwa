@@ -39,13 +39,31 @@ test('music resampling preserves channel order, endpoints and phase across chunk
   }
 });
 
+test('decoder reserves four seconds at common output rates and caps high-rate PCM', () => {
+  for (const [rate, frames] of [[44100,176400], [48000,192000], [96000,384000], [192000,384000]]) {
+    const stream = workerStream(rate, () => {});
+    stream.queued = frames - 1;
+    assert.equal(stream.delay(), null);
+    stream.queued++;
+    assert.equal(stream.delay(), undefined);
+  }
+});
+
 test('a full music queue parks until consumed, a paused queue until resumed', async () => {
   const stream = workerStream(44100, () => {});
-  for (let i = 0; i < 3; i++) stream.schedule(44100, [new Float32Array(16384)]);
+  const chunk = new Float32Array(16384);
+  for (let i = 0; i < Math.ceil(4 * 44100 / chunk.length); i++) {
+    assert.equal(stream.delay(), null);
+    stream.schedule(44100, [chunk]);
+  }
   assert.equal(stream.delay(), undefined);
   const full = stream.wait(stream.delay());
-  stream.port.onmessage({data:16384});
+  const parked = stream.wake;
+  stream.port.onmessage({data:chunk.length});
+  assert.equal(stream.wake, parked, 'do not wake the decoder for every packet');
+  stream.port.onmessage({data:chunk.length});
   await full;
+  assert.ok(stream.queued >= 3 * 44100, 'refill with time to spare for a delayed read');
   assert.equal(stream.delay(), null);
   stream.pause(true);
   const paused = stream.wait();

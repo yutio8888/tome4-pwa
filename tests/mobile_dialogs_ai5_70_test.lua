@@ -805,6 +805,31 @@ do
 	check(lp.w <= 320 and lp.h <= 240, ("P1-6: LorePopup clamped to 320x240 (got %dx%d)"):format(lp.w, lp.h))
 	check(lp.b_close ~= nil and lp.c_text.scrollbar ~= nil, "P1-6: LorePopup mobile adds Close button & scrollbar")
 
+	check(lp.c_text.color.r == 0x3a and lp.c_text.color.g == 0x35 and lp.c_text.color.b == 0x33,
+		"LorePopup keeps dark ink on the original light parchment")
+	-- Exercise the shipped skin without replacing other mock frame definitions.
+	local skins = {}
+	setfenv(assert(loadfile("game/engines/default/data/gfx/ui/definitions/default.lua")), skins)()
+	local palette = assert(skins.parchment.lore_palette)
+	Base.ui_conf.parchment.lore_palette = palette
+	local note = {name="Scrap", lore="Before #FIREBRICK#pain#LAST# after"}
+	local dark = LorePopup.new(note, 240)
+	check(dark.c_text.color == palette.text and dark.c_text.color.r > 200 and dark.c_text.color.g > 200,
+		"LorePopup uses light text on the dark Web parchment")
+	check(dark.title:find(palette.title.."Scrap", 1, true) and
+		dark.c_text.text:find(palette.firebrick.."pain#LAST# after", 1, true) and note.lore:find("#FIREBRICK#"),
+		"LorePopup keeps translated title, emphasis reset and source lore intact")
+	note.text_color = {r=255, g=255, b=255}
+	local custom = LorePopup.new(note, 240)
+	check(custom.c_text.color == note.text_color and custom.c_text.text:find("#FIREBRICK#"),
+		"LorePopup respects explicit text colours")
+	note.special_ui = "tombstone"
+	Base.ui_conf.tombstone = makeSkinConf()
+	local stone = LorePopup.new(note, 240)
+	check(stone.c_text.color == note.text_color and stone.title:find("#0080FF#Scrap", 1, true),
+		"LorePopup leaves other skins alone")
+	Base.ui_conf.tombstone, Base.ui_conf.parchment.lore_palette = nil, nil
+
 	local lore_actor = {
 		lore_defs = { lore_obj }, additional_lore_nb = 0, lore_known = { [1] = true },
 		getLore = function() return lore_obj end,

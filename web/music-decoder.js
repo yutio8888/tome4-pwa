@@ -7,11 +7,16 @@ class WorkerMusicStream extends MusicStream {
     this.port = port;
     this.rate = rate;
     this.queued = 0;
+    // Play the first packet immediately, then keep four seconds in reserve
+    // for delayed file reads or worker scheduling. Bound high-rate devices
+    // to ~3 MiB of stereo PCM per layer plus the last decoder packet.
+    this.capacity = Math.min(rate * 4, 384000);
     this.phase = 0;
     this.last = [];
     port.onmessage = ({data}) => {
       this.queued -= data;
-      if (!this.paused) this.wake?.();
+      // Refill in batches rather than waking for every consumed packet.
+      if (!this.paused && this.queued <= this.capacity * 7 / 8) this.wake?.();
     };
   }
 
@@ -21,8 +26,7 @@ class WorkerMusicStream extends MusicStream {
   }
 
   delay() {
-    // At most one second of audio plus the current Vorbis chunk.
-    return this.queued >= this.rate ? undefined : null;
+    return this.queued >= this.capacity ? undefined : null;
   }
 
   schedule(rate, pcm) {

@@ -106,13 +106,29 @@ module.exports = async function testMusic({page, url, desktop, errors, log, prom
       return level.elapsed;
     }, seconds);
     await page.waitForFunction(end => level.elapsed > end, start + seconds);
+    if (!fallback) {
+      // A busy game thread alone does not exercise starvation in the separate
+      // decoder. Hold back new PCM while the audio device continues to play.
+      const at = await page.evaluate(() => {
+        window.delayed = [...music.playing.values()][0];
+        delayed.pause(true);
+        return level.elapsed;
+      });
+      try {
+        await page.waitForFunction(t => level.elapsed >= t + 1.9, at);
+      } finally {
+        await page.evaluate(() => { delayed.pause(false); delete window.delayed; });
+      }
+      await page.waitForFunction(t => level.elapsed >= t + 2.6, at);
+    }
     const gap = await page.evaluate(() => {
       music.output.disconnect(meter);
       meter.disconnect();
       return level.gap;
     });
     assert.ok(gap < .01, 'music dropped out for ' + gap + 's');
-    console.log('PASS music during', seconds, 's stall, longest silence', gap);
+    console.log('PASS music during', seconds, 's game stall' +
+      (fallback ? '' : ' and 1.9 s decoder delay') + ', longest silence', gap);
   }
   await page.evaluate(() => {
     window.oldTrack = music.playing.get('The saga begins.ogg');

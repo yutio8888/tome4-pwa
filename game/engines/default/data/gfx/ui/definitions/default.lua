@@ -66,6 +66,12 @@ simple = {
 }
 
 parchment = {
+	-- The procedural Web frame is dark ink, including with imported map tiles.
+	lore_palette = {
+		text = {r=0xf2, g=0xe6, b=0xce},
+		title = "#85CEFF#",
+		firebrick = "#FF9683#",
+	},
 	frame_shadow = {x = 10, y = 10, a = 0.5},
 	frame_ox1 = -16,
 	frame_ox2 = 16,

@@ -30,11 +30,15 @@ module(..., package.seeall, class.inherit(Dialog))
 function _M:init(l, w, force_height, after_learn_cb, display_entity)
 	self.after_learn_cb = after_learn_cb
 	self.title_shadow = false
-	self.color = l.text_color or {r=0x3a, g=0x35, b=0x33}
-
 	self.ui = l.special_ui or "parchment"
+	local skin = self.ui_conf[self.ui]
+	local palette = skin and skin.lore_palette
+	self.color = l.text_color or (palette and palette.text) or {r=0x3a, g=0x35, b=0x33}
 
-	Dialog.init(self, ("Lore found: #0080FF#%s"):tformat(l.name), 1, 1)
+	-- Keep the translation key and any colours supplied by the lore itself.
+	local title = ("Lore found: #0080FF#%s"):tformat(l.name)
+	if palette and palette.title then title = title:gsub("#0080FF#", palette.title, 1) end
+	Dialog.init(self, title, 1, 1)
 
 	local mobile = (util and util.isMobileUI and util.isMobileUI()) or false
 	local max_iw, max_ih, btn_h
@@ -56,6 +60,9 @@ function _M:init(l, w, force_height, after_learn_cb, display_entity)
 	end
 
 	local text = util.getval(l.lore, true).."\n"
+	if palette and palette.firebrick and not l.text_color then
+		text = text:gsub("#FIREBRICK#", palette.firebrick)
+	end
 	local list = text:splitLines(math.max(40, w - 10), self.font)
 
 	if l.bloodstains then
