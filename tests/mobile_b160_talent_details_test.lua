@@ -271,6 +271,42 @@ zone:touchScroll(-10000)
 assert(zone.scroll == zone.scrollbar.max)
 zone:touchScroll(10000)
 assert(zone.scroll == 0)
+
+-- Web touch only: fit short talent details, reserve whole lines for long ones,
+-- and leave the ordinary stat/status tooltip and native dialog size alone.
+do
+	local isBrowser = util.isBrowser
+	local native = enemy._mobile_tooltip_dialog
+	enemy:showMobileTooltip("Stat")
+	assert(enemy._mobile_tooltip_dialog.w == native.w and enemy._mobile_tooltip_dialog.h == native.h)
+	util.isBrowser = function() return true end
+	enemy:showMobileTooltip("Stat")
+	assert(enemy._mobile_tooltip_dialog.w == native.w and enemy._mobile_tooltip_dialog.h == native.h)
+	for _, screen in ipairs{{320,240,1,125}, {640,360,1,100}, {1266,616,1.43,100}, {2400,1080,1.71,150}} do
+		h.resize(unpack(screen))
+		tip(enemy, long.id, "末行。")
+		local d = enemy._mobile_tooltip_dialog
+		local z = d.uis[1].ui
+		assert(d.w <= game.w - 32 and d.h < game.h and d.h > game.h * 0.65)
+		assert(d.display_x >= 0 and d.display_y >= 0 and d.display_x + d.w <= game.w and d.display_y + d.h <= game.h)
+		assert(z.h == z.dest_area.h and z.h == z.scrollbar.h and z.h % z.font_h == 0)
+		assert(z.scrollbar.max > 0 and z.h + z.scrollbar.max == z.max_display)
+		z:touchScroll(-10000)
+		assert(z.scroll == z.scrollbar.max)
+		z:touchScroll(10000)
+		assert(z.scroll == 0)
+		tip(enemy, cleave, "120% 武器伤害")
+		local short = enemy._mobile_tooltip_dialog
+		local body = short.uis[1].ui
+		assert(short.w == d.w and short.h <= d.h)
+		if game.w >= 640 then
+			assert(short.w > util.dp(340) and short.h < d.h)
+			assert(body.scrollbar.max == 0 and body.h == body.max_display)
+		end
+	end
+	h.resize(2000, 901, 1, 100)
+	util.isBrowser = isBrowser
+end
 config.settings.locale = "en_US"
 I18N:setLocale("en_US")
 tip(enemy, cleave, "cleave all creatures adjacent to you for 120% weapon damage.")

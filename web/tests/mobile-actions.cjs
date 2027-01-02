@@ -31,6 +31,36 @@ module.exports = async function mobileActions({page, tap, log, lines, snap, tool
   assert.equal(count(aim), 0);
   await tap(724,30);
   await onMap();
+  // Select the option and open its picker using actual touch events.
+  // The final partial view ends at slot 84 in both layouts.
+  for (const [preset, row, size, navY, cells] of [
+    ['compact', 278, 30, 135, [[856,344], [724,180], [821,311]]],
+    ['dense',   329, 36, 168, [[857,347], [721,211], [857,238]]],
+  ]) {
+    await tap(852,30);
+    await tap(392,231);
+    await tap(225,201);
+    await tap(225,201);
+    await tap(386,row);
+    await tap(735,382);
+    await onMap();
+    await snap('grid-' + preset);
+    for (const [index, cell] of cells.entries()) {
+      if (index) await tap(844,navY);
+      const expected = [size, size + 1, 84][index];
+      const from = lines.length;
+      await tap(...cell);
+      await targeting();
+      const hits = lines.slice(from).filter(line => line.includes('QA hook hotbar'));
+      assert.deepEqual(hits.map(line => line.trim().split(/\s+/).slice(-3)),
+        [[preset, String(size), String(expected)]]);
+      await tap(724,30);
+      await onMap();
+    }
+    await tap(736,navY);
+    await tap(736,navY);
+  }
+  console.log('PASS 30/36-slot touch grids, boundary activation and last partial view');
   for (let i = 1; i <= 2; i++) {
     await auto();
     await targeting();

@@ -179,10 +179,28 @@ newTalent{
 		if self.player then -- prompt the player to pick a new element
 			local state = {}
 			local Chat = require("engine.Chat")
-			local chat = Chat.new("command-staff", staff, self, {version=staff, state=state, co=util.talentCoroutine()})
+			local chat = Chat.new("command-staff", staff, self, {version=staff, state=state})
 			local d = chat:invoke()
+
+			-- Chat replaces each page without unloading it. Move this talent's
+			-- sole unload callback to the successor and reject stale input.
+			local current = d
+			local function follow(page)
+				local use = page.use
+				page.use = function(dialog, ...)
+					if current ~= dialog or not game:hasDialog(dialog) then return end
+					current = nil
+					use(dialog, ...)
+					current = dialog.next_dialog
+					if current then
+						current.unload, dialog.unload = dialog.unload, nil
+						follow(current)
+					end
+				end
+			end
+			follow(d)
 			self:talentDialog(d)
-			return true
+			return state.committed
 		else -- NPC picks a new element
 			local element, aspect = staff:getStaffPreferredElement(self)
 			if not element or (staff.combat.element or staff.combat.damtype) == element then return end

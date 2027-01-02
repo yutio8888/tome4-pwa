@@ -8319,7 +8319,8 @@ function _M:doDrop(inven, item, on_done, nb)
 		return
 	end
 	if nb == nil or nb >= self:getInven(inven)[item]:getNumber() then
-		self:dropFloor(inven, item, true, true)
+		-- An on_drop veto leaves the item in place and completes no action.
+		if self:dropFloor(inven, item, true, true) == false then return end
 	else
 		local stack = self:removeObject(inven, item, nb)
 		game.logSeen(self, "%s drops on the floor: %s.", self:getName():capitalize(), stack:getName{do_color=true, do_count=true})

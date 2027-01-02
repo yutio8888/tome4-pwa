@@ -902,7 +902,7 @@ do
 	f:close()
 	assert(not src:find("_af_preview_cache", 1, true), "redundant outer _af_preview_cache must be removed")
 
-	local s = assert(src:find("local function finishMobileZoneChain", 1, true))
+	local s = assert(src:find("local function statusDetailWidth", 1, true))
 	local e = assert(src:find("\nfunction _M:handleEffect(", s, true))
 	local chunk = assert(loadstring(src:sub(s, e - 1), "Mobile_temp_eff_zone_test"))
 	local zone_store = {}
@@ -917,7 +917,9 @@ do
 	setfenv(chunk, env)
 	chunk()
 
-	local player = { dead = false, tmp = { EFF_A = { dur = 3 }, EFF_B = { dur = 5 } }, hasEffect = function(self, id) return self.tmp[id] ~= nil end }
+	local def = {status = "beneficial"}
+	local player = { dead = false, tmp = { EFF_A = { dur = 3 }, EFF_B = { dur = 5 } },
+		tempeffect_def = { EFF_A = def }, hasEffect = function(self, id) return self.tmp[id] ~= nil end }
 	env.game.player = player
 	local uiset = setmetatable({
 		_formatTempEffectDetail = function(_, _, eid) return eid, eid, eid end,
@@ -932,7 +934,7 @@ do
 		end,
 	}
 	zone_store["tbuffEFF_A"] = zone
-	uiset:_attachMobileTempEffectZone(player, "EFF_A", {}, player.tmp.EFF_A, true)
+	uiset:_attachMobileTempEffectZone(player, "EFF_A", def, player.tmp.EFF_A, true)
 
 	-- Layer 1 addon wraps Mobile's handler M, Mobile re-attaches, Layer 2 addon wraps M, Mobile re-attaches
 	local mobile_wrapped = zone.fct
@@ -940,12 +942,12 @@ do
 		fct_order[#fct_order + 1] = "addonA"
 		return mobile_wrapped(...)
 	end
-	uiset:_attachMobileTempEffectZone(player, "EFF_A", {}, player.tmp.EFF_A, true)
+	uiset:_attachMobileTempEffectZone(player, "EFF_A", def, player.tmp.EFF_A, true)
 	zone.fct = function(...)
 		fct_order[#fct_order + 1] = "addonB"
 		return mobile_wrapped(...)
 	end
-	uiset:_attachMobileTempEffectZone(player, "EFF_A", {}, player.tmp.EFF_A, true)
+	uiset:_attachMobileTempEffectZone(player, "EFF_A", def, player.tmp.EFF_A, true)
 
 	local a1, a2, a3, a4 = zone.fct("none", 1, 2, nil, nil, 1, 2, "move")
 	assert(table.concat(fct_order, ">") == "addonB>addonA>base",
@@ -964,18 +966,18 @@ do
 		if should_throw then error("boom_press") end
 		return "p1", "p2"
 	end
-	uiset:_attachMobileTempEffectZone(player, "EFF_A", {}, player.tmp.EFF_A, true)
+	uiset:_attachMobileTempEffectZone(player, "EFF_A", def, player.tmp.EFF_A, true)
 	local mobile_on_press = zone.on_press
 	zone.on_press = function(...)
 		press_order[#press_order + 1] = "addonA"
 		return mobile_on_press(...)
 	end
-	uiset:_attachMobileTempEffectZone(player, "EFF_A", {}, player.tmp.EFF_A, true)
+	uiset:_attachMobileTempEffectZone(player, "EFF_A", def, player.tmp.EFF_A, true)
 	zone.on_press = function(...)
 		press_order[#press_order + 1] = "addonB"
 		return mobile_on_press(...)
 	end
-	uiset:_attachMobileTempEffectZone(player, "EFF_A", {}, player.tmp.EFF_A, true)
+	uiset:_attachMobileTempEffectZone(player, "EFF_A", def, player.tmp.EFF_A, true)
 
 	local p1, p2 = zone.on_press(true, 10, 20, zone, "f1")
 	assert(p1 == "p1" and p2 == "p2", "on_press must forward return values")
@@ -1001,10 +1003,26 @@ do
 	zone.on_long_press()
 	assert(#cancelled_effs == 1 and cancelled_effs[1] == "EFF_A", "matching long-press identity cancels EFF_A after on_press(false)")
 
+	-- Re-check the live definition, even after the press handlers were chained.
+	for _, flag in ipairs{"hide", "no_display", "internal", "no_remove", "no_player_remove"} do
+		zone.on_press(true)
+		def[flag] = true
+		zone.on_press(false)
+		zone.on_long_press()
+		def[flag] = nil
+		assert(#cancelled_effs == 1, "stale long press ignored after " .. flag)
+	end
+	zone.on_press(true)
+	player.tempeffect_def.EFF_A = {status = "beneficial"}
+	zone.on_press(false)
+	zone.on_long_press()
+	assert(#cancelled_effs == 1, "replacement definition cannot be cancelled by the old gesture")
+	player.tempeffect_def.EFF_A = def
+
 	-- Explicit revocation: clearing zone.on_press = nil must clear _m_press_chain so old handlers stop firing
 	press_order = {}
 	zone.on_press = nil
-	uiset:_attachMobileTempEffectZone(player, "EFF_A", {}, player.tmp.EFF_A, true)
+	uiset:_attachMobileTempEffectZone(player, "EFF_A", def, player.tmp.EFF_A, true)
 	assert(#zone._m_press_chain == 0, "clearing zone.on_press = nil must empty _m_press_chain")
 	zone.on_press(true, 10, 20, zone, "f1")
 	assert(#press_order == 0, "cleared external on_press handlers must not be invoked")
@@ -1597,7 +1615,7 @@ do
 	local f = assert(io.open("game/modules/tome/class/uiset/Mobile.lua", "rb"))
 	local src = f:read("*a")
 	f:close()
-	local s1 = assert(src:find("local function finishMobileZoneChain", 1, true))
+	local s1 = assert(src:find("local function statusDetailWidth", 1, true))
 	local e1 = assert(src:find("\nfunction _M:openMobileSustainDetailDialog(", s1, true))
 	local s2 = assert(src:find("function _M:_drawCachedEffect(", e1, true))
 	local e2 = assert(src:find("\n-- Both effect layouts use the same transform", s2, true))
@@ -1634,7 +1652,8 @@ do
 
 	local p = { dur = 250, stacks = 1 }
 	local e = { status = "beneficial", decrease = 1, charges = function(_, ep) return ep.stacks end }
-	local player = { dead = false, tmp = { EFF_LONG = p }, hasEffect = function(self, id) return self.tmp[id] ~= nil end }
+	local player = { dead = false, tmp = { EFF_LONG = p }, tempeffect_def = { EFF_LONG = e },
+		hasEffect = function(self, id) return self.tmp[id] ~= nil end }
 	env.game.player = player
 	local uiset = setmetatable({
 		tbuff = {},

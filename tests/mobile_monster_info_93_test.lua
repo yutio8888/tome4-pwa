@@ -1059,10 +1059,16 @@ do
 		a.talents.SOL = 1
 		local saved = config.settings.locale
 		config.settings.locale = "en_US"
+		-- Model real registered effects on both Lua 5.1 and LuaJIT.
+		local old = package.loaded["engine.interface.ActorTemporaryEffects"]
+		local effects = {tempeffect_def=a.tempeffect_def}
+		package.loaded["engine.interface.ActorTemporaryEffects"] = effects
+		local charges = setfenv(assert(loadstring('return "2#"', "@/data/timed_effects/other.lua")), {TemporaryEffects=effects})
 		for idx, kind in ipairs({"physical", "magical", "mental", "magical", "other", "mental"}) do
-			a.tmp[idx] = {dur=3}
-			a.tempeffect_def[idx] = {type=kind, desc="Effect"..idx.."#", status="detrimental",
-				subtype={disease=idx==4}, hide=idx==6, charges=function() return "2#" end}
+			local id = "EFF_TEST"..idx
+			a.tmp[id] = {dur=3}
+			a.tempeffect_def[id] = {id=id, name="TEST"..idx, type=kind, desc="Effect"..idx.."#", status="detrimental",
+				subtype={disease=idx==4}, hide=idx==6, charges=charges}
 		end
 		for _, value in ipairs({0, 40, 80}) do
 			a.psi = value
@@ -1083,6 +1089,7 @@ do
 		check(not build().psi_label, "No invalid Psi ratio")
 		a.max_psi = nil
 		check(not build().psi_label, "No missing Psi denominator")
+		package.loaded["engine.interface.ActorTemporaryEffects"] = old
 	end
 
 	local rich_boss = makeRealActor{

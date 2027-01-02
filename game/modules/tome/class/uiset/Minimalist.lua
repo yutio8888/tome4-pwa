@@ -1216,13 +1216,19 @@ function _M:handleEffect(player, eff_id, e, p, x, y, hs, bx, by, is_first, scale
 		(cached.mobile_params ~= p or cached.mobile_player ~= player or cached.mobile_effect ~= e or cached.mobile_remove ~= allow_remove)) then
 		local name, desc
 		local function describe()
-			name = e.desc
+			local body, _
 			local eff_subtype = table.concat(table.ts(table.keys(e.subtype), "effect subtype"), "/")
-			if e.display_desc then name = e.display_desc(self, p) end
-			if p.save_string and p.amount_decreased and p.maximum and p.total_dur then
-				desc = ("#{bold}##GOLD#%s\n(%s: %s)#WHITE##{normal}#\n"):format(name, _t(e.type), eff_subtype)..e.long_desc(player, p).." "..("%s reduced the duration of this effect by %d turns, from %d to %d."):tformat(p.save_string, p.amount_decreased, p.maximum, p.total_dur)
+			if mobile then
+				name, _, body = self:_formatTempEffectDetail(player, eff_id, e, p)
 			else
-				desc = ("#{bold}##GOLD#%s\n(%s: %s)#WHITE##{normal}#\n"):tformat(name, _t(e.type), eff_subtype)..e.long_desc(player, p)
+				name = e.desc
+				if e.display_desc then name = e.display_desc(self, p) end
+				body = e.long_desc(player, p)
+			end
+			if p.save_string and p.amount_decreased and p.maximum and p.total_dur then
+				desc = ("#{bold}##GOLD#%s\n(%s: %s)#WHITE##{normal}#\n"):format(name, _t(e.type), eff_subtype)..body.." "..("%s reduced the duration of this effect by %d turns, from %d to %d."):tformat(p.save_string, p.amount_decreased, p.maximum, p.total_dur)
+			else
+				desc = ("#{bold}##GOLD#%s\n(%s: %s)#WHITE##{normal}#\n"):tformat(name, _t(e.type), eff_subtype)..body
 			end
 			if allow_remove then
 				if util and util.isMobileUI and util.isMobileUI() then
@@ -1238,14 +1244,22 @@ function _M:handleEffect(player, eff_id, e, p, x, y, hs, bx, by, is_first, scale
 		if e.decrease > 0 then
 			local font = e.charges and self.buff_font_small or self.buff_font
 			local dur_str = tostring(dur)
-			txt = font:draw(dur_str, 40, colors.WHITE.r, colors.WHITE.g, colors.WHITE.b, true)[1]
-			txt.fw, txt.fh = font:size(dur_str)
+			if mobile then
+				txt = self:_buffText(font, dur_str)
+			else
+				txt = font:draw(dur_str, 40, colors.WHITE.r, colors.WHITE.g, colors.WHITE.b, true)[1]
+				txt.fw, txt.fh = font:size(dur_str)
+			end
 		end
 		if e.charges then
 			local font = (e.decrease > 0 or e.charges_smallfont) and self.buff_font_smallmed or self.buff_font
 
-			txt2 = font:draw(charges, 40, colors.WHITE.r, colors.WHITE.g, colors.WHITE.b, true)[1]
-			txt2.fw, txt2.fh = font:size(charges)
+			if mobile then
+				txt2 = self:_buffText(font, charges)
+			else
+				txt2 = font:draw(charges, 40, colors.WHITE.r, colors.WHITE.g, colors.WHITE.b, true)[1]
+				txt2.fw, txt2.fh = font:size(charges)
+			end
 		end
 		local icon = e.status ~= "detrimental" and frames_colors.ok or frames_colors.cooldown
 
@@ -1272,12 +1286,14 @@ function _M:handleEffect(player, eff_id, e, p, x, y, hs, bx, by, is_first, scale
 					p.dur = p.dur - 1
 				end
 			elseif allow_remove and event == "button" and button == "right" then
-				if not desc then describe() end
-				Dialog:yesnoPopup(name, ("Really cancel %s?"):tformat(name), function(ret)
-					if ret and player:hasEffect(eff_id) and (not mobile or (player == game.player and not player.dead and player.tmp[eff_id] == p)) then
-						player:removeEffect(eff_id)
-					end
-				end)
+				if mobile then
+					self:_confirmCancelTempEffect(player, eff_id, name, nil, p)
+				else
+					if not desc then describe() end
+					Dialog:yesnoPopup(name, ("Really cancel %s?"):tformat(name), function(ret)
+						if ret and player:hasEffect(eff_id) then player:removeEffect(eff_id) end
+					end)
+				end
 			end
 			if event == "out" then return end
 			if not desc then describe() end
@@ -1298,7 +1314,9 @@ function _M:handleEffect(player, eff_id, e, p, x, y, hs, bx, by, is_first, scale
 			end
 			UI:drawFrame(self.buffs_base, x, y, icon[1], icon[2], icon[3], 1)
 
-			if txt and not txt2 then
+			if mobile then
+				self:_drawBuffText(shader, x, y, txt, txt2)
+			elseif txt and not txt2 then
 				if shader then
 					shader:use(true)
 					shader:uniOutlineSize(1, 1)
@@ -1335,7 +1353,7 @@ function _M:handleEffect(player, eff_id, e, p, x, y, hs, bx, by, is_first, scale
 				txt2._tex:toScreenFull(x+3, y+8 + (32 - txt2.fh)/2+5, txt2.w, txt2.h, txt2._tex_w, txt2._tex_h, 0, 1, 0, 1)
 			end
 
-			if shader and (txt or txt2) then shader:use(false) end
+			if not mobile and shader and (txt or txt2) then shader:use(false) end
 
 			if flash > 0 then
 				if e.status ~= "detrimental" then core.display.drawQuad(x+4, y+4, 32, 32, 0, 255, 0, 170 - flash * 30)

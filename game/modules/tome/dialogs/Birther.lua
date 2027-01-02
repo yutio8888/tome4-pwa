@@ -263,6 +263,12 @@ function _M:_restoreMobileDropdownSels()
 	restore(self.c_permadeath, d.permadeath or self.default_permadeath)
 end
 
+local function birthChoiceAt(tree, x, y)
+	if tree:_hasMobileListScroll() and x >= tree.w - tree.scrollbar.w then return end
+	local index = tree.scroll + math.floor(y / tree.fh)
+	return index, tree.list[index]
+end
+
 function _M:_buildMobileLayout(is_reflow)
 	local dp_fn = (util and util.dp) or function(v) return v end
 	local target_h = math.max(40, math.floor(dp_fn(40)))
@@ -507,6 +513,9 @@ function _M:_buildMobileLayout(is_reflow)
 			return startx + h
 		end,
 	}
+
+	self.c_race.touchChoiceAt = birthChoiceAt
+	self.c_class.touchChoiceAt = birthChoiceAt
 
 	local tab_step = tab_outer_w + m_gap
 	local seg_step = seg_outer_w + m_gap

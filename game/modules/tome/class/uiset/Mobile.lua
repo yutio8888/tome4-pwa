@@ -55,14 +55,20 @@ local HOTBAR_LAYOUT_PRESETS = {
 	large    = { key = "large",    float_rows = 2, float_cols = 8, side_cols = 4, side_rows = 4 },
 	xlarge   = { key = "xlarge",   float_rows = 3, float_cols = 6, side_cols = 4, side_rows = 5 },
 	max      = { key = "max",      float_rows = 3, float_cols = 8, side_cols = 4, side_rows = 6 },
+	compact  = { key = "compact",  float_rows = 3, float_cols = 10, side_cols = 5, side_rows = 6 },
+	dense    = { key = "dense",    float_rows = 3, float_cols = 12, side_cols = 6, side_rows = 6 },
 }
 local SIDEBAR_HOTBAR_LADDER = {
+	dense    = { { 6, 6 }, { 5, 6 }, { 4, 6 }, { 4, 5 }, { 4, 4 }, { 3, 4 } },
+	compact  = { { 5, 6 }, { 4, 6 }, { 4, 5 }, { 4, 4 }, { 3, 4 } },
 	max      = { { 4, 6 }, { 4, 5 }, { 4, 4 }, { 3, 4 } },
 	xlarge   = { { 4, 5 }, { 4, 4 }, { 3, 4 } },
 	large    = { { 4, 4 }, { 3, 4 } },
 	standard = { { 3, 4 } },
 }
 local FLOAT_HOTBAR_LADDER = {
+	dense    = { { 3, 12 }, { 3, 10 }, { 3, 8 }, { 3, 6 }, { 2, 8 }, { 2, 6 }, { 2, 5 } },
+	compact  = { { 3, 10 }, { 3, 8 }, { 3, 6 }, { 2, 8 }, { 2, 6 }, { 2, 5 } },
 	max      = { { 3, 8 }, { 3, 6 }, { 2, 8 }, { 2, 6 }, { 2, 5 } },
 	xlarge   = { { 3, 6 }, { 2, 6 }, { 2, 5 } },
 	large    = { { 2, 8 }, { 2, 6 }, { 2, 5 } },
@@ -2865,6 +2871,7 @@ function _M.computeLayout(safe, opts)
 			local cw = math.floor((rw - hk_border * 2) / cand_c)
 			local ch = math.floor(avail_hk_h / cand_r)
 			local minimum = li == #sb_ladder and 20 or math.max(20, math.floor(dp(cand_r > 4 and 36 or 40)))
+			if cand_c > 4 then minimum = math.max(24, math.floor(dp(24))) end
 			if cw >= minimum and ch >= minimum then
 				sb_cols, sb_rows = cand_c, cand_r
 				max_slot_w, max_slot_h = cw, ch
@@ -3154,7 +3161,15 @@ function _M.computeLayout(safe, opts)
 			local cand_pw = math.min(base_page_w, math.max(20, max_s_h))
 			local max_s_w = math.floor((max_br_w - hk_gap * 2 - hk_border * 2 - cand_pw * 2) / cc)
 			local cand_s = math.min(slot_max, max_s_w, max_s_h)
-			if cand_s >= min_readable_s then
+			local minimum = min_readable_s
+			if cc > 8 then
+				-- Fit extra columns into the eight-column width. Reserve room above
+				-- the entire grid for targeting before accepting a third row.
+				minimum = math.max(24, math.floor(dp(24)))
+				local headroom = sh - math.max(tl_rect.h, tr_rect.h) - t_bar_h_est - gap * 2 - hk_border * 2
+				cand_s = math.min(cand_s, math.max(minimum, math.floor(slot_max * 8 / cc)), math.floor(headroom / cr))
+			end
+			if cand_s >= minimum then
 				hk_rows, hk_cols = cr, cc
 				slot_s = cand_s
 				page_w = math.max(20, math.min(cand_pw, slot_s))
@@ -3183,7 +3198,9 @@ function _M.computeLayout(safe, opts)
 		rows = rows or hk_rows
 		local hw = s * cols
 		local hh = s * rows
-		local icon_s = math.max(12, s - 8)
+		-- The icon frame adds eight pixels even on the narrowest fallback.
+		local small_icons = hk_preset_key == "compact" or hk_preset_key == "dense"
+		local icon_s = small_icons and (s - 8) or math.max(12, s - 8)
 		local lh = math.min(math.max(18, dp(13)), math.floor(hh * 0.25))
 		local nx = sx + sw - pw
 		local hx = nx - hk_gap - hk_border - hw
@@ -4234,8 +4251,18 @@ function _M:openHotbarConfigPicker()
 		},
 		{
 			name = ((cur_layout == "max") and active_mark or "  ")
-				.. mobileLabel("Grid: Max (3x8 / 4x6 · 24)", "格数：最大（3x8 / 4x6 · 24格）") .. "#LAST#",
+				.. mobileLabel("Grid 24 (3x8 / 4x6)", "格数：24格（3x8 / 4x6）") .. "#LAST#",
 			hotbar_layout = "max",
+		},
+		{
+			name = ((cur_layout == "compact") and active_mark or "  ")
+				.. mobileLabel("Grid: Compact (30)", "格数：紧凑（30格）") .. "#LAST#",
+			hotbar_layout = "compact",
+		},
+		{
+			name = ((cur_layout == "dense") and active_mark or "  ")
+				.. mobileLabel("Grid: Dense (36)", "格数：密集（36格）") .. "#LAST#",
+			hotbar_layout = "dense",
 		},
 		{
 			name = ((cur_pages == 7) and active_mark or "  ")
@@ -4258,7 +4285,7 @@ function _M:openHotbarConfigPicker()
 	local sh = (safe and safe.h and safe.h > 0) and safe.h or ((game and game.h) or 480)
 	return Dialog:listPopup(
 		mobileLabel("Hotbar Grid & Pages", "快捷栏布局与页数"),
-		mobileLabel("Adjust visible hotbar slots per page or total hotkey pages.", "调整快捷栏每页格数或总页数（立即生效）。"),
+		mobileLabel("30/36 use smaller icons and touch targets. Fewer slots appear if space is limited.", "30/36 格的图标和触区更小，空间不足时自动减少每屏格数。"),
 		items,
 		math.min(math.max(240, sw - 48), math.max(340, math.floor(sw * 0.62))),
 		math.min(math.max(220, sh - 64), math.max(280, math.floor(sh * 0.82))),
@@ -10455,6 +10482,39 @@ function _M:_unregisterAllBuffZones()
 	self:_unregisterTempBuffZones()
 end
 
+local function statusDetailWidth(Dialog)
+	if util.isBrowser and util.isBrowser() then return Dialog.webDetailWidth(getSafeAreaSafe().w) end
+	return math.min(500, math.max(260, math.floor(((game and game.w) or 800) * 0.65)))
+end
+
+local function effectDetailWidth(base, text, choice)
+	if type(text) ~= "string" or text:find("[#\r\n\t]") then return base end
+	local zone = package.loaded["engine.ui.Textzone"] or UI
+	if not zone.font or not zone.font.size or not zone.font_h then return base end
+	-- Simple and choice long popups add different amounts to the requested body width.
+	local width = zone.font:size(text)
+	local extra = width and width - base - (choice and 20 or 10)
+	if not extra or extra <= 0 or extra > zone.font_h then return base end
+	-- Reserve the outside-dismiss margins and frame before requesting a wider body.
+	local safe = getSafeAreaSafe()
+	if width + 16 > safe.w - 2 * math.floor(safe.w * 0.08) then return base end
+	return base + extra
+end
+
+local function visibleEffect(e)
+	return e and not e.hide and not e.no_display and not e.internal
+end
+
+local function visibleSustain(player, tid)
+	local t = player.talents_def and player.talents_def[tid] or (player.getTalentFromId and player:getTalentFromId(tid))
+	return not t or (t.hide ~= true and t.hide ~= "always")
+end
+
+local function canCancelEffect(e)
+	return visibleEffect(e) and not e.no_remove and not e.no_player_remove
+		and (e.status == "beneficial" or (config and config.settings and config.settings.cheat)) or false
+end
+
 function _M:_syncLeftRailVerticalLayout(L, card_bottom_y)
 	if not (L and L.is_sidebar and L.buffs_rect and self.places) then return end
 	local gap = L.gap or 6
@@ -10489,8 +10549,8 @@ function _M:_syncLeftRailVerticalLayout(L, card_bottom_y)
 	local player = game and game.player
 	if player and type(player.sustain_talents) == "table" then
 		local active_sustains = 0
-		for _, act in pairs(player.sustain_talents) do
-			if act then active_sustains = active_sustains + 1 end
+		for tid, act in pairs(player.sustain_talents) do
+			if act and visibleSustain(player, tid) then active_sustains = active_sustains + 1 end
 		end
 		local buff_cols = math.max(1, math.floor(lw / math.max(1, row_h)))
 		local rows_needed = (active_sustains == 0) and 0 or math.ceil(active_sustains / buff_cols)
@@ -10533,33 +10593,66 @@ function _M:_confirmCancelTempEffect(player, eff_id, eff_name, on_removed, expec
 	local ok_dlg, Dialog = pcall(require, "engine.ui.Dialog")
 	if not (ok_dlg and Dialog and Dialog.yesnoPopup) then return end
 	local instance = player.tmp and player.tmp[eff_id]
-	if expected and expected ~= instance then return end
+	local e = player.tempeffect_def and player.tempeffect_def[eff_id]
+	if not instance or (expected and expected ~= instance) or not canCancelEffect(e) then return end
 	local title = tostring(eff_name or eff_id)
 	Dialog:yesnoPopup(title, ("Really cancel %s?"):tformat(title), function(ret)
 		if ret and player == (game and game.player) and not player.dead
 			and player.hasEffect and player:hasEffect(eff_id) and player.removeEffect
-			and (not instance or player.tmp[eff_id] == instance) then
+			and player.tmp and player.tmp[eff_id] == instance
+			and player.tempeffect_def and player.tempeffect_def[eff_id] == e and canCancelEffect(e) then
 			player:removeEffect(eff_id)
 			if type(on_removed) == "function" then on_removed() end
 		end
 	end)
 end
 
-function _M:_formatTempEffectDetail(player, eff_id, e, p)
-	local ename = tostring((e and e.desc) or eff_id)
-	if e and type(e.display_desc) == "function" then
-		local ok_n, dn = pcall(e.display_desc, self, p)
-		if ok_n and dn then ename = tostring(dn) end
+-- Standalone HUDs without an effect registry use the original provider contract.
+local function unregisteredEffectText(player, eff_id, e, p, title_only)
+	local ename = tostring(e.desc or e.name or eff_id)
+	if type(e.display_desc) == "function" then
+		local ok_n, dn = pcall(e.display_desc, player, p)
+		if ok_n and dn and dn ~= "" then ename = tostring(dn) end
+	elseif type(e.display_desc) == "string" and e.display_desc ~= "" then
+		ename = e.display_desc
 	end
-	local dur = (type(p) == "table" and p.dur) and (" (" .. tostring(p.dur) .. ")") or ""
+	local charges
+	if type(e.charges) == "function" then
+		if eff_id == player.EFF_TIME_STOP or e.name == "TIME_STOP" then
+			-- The HUD callback also expires Time Stop. Inspection must only read it.
+			local energy = player.energy and player.energy.value
+			if type(energy) == "number" and energy >= 2000 then charges = math.floor(energy / 1000) - 1 end
+		else
+			local ok, value = pcall(e.charges, player, p)
+			if ok and value ~= nil and value ~= "" then charges = tostring(value) end
+		end
+	end
+	if title_only then return ename, charges end
 	local long_desc = ""
-	if e and type(e.long_desc) == "function" then
+	if type(e.long_desc) == "function" then
 		local ok_d, dtxt = pcall(e.long_desc, player, p)
 		if ok_d and dtxt then long_desc = tostring(dtxt) end
-	elseif e and e.long_desc then
+	elseif e.long_desc then
 		long_desc = tostring(e.long_desc)
 	end
-	return ename, ename .. dur, (long_desc ~= "" and long_desc or ename)
+	return ename, charges, long_desc
+end
+
+function _M:_formatTempEffectDetail(player, eff_id, e, p, title_only)
+	local ename, charges, long_desc
+	if package.loaded["engine.interface.ActorTemporaryEffects"] then
+		local info = require "mod.class.uiset.MobileMonsterInfo"
+		ename, charges, long_desc = info.playerEffectText(player, eff_id, e, p, title_only)
+		ename = ename or tostring(e.desc or e.name or eff_id)
+	else
+		ename, charges, long_desc = unregisteredEffectText(player, eff_id, e, p, title_only)
+	end
+	local ticking = e.decrease == nil or type(e.decrease) == "number" and e.decrease > 0
+	local dur = ticking and type(p.dur) == "number" and math.floor(p.dur) + 1
+	local suffix = dur and charges and (" (%d, %s)"):format(dur, charges)
+		or dur and (" (%d)"):format(dur) or charges and (" (%s)"):format(charges) or ""
+	if title_only then return ename, ename .. suffix end
+	return ename, ename .. suffix, (long_desc ~= "" and long_desc or ename)
 end
 
 local function finishMobileZoneChain(zone, depth_key, prev_depth, ok, ...)
@@ -10643,6 +10736,13 @@ function _M:_attachMobileTempEffectZone(player, eff_id, e, p, allow_remove, base
 	meta.base = zone._m_base_fct
 	meta.capture = capture
 	if not zone._m_wrapped_fct then
+		-- Revalidate the active application without replacing the chained Web handlers.
+		local function current(pl, eid, ef, ep)
+			return zone.capture_key == zone._m_capture and pl == (game and game.player)
+				and not pl.dead and pl.tmp and ep and pl.tmp[eid] == ep
+				and pl.tempeffect_def and pl.tempeffect_def[eid] == ef and visibleEffect(ef)
+				and (not pl.hasEffect or pl:hasEffect(eid))
+		end
 		zone._m_wrapped_fct = function(button, mx, my, xrel, yrel, bx, by, event, ...)
 			local chain = zone._m_fct_chain
 			local prev_depth = zone._m_fct_depth
@@ -10672,18 +10772,16 @@ function _M:_attachMobileTempEffectZone(player, eff_id, e, p, allow_remove, base
 			local ep = zone._m_p
 			local allow = zone._m_allow_remove
 			if event == "button" and button == "left" and not xrel and not yrel then
-				if pl ~= (game and game.player) or pl.dead then return true end
-				if type(pl.tmp) == "table" and ep ~= nil and pl.tmp[eid] ~= ep then return true end
-				local cur_p = (type(pl.tmp) == "table") and pl.tmp[eid] or ep
-				if pl.hasEffect and not pl:hasEffect(eid) then return true end
-				local ename, title, desc = u:_formatTempEffectDetail(pl, eid, ef, cur_p)
+				if not current(pl, eid, ef, ep) then return true end
+				local ename, title, desc = u:_formatTempEffectDetail(pl, eid, ef, ep)
 				local ok_dlg, Dialog = pcall(require, "engine.ui.Dialog")
 				if ok_dlg and Dialog then
-					local pw = math.min(500, math.max(260, math.floor(((game and game.w) or 800) * 0.65)))
-					if allow and Dialog.yesnoLongPopup then
+					local choice = allow and canCancelEffect(ef) and Dialog.yesnoLongPopup
+					local pw = effectDetailWidth(statusDetailWidth(Dialog), desc, choice)
+					if choice then
 						Dialog:yesnoLongPopup(title, desc, pw, function(ret)
 							if ret then
-								u:_confirmCancelTempEffect(pl, eid, ename, nil, cur_p)
+								u:_confirmCancelTempEffect(pl, eid, ename, nil, ep)
 							end
 						end, mobileLabel("Cancel Effect", "取消效果"), mobileLabel("Close", "关闭"))
 					elseif Dialog.simpleLongPopup then
@@ -10746,14 +10844,10 @@ function _M:_attachMobileTempEffectZone(player, eff_id, e, p, allow_remove, base
 			local eid = zone._m_eff_id
 			local ef = zone._m_e
 			local ep = zone._m_p
-			if not zone._m_allow_remove then return end
-			if pl ~= (game and game.player) or pl.dead then return end
-			if type(pl.tmp) == "table" and ep ~= nil and pl.tmp[eid] ~= ep then return end
-			if pl.hasEffect and not pl:hasEffect(eid) then return end
-			local cur_p = (type(pl.tmp) == "table") and pl.tmp[eid] or ep
-			local ename = u:_formatTempEffectDetail(pl, eid, ef, cur_p)
+			if not zone._m_allow_remove or not current(pl, eid, ef, ep) or not canCancelEffect(ef) then return end
+			local ename = u:_formatTempEffectDetail(pl, eid, ef, ep, true)
 			if util and util.haptic then util.haptic(2) end
-			u:_confirmCancelTempEffect(pl, eid, ename, nil, cur_p)
+			u:_confirmCancelTempEffect(pl, eid, ename, nil, ep)
 		end
 	end
 	zone.fct = zone._m_wrapped_fct
@@ -10782,7 +10876,12 @@ end
 
 function _M:openMobileSustainDetailDialog(player, tid, t, displayName, on_after_deactivate)
 	if not (player and tid) then return end
-	if player ~= (game and game.player) or player.dead then return end
+	local activation = player.sustain_talents and player.sustain_talents[tid]
+	local function current()
+		return player == (game and game.player) and not player.dead and activation
+			and player.sustain_talents and player.sustain_talents[tid] == activation and visibleSustain(player, tid)
+	end
+	if not current() then return end
 	local ok_dlg, Dialog = pcall(require, "engine.ui.Dialog")
 	if not (ok_dlg and Dialog) then return end
 	local t_def = t or (player.getTalentFromId and player:getTalentFromId(tid))
@@ -10792,15 +10891,13 @@ function _M:openMobileSustainDetailDialog(player, tid, t, displayName, on_after_
 		local ok_d, td = pcall(player.getTalentFullDescription, player, t_def)
 		if ok_d and td then desc = tostring(td) end
 	end
-	local sw = (game and game.w) or 800
-	local detail_w = math.min(500, math.max(260, math.floor(sw * 0.65)))
+	local detail_w = statusDetailWidth(Dialog)
 	local can_deact = not (t_def and t_def.cant_deactivate)
 	if can_deact and Dialog.yesnoLongPopup then
 		Dialog:yesnoLongPopup(tname, desc, detail_w, function(ret)
-			if ret and Dialog.yesnoPopup then
+			if ret and current() and Dialog.yesnoPopup then
 				Dialog:yesnoPopup(tname, mobileLabel("Deactivate %s?", "确认关闭持续技能 %s？"):format(tname), function(ok)
-					if not ok then return end
-					if player ~= (game and game.player) or player.dead then return end
+					if not ok or not current() then return end
 					local cur_t = player.getTalentFromId and player:getTalentFromId(tid) or nil
 					if cur_t and cur_t.cant_deactivate then return end
 					if player.isTalentActive and player:isTalentActive(tid) and player.useTalent then
@@ -10835,7 +10932,7 @@ function _M:openAllStatusOverviewDialog()
 	if type(player.tmp) == "table" and type(player.tempeffect_def) == "table" then
 		for eff_id, p in pairs(player.tmp) do
 			local e = player.tempeffect_def[eff_id]
-			if e then
+			if visibleEffect(e) then
 				local entry = { id = eff_id, e = e, p = p }
 				if e.status == "detrimental" then
 					bad_list[#bad_list + 1] = entry
@@ -10847,7 +10944,7 @@ function _M:openAllStatusOverviewDialog()
 	end
 	if type(player.sustain_talents) == "table" then
 		for tid, act in pairs(player.sustain_talents) do
-			if act then
+			if act and visibleSustain(player, tid) then
 				sustain_list[#sustain_list + 1] = { tid = tid, act = act }
 			end
 		end
@@ -10857,21 +10954,19 @@ function _M:openAllStatusOverviewDialog()
 	table.sort(sustain_list, function(a, b) return tostring(a.tid) < tostring(b.tid) end)
 
 	local items = {}
+	local function ignoreHeader() end
 	local function addEffectSection(header, entries, color_tag)
 		if #entries == 0 then return end
-		items[#items + 1] = { name = color_tag .. header .. "#LAST#", is_header = true }
+		items[#items + 1] = { name = color_tag .. header .. "#LAST#", is_header = true, fct = ignoreHeader }
 		for _, ent in ipairs(entries) do
 			local e, p = ent.e, ent.p
-			local ename, title, long_desc = self:_formatTempEffectDetail(player, ent.id, e, p)
-			local allow_remove = (e.status == "beneficial" and not e.no_player_remove)
-				or (type(config) == "table" and type(config.settings) == "table" and config.settings.cheat)
-				or false
+			local _, title = self:_formatTempEffectDetail(player, ent.id, e, p, true)
+			local allow_remove = canCancelEffect(e)
 			local cancel_tag = allow_remove and (" " .. mobileLabel("[Cancelable]", "[可取消]")) or ""
 			items[#items + 1] = {
 				name = color_tag .. "  " .. title .. cancel_tag .. "#LAST#",
 				title = title,
-				eff_name = ename,
-				desc = long_desc,
+				effect = e,
 				kind = "effect",
 				eff_id = ent.id,
 				params = p,
@@ -10882,7 +10977,7 @@ function _M:openAllStatusOverviewDialog()
 	addEffectSection(mobileLabel("[Debuffs]", "【负面状态】"), bad_list, "#LIGHT_RED#")
 	addEffectSection(mobileLabel("[Temporary Buffs]", "【临时增益】"), good_list, "#LIGHT_GREEN#")
 	if #sustain_list > 0 then
-		items[#items + 1] = { name = "#GOLD#" .. mobileLabel("[Sustained Talents]", "【持续技能】") .. "#LAST#", is_header = true }
+		items[#items + 1] = { name = "#GOLD#" .. mobileLabel("[Sustained Talents]", "【持续技能】") .. "#LAST#", is_header = true, fct = ignoreHeader }
 		for _, ent in ipairs(sustain_list) do
 			local t = player.getTalentFromId and player:getTalentFromId(ent.tid) or nil
 			local tname = (t and t.name) or tostring(ent.tid)
@@ -10890,22 +10985,17 @@ function _M:openAllStatusOverviewDialog()
 				local ok_n, dn = pcall(t.getDisplayName, player, t, player:isTalentActive(ent.tid))
 				if ok_n and dn then tname = tostring(dn) end
 			end
-			local desc = tname
-			if t and player.getTalentFullDescription then
-				local ok_d, td = pcall(player.getTalentFullDescription, player, t)
-				if ok_d and td then desc = tostring(td) end
-			end
 			items[#items + 1] = {
 				name = "#GOLD#  " .. tname .. "#LAST#",
 				title = tname,
-				desc = desc,
+				activation = ent.act,
 				kind = "sustain",
 				tid = ent.tid,
 			}
 		end
 	end
 	if #items == 0 then
-		items[1] = { name = mobileLabel("(No active effects)", "（当前无激活状态）"), is_header = true }
+		items[1] = { name = mobileLabel("(No active effects)", "（当前无激活状态）"), is_header = true, fct = ignoreHeader }
 	end
 
 	local sw = (game and game.w) or 800
@@ -10918,51 +11008,30 @@ function _M:openAllStatusOverviewDialog()
 		items, pw, ph,
 		function(item)
 			if not item or item.is_header then return end
-			local detail_w = math.min(500, pw)
-			if item.kind == "effect" and (player ~= (game and game.player) or player.dead
-				or not player.tmp or player.tmp[item.eff_id] ~= item.params) then return end
-			if item.kind == "effect" and item.allow_remove and Dialog.yesnoLongPopup then
-				Dialog:yesnoLongPopup(item.title or item.name, item.desc or "", detail_w, function(ret)
+			if player ~= (game and game.player) or player.dead then return end
+			if item.kind == "sustain" then
+				if not player.sustain_talents or player.sustain_talents[item.tid] ~= item.activation then return end
+				return self:openMobileSustainDetailDialog(player, item.tid, nil, item.title, function()
+					self:openAllStatusOverviewDialog()
+				end)
+			end
+			local e = player.tempeffect_def and player.tempeffect_def[item.eff_id]
+			if e ~= item.effect or not visibleEffect(e) or not player.tmp or player.tmp[item.eff_id] ~= item.params then return end
+			local ename, title, desc = self:_formatTempEffectDetail(player, item.eff_id, e, item.params)
+			local choice = item.allow_remove and canCancelEffect(e) and Dialog.yesnoLongPopup
+			local detail_w = effectDetailWidth(statusDetailWidth(Dialog), desc, choice)
+			if choice then
+				Dialog:yesnoLongPopup(title, desc, detail_w, function(ret)
 					if ret then
-						self:_confirmCancelTempEffect(player, item.eff_id, item.eff_name or item.title, function()
+						self:_confirmCancelTempEffect(player, item.eff_id, ename, function()
 							self:openAllStatusOverviewDialog()
 						end, item.params)
 					end
 				end, mobileLabel("Cancel Effect", "取消效果"), mobileLabel("Close", "关闭"))
-			elseif item.kind == "sustain" and Dialog.yesnoLongPopup then
-				local t_def = player.getTalentFromId and player:getTalentFromId(item.tid) or nil
-				local can_deact = not (t_def and t_def.cant_deactivate)
-				if can_deact then
-					Dialog:yesnoLongPopup(item.title or item.name, item.desc or "", detail_w, function(ret)
-						if ret and Dialog.yesnoPopup then
-							local tname = tostring(item.title or item.tid)
-							Dialog:yesnoPopup(tname, mobileLabel("Deactivate %s?", "确认关闭持续技能 %s？"):format(tname), function(ok)
-								if not ok then return end
-								if player ~= (game and game.player) or player.dead then return end
-								local cur_t = player.getTalentFromId and player:getTalentFromId(item.tid) or nil
-								if cur_t and cur_t.cant_deactivate then return end
-								if player.isTalentActive and player:isTalentActive(item.tid) and player.useTalent then
-									player:useTalent(item.tid)
-									if not (type(player.sustain_talents) == "table" and player.sustain_talents[item.tid]) then
-										self:recordCompletedIntentionalSustainOff(player, item.tid)
-									end
-									-- Only reopen overview if deactivation completed cleanly without opening a pending dialog or killing player
-									if player == (game and game.player) and not player.dead
-										and not player:isTalentActive(item.tid)
-										and (not game.dialogs or #game.dialogs == 0) then
-										self:openAllStatusOverviewDialog()
-									end
-								end
-							end)
-						end
-					end, mobileLabel("Deactivate Sustain", "关闭持续技能"), mobileLabel("Close", "关闭"))
-				elseif Dialog.simpleLongPopup then
-					Dialog:simpleLongPopup(item.title or item.name, item.desc or "", detail_w)
-				end
 			elseif Dialog.simpleLongPopup then
-				Dialog:simpleLongPopup(item.title or item.name, item.desc or "", detail_w)
+				Dialog:simpleLongPopup(title, desc, detail_w)
 			elseif Dialog.simplePopup then
-				Dialog:simplePopup(item.title or item.name, item.desc or "")
+				Dialog:simplePopup(title, desc)
 			end
 		end
 	)
@@ -11025,6 +11094,49 @@ local function allocFloatEntry(pool, pn)
 		pool[pn] = ent
 	end
 	return ent
+end
+
+-- Generate the entire line before fitting it into a 40-unit status cell.
+function _M:_buffText(font, text)
+	local width = font:size(text)
+	local txt = font:draw(text, math.max(1, width), colors.WHITE.r, colors.WHITE.g, colors.WHITE.b, true)[1]
+	-- Native realw excludes color/style tags counted by font:size.
+	if txt then txt.fw = math.min(txt.realw or width, txt.w or width) end
+	return txt
+end
+
+local function drawBuffText(txt, shader, x, y, value, paired, stacked)
+	if not txt or not txt.fw or not txt.h or txt.fw <= 0 or txt.h <= 0 then return end
+	local scale = math.min(1, 36 / txt.fw, (stacked and 16 or 36) / txt.h)
+	local w = math.max(1, math.floor(txt.fw * scale + 0.5))
+	local h = math.max(1, math.floor(txt.h * scale + 0.5))
+	if paired then
+		x = x + (value and 2 or 38 - w)
+		y = y + (value and 38 - h or 2)
+	else
+		x = x + (value and math.min(4, 38 - w) or math.floor((40 - w) / 2))
+		y = y + math.min(38 - h, math.floor((40 - h) / 2) + (value and 5 or 0))
+	end
+	-- toScreenFull derives UVs from the integer destination size.
+	local tw, th = txt._tex_w * w / txt.fw, txt._tex_h * h / txt.h
+	if shader then
+		shader:uniOutlineSize(1, 1)
+		shader:uniTextSize(txt._tex_w, txt._tex_h)
+	else
+		txt._tex:toScreenFull(x+1, y+1, w, h, tw, th, 0, 0, 0, 0.7)
+	end
+	if value then txt._tex:toScreenFull(x, y, w, h, tw, th, 0, 1, 0, 1)
+	else txt._tex:toScreenFull(x, y, w, h, tw, th) end
+end
+
+function _M:_drawBuffText(shader, x, y, duration, value)
+	if not duration and not value then return end
+	-- Keep the original font sizes for short pairs, split wide pairs into rows.
+	local stacked = duration and value and duration.fw + value.fw > 32
+	if shader then shader:use(true) end
+	drawBuffText(duration, shader, x, y, false, value, stacked)
+	drawBuffText(value, shader, x, y, true, duration, stacked)
+	if shader then shader:use(false) end
 end
 
 -- Minimalist builds draw closures around font:draw(...)[1]. Give it a
@@ -11171,7 +11283,7 @@ function _M:displayBuffs(scale, bx, by)
 			local count = 0
 			if type(player.sustain_talents) == "table" then
 				for tid, act in pairs(player.sustain_talents) do
-					if act then
+					if act and visibleSustain(player, tid) then
 						count = count + 1
 						if not self._cached_sustain_set[tid] then
 							sustain_cache_valid = false
@@ -11187,7 +11299,7 @@ function _M:displayBuffs(scale, bx, by)
 			local sset = {}
 			if type(player.sustain_talents) == "table" then
 				for tid, act in pairs(player.sustain_talents) do
-					if act then
+					if act and visibleSustain(player, tid) then
 						sustains[#sustains + 1] = { tid = tid, act = act }
 						sset[tid] = true
 					end
@@ -11247,25 +11359,16 @@ function _M:displayBuffs(scale, bx, by)
 								local font = self[fnt or "buff_font_small"]
 								if not ov.txt or ov.str ~= o or ov.font ~= font then
 									ov.str, ov.font = o, font
-									ov.txt = o and font and font.draw and self:_buffLabelFont(font):draw(o, 40, colors.WHITE.r, colors.WHITE.g, colors.WHITE.b, true)[1]
-									if ov.txt then ov.txt.fw, ov.txt.fh = font:size(o) end
+									ov.txt = o and font and font.draw and self:_buffText(self:_buffLabelFont(font), o)
 								end
-								local txt = ov.txt
-								if not txt then return end
-								if shader then
-									shader:use(true)
-									shader:uniOutlineSize(1, 1)
-									shader:uniTextSize(txt._tex_w, txt._tex_h)
-								else
-									txt._tex:toScreenFull(ox+4+2 + (32 - txt.fw)/2, oy+4+2 + (32 - txt.fh)/2, txt.w, txt.h, txt._tex_w, txt._tex_h, 0, 0, 0, 0.7)
-								end
-								txt._tex:toScreenFull(ox+4 + (32 - txt.fw)/2, oy+4 + (32 - txt.fh)/2, txt.w, txt.h, txt._tex_w, txt._tex_h)
-								if shader then shader:use(false) end
+								self:_drawBuffText(shader, ox, oy, ov.txt)
 							end
 						end
 						local desc_fct = function(button, mx, my, xrel, yrel, bxz, byz, event)
 							if event == "button" and button == "left" and not xrel and not yrel then
-								self:openMobileSustainDetailDialog(player, tid, t, displayName)
+								if player.sustain_talents and player.sustain_talents[tid] == act then
+									self:openMobileSustainDetailDialog(player, tid, t, displayName)
+								end
 								return true
 							end
 						end
@@ -11287,6 +11390,8 @@ function _M:displayBuffs(scale, bx, by)
 							if m.unregisterZone then m:unregisterZone("pbuff"..tid) end
 							m:registerZone(bx + lx * s_scale, by + ly * s_scale, hs, hs, self.pbuff[tid][4], nil, "pbuff"..tid, true, s_scale)
 						end
+						local zone = findNamedMouseZone(m, "pbuff"..tid)
+						if zone then zone.capture_key = self.pbuff[tid] end
 						next_sustain_zones["pbuff"..tid] = true
 					end
 					self.pbuff[tid][3](lx, ly)
@@ -11327,7 +11432,7 @@ function _M:displayBuffs(scale, bx, by)
 			if type(player.tmp) == "table" and type(player.tempeffect_def) == "table" then
 				for eff_id in pairs(player.tmp) do
 					local e = player.tempeffect_def[eff_id]
-					if e then
+					if visibleEffect(e) then
 						count = count + 1
 						if self._cached_temp_set[eff_id] ~= (e.status or "") then
 							temp_cache_valid = false
@@ -11344,7 +11449,7 @@ function _M:displayBuffs(scale, bx, by)
 			if type(player.tmp) == "table" and type(player.tempeffect_def) == "table" then
 				for eff_id, p in pairs(player.tmp) do
 					local e = player.tempeffect_def[eff_id]
-					if e then
+					if visibleEffect(e) then
 						local entry = { id = eff_id, e = e, p = p }
 						tset[eff_id] = e.status or ""
 						if e.status == "detrimental" then
@@ -11438,9 +11543,7 @@ function _M:displayBuffs(scale, bx, by)
 						local ent = ordered[idx]
 						local col = (idx - 1) % cols
 						local row = math.floor((idx - 1) / cols)
-						local allow_remove = (ent.e.status == "beneficial" and not ent.e.no_player_remove)
-							or (type(config) == "table" and type(config.settings) == "table" and config.settings.cheat)
-							or false
+						local allow_remove = canCancelEffect(ent.e)
 						local base_fct = self:_drawCachedEffect(player, ent,
 							col * hs, row * hs, hs, strip_x, strip_y, eff_scale, allow_remove)
 						self:_attachMobileTempEffectZone(player, ent.id, ent.e, ent.p, allow_remove, base_fct)
@@ -11512,7 +11615,7 @@ function _M:displayBuffs(scale, bx, by)
 			if type(player.tmp) == "table" and type(player.tempeffect_def) == "table" then
 				for eff_id in pairs(player.tmp) do
 					local e = player.tempeffect_def[eff_id]
-					if e then
+					if visibleEffect(e) then
 						tcount = tcount + 1
 						if self._cached_float_temp_set[eff_id] ~= (e.status or "") then
 							float_cache_valid = false
@@ -11523,7 +11626,7 @@ function _M:displayBuffs(scale, bx, by)
 			end
 			if float_cache_valid and type(player.sustain_talents) == "table" then
 				for tid, act in pairs(player.sustain_talents) do
-					if act then
+					if act and visibleSustain(player, tid) then
 						scount = scount + 1
 						if not self._cached_float_sus_set[tid] then
 							float_cache_valid = false
@@ -11557,7 +11660,7 @@ function _M:displayBuffs(scale, bx, by)
 			if type(player.tmp) == "table" and type(player.tempeffect_def) == "table" then
 				for eff_id, p in pairs(player.tmp) do
 					local e = player.tempeffect_def[eff_id]
-					if e then
+					if visibleEffect(e) then
 						pn = pn + 1
 						local ent = allocFloatEntry(pool, pn)
 						ent.kind, ent.id, ent.e, ent.p, ent.tid, ent.act = "temp", eff_id, e, p, nil, nil
@@ -11572,7 +11675,7 @@ function _M:displayBuffs(scale, bx, by)
 			end
 			if type(player.sustain_talents) == "table" then
 				for tid, act in pairs(player.sustain_talents) do
-					if act then
+					if act and visibleSustain(player, tid) then
 						pn = pn + 1
 						local ent = allocFloatEntry(pool, pn)
 						ent.kind, ent.id, ent.e, ent.p, ent.tid, ent.act = "sustain", nil, nil, nil, tid, act
@@ -11677,9 +11780,7 @@ function _M:displayBuffs(scale, bx, by)
 				local row = math.floor((idx - 1) / cols)
 				local lx, ly = col * hs, row * hs
 				if ent.kind == "temp" then
-					local allow_remove = (ent.e.status == "beneficial" and not ent.e.no_player_remove)
-						or (type(config) == "table" and type(config.settings) == "table" and config.settings.cheat)
-						or false
+					local allow_remove = canCancelEffect(ent.e)
 					local base_fct = self:_drawCachedEffect(player, ent,
 						lx, ly, hs, strip_x, strip_y, eff_scale, allow_remove)
 					self:_attachMobileTempEffectZone(player, ent.id, ent.e, ent.p, allow_remove, base_fct)
@@ -11705,25 +11806,16 @@ function _M:displayBuffs(scale, bx, by)
 									local font = self[fnt or "buff_font_small"]
 									if not ov.txt or ov.str ~= o or ov.font ~= font then
 										ov.str, ov.font = o, font
-										ov.txt = o and font and font.draw and self:_buffLabelFont(font):draw(o, 40, colors.WHITE.r, colors.WHITE.g, colors.WHITE.b, true)[1]
-										if ov.txt then ov.txt.fw, ov.txt.fh = font:size(o) end
+										ov.txt = o and font and font.draw and self:_buffText(self:_buffLabelFont(font), o)
 									end
-									local txt = ov.txt
-									if not txt then return end
-									if shader then
-										shader:use(true)
-										shader:uniOutlineSize(1, 1)
-										shader:uniTextSize(txt._tex_w, txt._tex_h)
-									else
-										txt._tex:toScreenFull(ox+4+2 + (32 - txt.fw)/2, oy+4+2 + (32 - txt.fh)/2, txt.w, txt.h, txt._tex_w, txt._tex_h, 0, 0, 0, 0.7)
-									end
-									txt._tex:toScreenFull(ox+4 + (32 - txt.fw)/2, oy+4 + (32 - txt.fh)/2, txt.w, txt.h, txt._tex_w, txt._tex_h)
-									if shader then shader:use(false) end
+									self:_drawBuffText(shader, ox, oy, ov.txt)
 								end
 							end
 							local desc_fct = function(button, mx, my, xrel, yrel, bxz, byz, event)
 								if event == "button" and button == "left" and not xrel and not yrel then
-									self:openMobileSustainDetailDialog(player, tid, t, displayName)
+									if player.sustain_talents and player.sustain_talents[tid] == act then
+										self:openMobileSustainDetailDialog(player, tid, t, displayName)
+									end
 									return true
 								end
 							end
@@ -11750,6 +11842,12 @@ function _M:displayBuffs(scale, bx, by)
 							end
 							if type(z) == "table" then
 								z.capture_key = zname
+								-- Keep the named zone stable, but bind taps to its current activation handler.
+								if not z.touch_resolver then
+									z.touch_resolver = function()
+										return {zone=z, capture_key=z.fct, pinchable=false, allow_down=false, touch_drag=false}
+									end
+								end
 								z.pinchable = false
 								z.allow_down = false
 								z.touch_drag = false
@@ -11818,6 +11916,22 @@ end
 local ORIENT_DOWN = { orient = "down" }
 local ORIENT_RIGHT = { orient = "right" }
 
+local function drawHotkeyHighlight(dq, x, y, s, g, b, a)
+	local bw = s < 24 and 1 or 2
+	if s < 20 then
+		-- With no badge padding, strokes can reach the first and last rows.
+		dq(x, y, 2, 1, 255, g, b, a)
+		dq(x + s - 2, y, 2, 1, 255, g, b, a)
+		dq(x, y + s - 1, 2, 1, 255, g, b, a)
+		dq(x + s - 2, y + s - 1, 2, 1, 255, g, b, a)
+	else
+		dq(x, y, s, bw, 255, g, b, a)
+		dq(x, y + s - bw, s, bw, 255, g, b, a)
+	end
+	dq(x, y, bw, s, 255, g, b, a)
+	dq(x + s - bw, y, bw, s, 255, g, b, a)
+end
+
 function _M:displayHotkeys(scale, bx, by)
 	-- Batch 35: keep hotkeys pinned and interactive during targeting (no hiding/drawer jump)
 	self.sizes.hotkeys = ORIENT_DOWN
@@ -11859,17 +11973,12 @@ function _M:displayHotkeys(scale, bx, by)
 			local ry = math.floor(hk_rect.y - by + row * slot_s + 0.5)
 			local rw = math.max(1, math.floor(slot_s + 0.5))
 			local rh = rw
-			if self._frames and self._frames.btn_sel then
+			if self._frames and self._frames.btn_sel and (rw >= 24 or not dq) then
 				UI:drawFrame(self._frames.btn_sel, rx, ry, 1.0, 0.92, 0.65, 0.92, rw, rh)
 			end
-			if type(core) == "table" and core.display and core.display.drawQuad then
-				local dq = core.display.drawQuad
+			if dq then
 				dq(rx + 2, ry + 2, math.max(1, rw - 4), math.max(1, rh - 4), 255, 225, 130, 58)
-				local bw = 2
-				dq(rx, ry, rw, bw, 255, 220, 95, 240)
-				dq(rx, ry + rh - bw, rw, bw, 255, 220, 95, 240)
-				dq(rx, ry, bw, rh, 255, 220, 95, 240)
-				dq(rx + rw - bw, ry, bw, rh, 255, 220, 95, 240)
+				drawHotkeyHighlight(dq, rx, ry, rw, 220, 95, 240)
 			end
 		end
 	end
@@ -13337,12 +13446,7 @@ function _M:drawMobileOverlay(frame_now, guards_synced)
 			local row = math.floor(idx / hk.cols)
 			local sx0 = hk.x + col * hk.slot_s
 			local sy0 = hk.y + row * hk.slot_s
-			local s = hk.slot_s
-			local bw = 2
-			core.display.drawQuad(sx0, sy0, s, bw, 255, 215, 70, 245)
-			core.display.drawQuad(sx0, sy0 + s - bw, s, bw, 255, 215, 70, 245)
-			core.display.drawQuad(sx0, sy0, bw, s, 255, 215, 70, 245)
-			core.display.drawQuad(sx0 + s - bw, sy0, bw, s, 255, 215, 70, 245)
+			drawHotkeyHighlight(core.display.drawQuad, sx0, sy0, hk.slot_s, 215, 70, 245)
 		end
 	end
 

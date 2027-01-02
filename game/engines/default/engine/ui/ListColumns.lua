@@ -783,6 +783,19 @@ function _M:rowAtY(y, offset_y, local_y)
 	return nil
 end
 
+function _M:touchChoiceAt(x, y)
+	if x < 0 or x >= self.w or y < 0 or y >= self.h then return end
+	if not self.hide_columns and y < self.row_height then
+		for i, col in ipairs(self.columns) do
+			x = x - col.width
+			if x < 0 then return -i, col end
+		end
+		return
+	end
+	-- The mouse handler accepts the full row width, including the scroll indicator.
+	return self:rowAtY(y, self._last_display_offset_y, self._last_display_local_y)
+end
+
 function _M:display(x, y, nb_keyframes, screen_x, screen_y, offset_x, offset_y, local_x, local_y)
 	self.last_display_x = screen_x
 	self.last_display_y = screen_y

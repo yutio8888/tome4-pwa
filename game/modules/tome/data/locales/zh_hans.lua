@@ -2475,6 +2475,11 @@ t([[#{bold}##GOLD#%s
 ]], "tformat")
 t("\
 ---\
+Tap to inspect or cancel early.", "\
+---\
+点按查看详情或提前取消效果。", "_t")
+t("\
+---\
 Right click to cancel early.", "\
 ---\
 右键点击提前结束效果。", "_t")

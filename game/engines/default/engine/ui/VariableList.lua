@@ -49,6 +49,19 @@ function _M:init(t)
 	Base.init(self, t)
 end
 
+function _M:touchChoiceAt(x, y)
+	if x < 0 or x >= self.w or y < 0 or y >= self.h then return end
+	-- The mouse handler accepts the full row width, including the scroll indicator.
+	return self:rowAtY(y)
+end
+
+function _M:rowAtY(y)
+	y = y + self.scroll
+	for i, item in ipairs(self.list) do
+		if y >= item.start_h and y < item.start_h + item.fh then return i, item end
+	end
+end
+
 function _M:generate()
 	self.mouse:reset()
 	self.key:reset()
@@ -157,14 +170,7 @@ function _M:generate()
 			if not ((self.all_clicks or button == "left") and event == "button") then
 				return
 			end
-			local hit_i, hit_item = nil, nil
-			for i = 1, #self.list do
-				local item = self.list[i]
-				if by + self.scroll >= item.start_h and by + self.scroll < item.start_h + item.fh then
-					hit_i, hit_item = i, item
-					break
-				end
-			end
+			local hit_i, hit_item = self:rowAtY(by)
 			if not hit_item then
 				self.prevclick_item = nil
 				return
@@ -189,18 +195,16 @@ function _M:generate()
 			return
 		end
 
-		for i = 1, #self.list do
-			local item = self.list[i]
-			if by + self.scroll >= item.start_h and by + self.scroll < item.start_h + item.fh then
-				if self.sel and self.list[self.sel] then self.list[self.sel].focus_decay = self.focus_decay_max end
-				self.sel = i
-				self:onSelect()
-				if (self.all_clicks or button == "left") and event == "button" then self:onUse(button, event) end
-				break
-			end
+		local hit = self:rowAtY(by)
+		if hit then
+			if self.sel and self.list[self.sel] then self.list[self.sel].focus_decay = self.focus_decay_max end
+			self.sel = hit
+			self:onSelect()
+			if (self.all_clicks or button == "left") and event == "button" then self:onUse(button, event) end
 		end
 	end)
 	if zone and util and util.isMobileUI and util.isMobileUI() then
+		zone.choice_list = self
 		zone.touch_scroll = function(dy, dx) self:touchScroll(dy, dx) end
 	end
 

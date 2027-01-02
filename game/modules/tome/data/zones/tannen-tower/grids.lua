@@ -35,9 +35,20 @@ newEntity{
 	on_move = function(self, x, y, who)
 		if who == game.player then
 			require("engine.ui.Dialog"):yesnoPopup(_t"Back and there again", _t"Enter the portal back to Last Hope?", function(ret)
-				if not ret then
-					game.player:hasQuest("east-portal"):back_to_last_hope()
+				if ret ~= false then return end
+				local quest = game.player:hasQuest("east-portal")
+				-- B167 saved the scene inline after changeLevel, even on denial.
+				-- Use the installed definition only for that saved function. Do not
+				-- replace the player's quest or bypass custom return handlers.
+				if not quest.arrive_last_hope and debug and debug.getinfo and type(quest.back_to_last_hope) == "function" then
+					local info = debug.getinfo(quest.back_to_last_hope, "Su")
+					if info and info.source == "@/data/quests/east-portal.lua" and info.nups == 0
+						and info.linedefined == 161 and info.lastlinedefined == 188 then
+						quest = setmetatable({}, {__index=_G})
+						setfenv(assert(loadfile("/data/quests/east-portal.lua")), quest)()
+					end
 				end
+				quest:back_to_last_hope()
 			end, _t"Stay", _t"Enter")
 		end
 	end,

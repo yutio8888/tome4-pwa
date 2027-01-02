@@ -14,11 +14,16 @@ class:bindHook("ToME:load", function()
 		local tid = self.T_STUNNING_BLOW_ASSAULT
 		if dummy or self.mobile_autofight_talent then
 			assert(self.mobile_autofight_mode == "talent" and self.mobile_autofight_talent == tid)
+			assert(self.hotkey[84][2] == tid and game.uiset.layout.hotkeys.preset == "dense")
 			local cd = self:isTalentCoolingDown(tid)
 			assert(cd and cd > 0, "missing cooldown after confirmation")
 			print(dummy and "QA hook cooldown" or "QA hook resumed cooldown", cd)
 			return
 		end
+		-- A 30-slot view crosses the 12-slot storage page at offset six.
+		-- Bind the two sides of each view boundary and the last saved slot.
+		for _,slot in ipairs{30,31,36,37,84} do self.hotkey[slot] = {"talent",tid} end
+		self.changed = true
 		local map = game.level.map
 		local skipped = 0
 		for z = 0, map.zdepth - 1 do
@@ -40,14 +45,20 @@ class:bindHook("ToME:load", function()
 		local t = dummy:getTalentFromId(dummy.T_FEARLESS_CLEAVE)
 		dummy.talents[t.id] = 5
 		dummy:setTalentTypeMastery(t.type[1], 1.3)
-		for id, expected in pairs{
-			T_STUNNING_BLOW_ASSAULT="震慑目标 8 回合",
-			T_PRECISE_STRIKES="仅凭公开的技能信息无法显示",
-		} do
-			local talent = dummy:getTalentFromId(id)
+		-- Compare the inspected actor's public text to its own desktop formula.
+		-- Learned levels matter, but the private remaining cooldown must never leak.
+		for _, id in ipairs{"T_STUNNING_BLOW_ASSAULT", "T_PRECISE_STRIKES", "T_SNIPE", "T_FLAME", "T_CLARITY"} do
+			local talent = assert(dummy:getTalentFromId(id), id)
+			local level, cooldown = dummy.talents[id], dummy.talents_cd[id]
+			dummy.talents[id], dummy.talents_cd[id] = 5, 84567
+			dummy:setTalentTypeMastery(talent.type[1], 1.3)
+			local expected = dummy:getTalentFullDescription(talent):toString()
 			local body = details.sheetTalentDetails(dummy,
-				{id=id, talent=talent, name=talent.name, raw_level=5, eff_level=6.5}, false)
-			assert(body:find(expected, 1, true), id.." "..body)
+				{id=id, talent=talent, name=talent.name, mode=talent.mode, raw_level=5, eff_level=6.5}, false)
+			assert(body == expected and not body:find("84567", 1, true), id.." "..body)
+			assert(dummy.talents[id] == 5 and dummy.talents_cd[id] == 84567)
+			if id == "T_STUNNING_BLOW_ASSAULT" then assert(body:find("震慑目标 8 回合", 1, true), body) end
+			dummy.talents[id], dummy.talents_cd[id] = level, cooldown
 		end
 		-- Auto-accepting a lone melee target would skip the aiming gesture.
 		config.settings.tome.immediate_melee_keys = false
@@ -64,12 +75,24 @@ class:bindHook("ToME:load", function()
 	function Sheet:showMobileTooltip(...)
 		local res = tooltip(self, ...)
 		if self.actor == dummy then
-			local text = self._mobile_tooltip_dialog._tooltip_text
+			local dialog = self._mobile_tooltip_dialog
+			local zone = dialog.uis[1].ui
+			assert(dialog.w > game.w * 0.65 and dialog.w < game.w and dialog.h < game.h)
+			assert(zone.h == zone.max_display and zone.h % zone.font_h == 0)
+			local text = dialog._tooltip_text
 			assert(text:find("Lv.6.5", 1, true) and text:find("×1.30", 1, true)
 				and text:find("145% 武器伤害", 1, true), text)
 			print("QA hook public tooltip PASS")
 		end
 		return res
+	end
+	local activate = Player.activateHotkey
+	function Player:activateHotkey(slot, ...)
+		if self == game.player then
+			local h = game.uiset.layout.hotkeys
+			print("QA hook hotbar", h.preset, h.cols*h.rows, slot)
+		end
+		return activate(self, slot, ...)
 	end
 	local fight = Mobile.performAutoFight
 	function Mobile:performAutoFight(...)

@@ -132,8 +132,13 @@ g.break_portal = function(self)
 	self.show_tooltip = false
 end
 g.change_level_check = function(self)
-	self:break_portal()
-	game:changeLevel(1, self.real_change(self.change_zone), {temporary_zone_shift=true, direct_switch=true})
+	if self.broken then return true end
+	game:changeLevel(1, self.real_change(self.change_zone), {
+		temporary_zone_shift=true, direct_switch=true,
+		on_travel_arrival=function(player)
+			self:break_portal()
+		end,
+	})
 	return true
 end
 g.on_move = function(self, x, y, who, act, couldpass)

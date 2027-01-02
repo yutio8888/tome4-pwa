@@ -108,16 +108,20 @@ return {
 			end
 		end
 	end,
+	check_escort_exit = function()
+		for _, e in pairs(game.level.entities) do
+			if e.define_as == "MELINDA" and not e.dead and core.fov.distance(game.player.x, game.player.y, e.x, e.y) > 1 then
+				require("engine.ui.Dialog"):simplePopup(_t"Crypt", _t"You cannot abandon Melinda here!")
+				return false
+			end
+		end
+		return true
+	end,
 	on_leave = function(lev, old_lev, newzone)
 		if not newzone then return end
 
 		local melinda
 		for uid, e in pairs(game.level.entities) do if e.define_as and e.define_as == "MELINDA" then melinda = e end end
-		if melinda and not melinda.dead and core.fov.distance(game.player.x, game.player.y, melinda.x, melinda.y) > 1 then
-			require("engine.ui.Dialog"):simplePopup(_t"Crypt", _t"You cannot abandon Melinda here!")
-			return nil, nil, true
-		end
-
 		local g = game.level.map(game.player.x, game.player.y, engine.Map.TERRAIN)
 		if melinda and not melinda.dead and not game.player:isQuestStatus("kryl-feijan-escape", engine.Quest.FAILED) and g and g.change_level then
 			game.player:setQuestStatus("kryl-feijan-escape", engine.Quest.DONE)

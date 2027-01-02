@@ -1248,25 +1248,19 @@ function _M:_runWithTradeModalGuard(side, target_obj, target_idx, fn, req_qty)
 						return orig_q_action(qty, unpack(args, 1, n_args))
 					end, qty)
 				end
-			-- Guard Buy/Sell yesnoPopup confirm button (left-aligned primary button) with locked quoted total
-			elseif type(modal_dlg.uis) == "table" and not modal_dlg._te4_store_guarded then
-				for i = 1, #modal_dlg.uis do
-					local u = modal_dlg.uis[i]
-					if u and u.left ~= nil and u.bottom ~= nil and u.ui and type(u.ui.fct) == "function" then
-						modal_dlg._te4_store_guarded = true
-						local mode = (side == "store") and "buy" or "sell"
-						local quoted_total, quote_err = dlg_self:_getMobileItemPrice(mode, target_obj, req_qty)
-						local ok_btn = u.ui
-						local orig_ok_fct = ok_btn.fct
-						ok_btn.fct = function(...)
-							if quote_err or not dlg_self:_validateLiveTradeTarget(side, target_obj, target_idx, req_qty, quoted_total, true) then
-								abortBlockedTrade(modal_dlg)
-								return
-							end
-							return orig_ok_fct(...)
-						end
-						break
+			-- The same affirmative button survives horizontal and stacked layouts.
+			elseif modal_dlg._mobileYesButton and not modal_dlg._te4_store_guarded then
+				modal_dlg._te4_store_guarded = true
+				local mode = (side == "store") and "buy" or "sell"
+				local quoted_total, quote_err = dlg_self:_getMobileItemPrice(mode, target_obj, req_qty)
+				local ok_btn = modal_dlg._mobileYesButton
+				local orig_ok_fct = ok_btn.fct
+				ok_btn.fct = function(...)
+					if quote_err or not dlg_self:_validateLiveTradeTarget(side, target_obj, target_idx, req_qty, quoted_total, true) then
+						abortBlockedTrade(modal_dlg)
+						return
 					end
+					return orig_ok_fct(...)
 				end
 			end
 		end

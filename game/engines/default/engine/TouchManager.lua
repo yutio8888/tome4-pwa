@@ -499,8 +499,36 @@ function TouchManager:_emitLongPress(mouse, x, y, target)
 	end
 end
 
+-- Keep the widget capture key for scrolling and inertia. Only a tap must
+-- also match the pressed row, including the object behind a reused row.
+local function choiceAt(target, x, y)
+	local w = target.widget or (target.zone and target.zone.choice_list)
+	if not (w and w.touchChoiceAt) then return end
+	if not target.to_local and not target.zone then return end -- custom action resolver
+	local index, row = w:touchChoiceAt(toLocalCoords(target, x, y))
+	return {widget=w, list=w.list, count=#w.list, index=index, row=row,
+		object=row and row.object, action=row and row.action, callback=row and row.fct}
+end
+
+local function disarmChoice(choice)
+	if choice then choice.widget.prevclick, choice.widget.prevclick_item = nil, nil end
+end
+
+local function matchesChoice(choice, target, x, y)
+	if not choice then return true end
+	local w = choice.widget
+	local hit = choiceAt(target, x, y)
+	if hit and hit.widget == w and hit.list == choice.list and hit.index == choice.index
+		and hit.count == choice.count and hit.row and hit.row == choice.row
+		and hit.object == choice.object and hit.action == choice.action and hit.callback == choice.callback then
+		return true
+	end
+	disarmChoice(choice)
+	return false
+end
+
 --- Synthesize a TAP as motion -> left down -> left up with per-step generation & handler guards.
-function TouchManager:_emitTap(mouse, x, y, target)
+function TouchManager:_emitTap(mouse, x, y, target, choice)
 	if not mouse then return end
 	if not self:_isCurrentMouse(mouse) then return end
 	local gen = self._gen
@@ -515,12 +543,15 @@ function TouchManager:_emitTap(mouse, x, y, target)
 			mouse:receiveMouseMotion("none", x, y, 0, 0)
 		end
 		if gen ~= self._gen or not self:_isCurrentMouse(mouse) then return end
+		-- Preview callbacks can rebuild or move a list during synthesized input.
+		if choice and not matchesChoice(choice, self:_resolveTarget(mouse, x, y), x, y) then return end
 		self.cursor_buttons = 1
 		down_sent = true
 		if mouse.receiveMouse then
 			mouse:receiveMouse("left", x, y, false)
 		end
-		if gen ~= self._gen or not self:_isCurrentMouse(mouse) then
+		if gen ~= self._gen or not self:_isCurrentMouse(mouse)
+			or (choice and not matchesChoice(choice, self:_resolveTarget(mouse, x, y), x, y)) then
 			down_sent = false
 			self.cursor_buttons = 0
 			self:_cancelTarget(mouse, target, x, y)
@@ -705,7 +736,7 @@ end
 function TouchManager:_isSameTargetAt(f_mouse, target, x, y)
 	if not (f_mouse and target and self:_isCurrentMouse(f_mouse)) then return false end
 	local cur_target = self:_resolveTarget(f_mouse, x, y)
-	return cur_target ~= nil and cur_target.capture_key == target.capture_key
+	return cur_target ~= nil and cur_target.capture_key == target.capture_key, cur_target
 end
 
 function TouchManager:_setFingerPressed(f, pressed, x, y)
@@ -810,6 +841,7 @@ function TouchManager:cancelAll(reason)
 			f.drag_cb = false
 			drag_cancel[#drag_cancel + 1] = f
 		end
+		disarmChoice(f.choice)
 		f.state = "CANCELLED"
 	end
 	self.fingers = {}
@@ -846,6 +878,7 @@ function TouchManager:onTouch(mouse, fingerId, x, y, dx, dy, pressure, isup, isc
 		local f = self.fingers[key]
 		if f then
 			clearTargetingTap()
+			disarmChoice(f.choice)
 			self.fingers[key] = nil
 			f.state = "CANCELLED"
 			self:_setFingerPressed(f, false, x, y)
@@ -882,6 +915,7 @@ function TouchManager:onTouch(mouse, fingerId, x, y, dx, dy, pressure, isup, isc
 			last_t = t,
 			state = "PENDING_TAP",
 			target = target,
+			choice = choiceAt(target, x, y),
 			scroll_mode = false,
 			drag_cb = false,
 			pressed_active = false,
@@ -985,14 +1019,21 @@ function TouchManager:onTouch(mouse, fingerId, x, y, dx, dy, pressure, isup, isc
 	-- fire on_long_press on UP instead of dropping the gesture.
 	local dist = hypot(x - start_x, y - start_y)
 	local long_press_ms = self:getLongPressMs()
-	if dist > self:getSlop() or mouse ~= f_mouse or not self:_isSameTargetAt(f_mouse, target, x, y) then
+	local same, released
+	if dist <= self:getSlop() and mouse == f_mouse then
+		same, released = self:_isSameTargetAt(f_mouse, target, x, y)
+	end
+	if not same then
 		-- Some platforms deliver the last movement only on release.
+		disarmChoice(f.choice)
 		clearTargetingTap()
 	elseif not isHoldNoLongPress(target) and (t - start_t) >= long_press_ms then
 		clearTargetingTap()
 		self:_emitLongPress(f_mouse, x, y, target)
 	else
-		self:_emitTap(f_mouse, x, y, target)
+		if matchesChoice(f.choice, released, x, y) then
+			self:_emitTap(f_mouse, x, y, target, f.choice)
+		end
 		if f.targeting_overlap then clearTargetingTap() end
 	end
 end

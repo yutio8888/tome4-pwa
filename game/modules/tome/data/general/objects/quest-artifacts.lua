@@ -337,15 +337,17 @@ You have heard of such items before. They are very useful to adventurers, allowi
 					game.logPlayer(who, "Space around you starts to dissolve...")
 					return {id=true, used=true}
 				elseif game.zone.force_farportal_recall then
-					require("engine.ui.Dialog"):yesnoLongPopup(_t"Force a recall", _t"The Fortress Shadow warned you that trying to force a recall without finding the portal back could break the exploratory farportal forever.", 500, function(ret)
-						if not ret then
-							who:setEffect(who.EFF_RECALL, 40, { where = self.recall_target or nil, allow_override=true })
-							game.logPlayer(who, "Space around you starts to dissolve...")
-							if rng.percent(90) and who:hasQuest("shertul-fortress") then
-								who:hasQuest("shertul-fortress"):break_farportal()
-							end
-						end
-					end, _t"Cancel", _t"Recall", true)
+					-- Unloading resumes the item coroutine before the regular callback.
+					-- Only the second button explicitly authorizes a forced recall.
+					local confirmed = false
+					local d = require("engine.ui.Dialog"):yesnoLongPopup(_t"Force a recall", _t"The Fortress Shadow warned you that trying to force a recall without finding the portal back could break the exploratory farportal forever.", 500, function() end, _t"Cancel", _t"Recall", true, nil, function(ret) confirmed = ret == false end)
+					who:talentDialog(d)
+					if not confirmed then return {id=true} end
+					who:setEffect(who.EFF_RECALL, 40, { where = self.recall_target or nil, allow_override=true })
+					game.logPlayer(who, "Space around you starts to dissolve...")
+					if rng.percent(90) and who:hasQuest("shertul-fortress") then
+						who:hasQuest("shertul-fortress"):break_farportal()
+					end
 					return {id=true, used=true}
 				end
 			end
@@ -398,40 +400,47 @@ Items in the chest will not encumber you.]],
 				local o = inven[i]
 				if o.__transmo then nb = nb + 1 end
 			end
+			local function confirm(text)
+				-- Capture the answer before unload resumes the item coroutine.
+				local confirmed = false
+				local d = require("engine.ui.Dialog"):yesnoPopup(_t"Transmogrification Chest", text,
+					function() end, nil, nil, nil, nil, function(ret) confirmed = ret == true end)
+				who:talentDialog(d)
+				return confirmed
+			end
 			if nb <= 0 then
 				local floor = game.level.map:getObjectTotal(who.x, who.y)
 				if floor == 0 then
 					if who:attr("has_transmo") >= 2 then
-						require("engine.ui.Dialog"):yesnoPopup(_t"Transmogrification Chest", _t"Make the Transmogrification Chest the default item's destroyer?", function(ret) if ret then
-							who.default_transmo_source = self
-						end end)
+						if not confirm(_t"Make the Transmogrification Chest the default item's destroyer?") then return {id=true} end
+						who.default_transmo_source = self
 					else
 						require("engine.ui.Dialog"):simplePopup(_t"Transmogrification Chest", _t"You do not have any items to transmogrify in your chest or on the floor.")
+						return {id=true}
 					end
 				else
-					require("engine.ui.Dialog"):yesnoPopup(_t"Transmogrification Chest", ("Transmogrify all %s item(s) on the floor?"):tformat(floor), function(ret)
-						if not ret then return end
-						for i = floor, 1, -1 do
-							local o = game.level.map:getObject(who.x, who.y, i)
-							if who:transmoFilter(o, self) then
-								game.level.map:removeObject(who.x, who.y, i)
-								who:transmoInven(nil, nil, o, self)
-							end
+					if not confirm(("Transmogrify all %s item(s) on the floor?"):tformat(floor)) then return {id=true} end
+					local converted = false
+					for i = floor, 1, -1 do
+						local o = game.level.map:getObject(who.x, who.y, i)
+						if who:transmoFilter(o, self) then
+							game.level.map:removeObject(who.x, who.y, i)
+							who:transmoInven(nil, nil, o, self)
+							converted = true
 						end
-					end)
+					end
+					if not converted then return {id=true} end
 				end
 				return {id=true, used=true}
 			end
 
-			require("engine.ui.Dialog"):yesnoPopup(_t"Transmogrification Chest", ("Transmogrify all %s item(s) in your chest?"):tformat(nb), function(ret)
-				if not ret then return end
-				for i = #inven, 1, -1 do
-					local o = inven[i]
-					if o.__transmo then
-						who:transmoInven(inven, i, o, self)
-					end
+			if not confirm(("Transmogrify all %s item(s) in your chest?"):tformat(nb)) then return {id=true} end
+			for i = #inven, 1, -1 do
+				local o = inven[i]
+				if o.__transmo then
+					who:transmoInven(inven, i, o, self)
 				end
-			end)
+			end
 			return {id=true, used=true}
 		end
 	},

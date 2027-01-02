@@ -52,7 +52,7 @@ local function restore(dest, backup)
 	if game.level and dest.x then game.level.map:updateMap(dest.x, dest.y) end
 end
 
-local function safeRollbackActor(live_actor, dup_snapshot)
+local function safeRollbackActor(live_actor, dup_snapshot, stale)
 	if type(live_actor) ~= "table" or type(dup_snapshot) ~= "table" or next(dup_snapshot) == nil then return end
 	local bx, by = live_actor.x, live_actor.y
 	local bdead = live_actor.dead
@@ -67,7 +67,8 @@ local function safeRollbackActor(live_actor, dup_snapshot)
 	if bdead ~= nil then live_actor.dead = bdead end
 	if blife ~= nil then live_actor.life = blife end
 	if bold_life ~= nil then live_actor.old_life = bold_life end
-	if bdie_at ~= nil then live_actor.die_at = bdie_at end
+	-- A live preview can change the death threshold through talent passives.
+	if (stale or bdead) and bdie_at ~= nil then live_actor.die_at = bdie_at end
 	live_actor.changed = (bchanged ~= nil) and bchanged or true
 	if live_actor.removeAllMOs then live_actor:removeAllMOs() end
 	if game and game.level and game.level.map and live_actor.x then game.level.map:updateMap(live_actor.x, live_actor.y) end
@@ -374,9 +375,10 @@ end
 
 function _M:cancel()
 	if self.is_mobile then
+		local stale = not self:isActorLiveForMutation()
 		local cur_golem = self.actor and self.actor.alchemy_golem
 		if type(self.actor_dup) == "table" and next(self.actor_dup) ~= nil then
-			safeRollbackActor(self.actor, self.actor_dup)
+			safeRollbackActor(self.actor, self.actor_dup, stale)
 		end
 		if self.actor then
 			if cur_golem ~= self._orig_golem then
@@ -386,7 +388,7 @@ function _M:cancel()
 			elseif self._orig_golem ~= nil and cur_golem == self._orig_golem then
 				self.actor.alchemy_golem = cur_golem
 				if self.golem_dup then
-					safeRollbackActor(cur_golem, self.golem_dup)
+					safeRollbackActor(cur_golem, self.golem_dup, stale)
 				end
 			end
 		end
@@ -445,9 +447,11 @@ function _M:finish()
 	end
 
 	if not self.on_birth then
-		for t_id, _ in pairs(self.talents_learned) do
+		for t_id, level in pairs(self.talents_learned) do
 			local t = self.actor:getTalentFromId(t_id)
-			if not self.actor:isTalentCoolingDown(t) and not self.actor_dup:knowTalent(t_id) then self.actor:startTalentCooldown(t) end
+			if level > 0 and self.actor:knowTalent(t_id) and not self.actor_dup:knowTalent(t_id) and not self.actor:isTalentCoolingDown(t) then
+				self.actor:startTalentCooldown(t)
+			end
 		end
 	end
 

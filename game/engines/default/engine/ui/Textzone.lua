@@ -36,6 +36,7 @@ function _M:init(t)
 	self.h = assert(t.height, "no list height")
 	self.scrollbar = t.scrollbar
 	self.auto_height = t.auto_height
+	self.max_height = t.max_height
 	self.auto_width = t.auto_width
 	self.has_box = t.has_box
 	self.fct = t.fct
@@ -65,7 +66,14 @@ function _M:generate()
 
 	if self.auto_height then 
 		self.h = self.font_h * max_lines 
-		self.dest_area.h = self.h 
+		if self.max_height then
+			-- Fit the wrapped lines in one layout pass. Leave long text scrollable.
+			local limit = self.max_height
+			if limit >= self.font_h then limit = limit - limit % self.font_h end
+			self.h = math.min(self.h, limit)
+			if self.scrollbar then self.scrollbar.h = self.h end
+		end
+		self.dest_area.h = self.h
 	end
 
 	self.max_display = max_lines * self.font_h

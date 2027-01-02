@@ -112,6 +112,12 @@ local function mobileTitleInset(d, title_h, title_y)
 	return 5 + (inside > 0 and inside + 2 or 0)
 end
 
+-- Web touch descriptions need room for the stat block and effect text.
+-- Keep an outside tap target on phones and cap line length on tablets.
+function _M.webDetailWidth(sw)
+	return math.floor(math.min(sw - 32, math.max(util.dp(480), sw * 0.74), util.dp(740)))
+end
+
 local function getMobilePopupBounds(d, title_h)
 	local safe = (util.getHudSafeArea and util.getHudSafeArea()) or util.getSafeArea()
 	local dp_fn = (util and util.dp) or function(v) return v end
@@ -514,6 +520,7 @@ function _M:yesnoPopup(title, text, fct, yes_text, no_text, no_leave, escape, pr
 	local ok = require("engine.ui.Button").new{text=yes_text or _t"Yes", height=btn_h, fct=function() if preexit_fct then preexit_fct(true) end game:unregisterDialog(d) fct(true) end}
 	local cancel = require("engine.ui.Button").new{text=no_text or _t"No", height=btn_h, fct=function() if preexit_fct then preexit_fct(false) end game:unregisterDialog(d) fct(false) end}
 	if mobile then
+		d._mobileYesButton = ok
 		loadMobileMessage(d, text, w + 20, ok, cancel)
 	else
 		d:loadUI{
@@ -1202,7 +1209,8 @@ function _M:findTouchTarget(bx, by)
 				if hitsWidget(ui, bx, by, util.isMobileUI()) then
 					local w = ui.ui
 					if w.findTouchTarget then
-						local sub = w:findTouchTarget(bx - ui.x, by - ui.y)
+						local sub = w:findTouchTarget(bx - ui.x, by - ui.y,
+							(self.display_x or 0) + ui.x, (self.display_y or 0) + ui.y)
 						if sub then return sub end
 					end
 					local ts = nil

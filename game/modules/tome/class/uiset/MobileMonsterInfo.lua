@@ -17,10 +17,11 @@
 local ok_dt, DamageType = pcall(require, "engine.DamageType")
 if not ok_dt then DamageType = nil end
 
---- Shared zero-RNG tactical data extraction and formatting helpers for Mobile
+--- Shared tactical data extraction and formatting helpers for Mobile
 -- monster inspection (MobileInspectCard and mobile CharacterSheet).
 -- Strict invariants:
---   - ZERO RNG calls (never calls actor:canBe() or actor:canSeeNoCache()).
+--   - Tactical summaries and visibility checks never roll for status or sight.
+--     Inspected anomaly and trap descriptions use their native random rolls.
 --   - Strict vanilla information boundary (never exposes enemy talents_cd;
 --     never passes force_id = true on unidentified gear; respects hide_level_tooltip).
 --   - Incompatible shield types are never summed together.
@@ -342,12 +343,14 @@ local function sheetCopy(value, seen)
 	return copy
 end
 
-function _M.sheetActorView(actor, can_cd)
+local privateSheetFields = {inven=true, object_talent_data=true, inscriptions=true, inscriptions_data=true}
+
+function _M.sheetActorView(actor, can_cd, methods)
 	if type(actor) ~= "table" then return end
 	local view = {}
 	local seen = {[actor] = view}
 	for key, value in pairs(actor) do
-		if type(value) ~= "table" then view[key] = value end
+		if type(value) ~= "table" and not (methods and type(value) == "function") then view[key] = value end
 	end
 	for _, key in ipairs{
 		"talents", "talents_types", "talents_types_mastery", "turn_procs",
@@ -356,7 +359,7 @@ function _M.sheetActorView(actor, can_cd)
 		"inc_damage", "damage_affinity", "flat_damage_armor", "on_melee_hit",
 		"melee_project", "ranged_project", "esp", "descriptor", "_temp_data",
 	} do
-		view[key] = sheetCopy(actor[key], seen)
+		if not methods or not privateSheetFields[key] then view[key] = sheetCopy(actor[key], seen) end
 	end
 	view.talents_cd = can_cd and sheetCopy(actor.talents_cd, seen) or {}
 	view.talents = view.talents or {}
@@ -367,7 +370,16 @@ function _M.sheetActorView(actor, can_cd)
 	-- Lazily detach additional addon state. The shared definition registries
 	-- are immutable inputs. Only the selected talent is copied for its callback.
 	return setmetatable(view, {__index = function(self, key)
+		if methods and (privateSheetFields[key] or key == "summoner" and rawget(actor, key)) then error("Private inspection data") end
 		local v = actor[key]
+		if methods and type(v) == "function" then
+			-- Do not call an instance override through a copied receiver.
+			if v ~= methods[key] then error("Non-class inspection method") end
+			return v
+		end
+		if methods and type(v) == "table" and rawget(v, "__CLASSNAME") then
+			error("External entity during inspection")
+		end
 		if type(v) ~= "table" or rawget(v, "__CLASSNAME")
 			or type(key) == "string" and key:match("_def$") then return v end
 		local copy = sheetCopy(v, seen)
@@ -376,12 +388,19 @@ function _M.sheetActorView(actor, can_cd)
 	end})
 end
 
--- Description callbacks are synchronous. Deny random draws rather than
--- inventing a result for them, and restore the caller's environment on errors.
+local function unavailableField()
+	error("Unavailable inspection field")
+end
+
+-- Guard synchronous callbacks by default. Only verified inspection formulas
+-- below can borrow the engine RNG. Always restore bindings, never rewind rolls.
 local function sheetCall(fn, ...)
 	local previous = rawget(_G, "rng")
+	local format, random, seed = string.format, math.random, math.randomseed
 	rawset(_G, "rng", false)
+	math.random, math.randomseed = unavailableField, unavailableField
 	local ok, value = pcall(fn, ...)
+	string.format, math.random, math.randomseed = format, random, seed
 	rawset(_G, "rng", previous)
 	if ok then return value end
 end
@@ -404,20 +423,17 @@ local function levelFormula(fn, env)
 	return setfenv(assert(loadstring(string.dump(fn))), env)
 end
 
-local function unavailableField()
-	error("Unavailable inspection field")
-end
-
 local function engineMethod(fn, path)
 	if type(fn) ~= "function" then return false end
 	local source = debug.getinfo(fn, "S").source
-	return source == "@" .. path or source == "@game/engines/default" .. path
+	local root = path:match("^/data/") and "@game/modules/tome" or "@game/engines/default"
+	return source == "@" .. path or source == root .. path
 end
 
-local function scriptDigest(path)
+local function scriptDigest(path, limit)
 	local file = fs.open(path, "r")
 	if not file then return false end
-	local ok, bytes = pcall(file.read, file, 8192)
+	local ok, bytes = pcall(file.read, file, limit or 8192)
 	file:close()
 	return ok and bytes and require("md5").sumhexa(bytes)
 end
@@ -511,6 +527,378 @@ local function levelDescription(item)
 	return levelFormula(info, env)(view, t)
 end
 
+local function stockTalentFunction(fn)
+	local src = debug.getinfo(fn, "S").source
+	return src:match("^@/data/talents/") or src:match("^@game/modules/tome/data/talents/")
+end
+
+-- Rebuild the module's reverse-argument aliases on the detached definition.
+-- A matching source alone does not establish which method was captured.
+local function inspectionMethod(def, key, fn, env)
+	-- Archery registers its shared range function outside the talent environment.
+	-- Check both the exported identity and the original registration alias.
+	if key == "range" and fn == rawget(env, "archery_range") then
+		local archery = package.loaded["mod.class.interface.Archery"]
+		local alias = rawget(def, "_range")
+		if not archery or fn ~= rawget(archery, "archery_range")
+			or debug.getinfo(fn, "S").source ~= "@/mod/class/interface/Archery.lua"
+			or not engineMethod(alias, "/data/talents.lua") or getfenv(alias) ~= env
+			or debug.getinfo(alias, "u").nups ~= 1 then return unavailableField end
+		local up, method = debug.getupvalue(alias, 1)
+		return up == "e" and method == fn and fn or unavailableField
+	end
+	if getfenv(fn) ~= env then return unavailableField end
+	local name = type(key) == "string" and key:match("^_(.+)$")
+	if not name then return stockTalentFunction(fn) and fn or unavailableField end
+	if not engineMethod(fn, "/data/talents.lua") or debug.getinfo(fn, "u").nups ~= 1 then return unavailableField end
+	local up, method = debug.getupvalue(fn, 1)
+	if up ~= "e" or type(method) ~= "function" or method ~= rawget(def, name)
+		or not stockTalentFunction(method) or getfenv(method) ~= env then return unavailableField end
+	return function(t, self, ...) return method(self, t, ...) end
+end
+
+-- Project only the first equipped item of slots used by stock formulas.
+-- Never traverse the pack, invoke item methods, or retain item metatables.
+local equipmentSlots = {
+	"MAINHAND", "OFFHAND", "BODY", "QUIVER", "PSIONIC_FOCUS",
+	"QS_MAINHAND", "QS_OFFHAND", "QS_QUIVER", "QS_PSIONIC_FOCUS",
+}
+local gearFields = {"type", "subtype", "archery", "archery_kind", "archery_ammo", "double_weapon",
+	"twohanded", "shield_normal_combat", "material_level"}
+local combatFields = {"dam", "damrange", "physspeed", "talented", "range", "atk", "apr", "physcrit",
+	"no_offhand_penalty", "block", "capacity", "spellplated", "reflective", "bloodruned"}
+
+local textMechanics = {type=true, subtype=true, archery=true, archery_kind=true, archery_ammo=true, talented=true}
+local function mechanics(source, fields)
+	local copy = {}
+	for _, key in ipairs(fields) do
+		local v = rawget(source, key)
+		if v ~= nil and type(v) ~= "boolean" and type(v) ~= "number"
+			and not (textMechanics[key] and type(v) == "string") then unavailableField() end
+		copy[key] = v
+	end
+	return copy
+end
+
+-- Psychometry only needs the material and three power flags of worn items.
+local function wornSources(actor, class)
+	local worn = {}
+	for id, slot in next, rawget(actor, "inven") do
+		if id ~= class.INVEN_INVEN and rawget(slot, "worn") then
+			local items = {worn=true}
+			worn[id] = items
+			while true do
+				local o = rawget(slot, #items + 1)
+				if not o then break end
+				local item = mechanics(o, {"material_level"})
+				local source = rawget(o, "power_source")
+				if source then item.power_source = mechanics(source, {"nature", "psionic", "antimagic"}) end
+				items[#items + 1] = item
+			end
+		end
+	end
+	return worn
+end
+
+-- Price flags consult only numeric properties and flat bonus maps. Resolve
+-- those lazily on a detached receiver without invoking any item callbacks.
+local function priceFields(source)
+	return setmetatable({}, {__index=function(_, key)
+		local value = rawget(source, key)
+		if value == nil or type(value) == "number" or type(value) == "boolean" then return value end
+		if type(value) ~= "table" then unavailableField() end
+		local values = {}
+		for k, v in next, value do
+			if type(k) ~= "number" and type(k) ~= "string" or type(v) ~= "number" and type(v) ~= "boolean" then unavailableField() end
+			values[k] = v
+		end
+		return values
+	end})
+end
+
+local function headSlot(actor, class)
+	if not class.INVEN_HEAD or actor.getInven ~= class.getInven or class.INVEN_HEAD == class.INVEN_INVEN then unavailableField() end
+	local slot = rawget(rawget(actor, "inven"), class.INVEN_HEAD)
+	if not slot then return end
+	if not rawget(slot, "worn") then unavailableField() end
+	local o = rawget(slot, 1)
+	if not o then return {} end
+	local object = package.loaded["mod.class.Object"]
+	local mt = getmetatable(o)
+	if type(mt) ~= "table" or rawget(mt, "__index") ~= object then unavailableField() end
+	local flags, rank = object.getPriceFlags, object.getPowerRank
+	if not engineMethod(flags, "/mod/class/Object.lua") or not engineMethod(rank, "/mod/class/Object.lua")
+		or rawget(o, "getPriceFlags") or rawget(o, "getPowerRank") or rawget(o, "attr") then unavailableField() end
+	local data = mechanics(o, {"greater_ego"})
+	for _, key in ipairs{"godslayer", "legendary", "unique", "egoed", "rare"} do data[key] = not not rawget(o, key) end
+	for _, key in ipairs{"carrier", "wielder", "combat"} do
+		local source = rawget(o, key)
+		if source then data[key] = priceFields(source) end
+	end
+	local price, power = flags(data), rank(data)
+	local item = mechanics(o, {"material_level", "skullcracker_mult", "metallic"})
+	item.getPriceFlags = function() return price end
+	item.getPowerRank = function() return power end
+	item.attr = function(self, key) if key == "metallic" then return self.metallic and self.metallic ~= 0 end end
+	return {item}
+end
+
+local function equipmentReader(actor, class, head)
+	local slots = {}
+	return function(_, which)
+		if head and which == class.INVEN_HEAD and actor.INVEN_HEAD == which then return headSlot(actor, class) end
+		if actor.getInven ~= class.getInven then unavailableField() end
+		local id, quickset
+		for _, name in ipairs(equipmentSlots) do
+			local index = class["INVEN_"..name]
+			if which == name or index and which == index then
+				id, quickset = index, name:sub(1, 3) == "QS_"
+				break
+			end
+		end
+		if not id or id == class.INVEN_INVEN then unavailableField() end
+		if slots[id] then return slots[id] end
+		local slot = rawget(rawget(actor, "inven"), id)
+		if slot == nil then return nil end
+		-- Secondary weapon slots are intentionally not marked worn.
+		if not quickset and rawget(slot, "worn") == false then unavailableField() end
+		local o = rawget(slot, 1)
+		local result = {}
+		if o then
+			local item = mechanics(o, gearFields)
+			for _, key in ipairs{"combat", "special_combat"} do
+				local combat = rawget(o, key)
+				if combat then
+					local data = mechanics(combat, combatFields)
+					local mods = rawget(combat, "dammod")
+					if mods then
+						data.dammod = {}
+						for stat, value in next, mods do
+							if type(stat) ~= "string" or type(value) ~= "number" then unavailableField() end
+							data.dammod[stat] = value
+						end
+					end
+					item[key] = data
+				end
+			end
+			result[1] = item
+		end
+		slots[id] = result
+		return result
+	end
+end
+
+-- Combat:combatSpellpowerRaw needs only Blighted Summoning and, when
+-- learned, Magic. Resolve both on detached inputs, never on the summoner.
+local function spellpowerOwner(owner, class)
+	local name = rawget(owner, "__CLASSNAME")
+	if name ~= "mod.class.NPC" and name ~= "mod.class.Player" and name ~= "mod.class.Actor" then unavailableField() end
+	local id = "T_BLIGHTED_SUMMONING"
+	if owner.T_BLIGHTED_SUMMONING ~= id or owner.knowTalent ~= class.knowTalent
+		or owner.getTalentLevelRaw ~= class.getTalentLevelRaw then unavailableField() end
+	local levels = rawget(owner, "_object_talent_levels")
+	local data = {
+		talents={[id]=rawget(rawget(owner, "talents"), id)},
+		_object_talent_levels=levels and {[id]=rawget(levels, id)},
+		getTalentLevelRaw=class.getTalentLevelRaw,
+	}
+	if not class.knowTalent(data, id) then return false end
+	if owner.getMag ~= class.getMag or owner.getStat ~= class.getStat then unavailableField() end
+	local mag = package.loaded["engine.interface.ActorStats"].STAT_MAG
+	local value = class.getMag{
+		stats={[mag]=rawget(rawget(owner, "stats"), mag)},
+		inc_stats={[mag]=rawget(rawget(owner, "inc_stats"), mag)},
+		getStat=class.getStat,
+	}
+	return {T_BLIGHTED_SUMMONING=id, knowTalent=function(_, tid) return tid == id end, getMag=function() return value end}
+end
+
+local anomalySource = "/data/talents/chronomancy/anomalies.lua"
+local trapSource = "/data/talents/cunning/traps.lua"
+
+local function stockHelpers(env, source, keys, owner)
+	for _, key in ipairs(keys) do
+		local fn = rawget(owner or env, key)
+		if not engineMethod(fn, source) or getfenv(fn) ~= env then return false end
+	end
+	return true
+end
+
+-- Both preparation descriptions enumerate designs outside the selected
+-- definition. Reject foreign summaries and unlock callbacks before rolling.
+local function stockTrapList(talents)
+	local env = talents.main_env
+	if not stockHelpers(env, trapSource, {"trap_stealth", "trap_effectiveness", "traps_getunlocked"}) then return false end
+	local defs = talents.talents_def
+	if not stockHelpers(env, trapSource, {"trapStealth"}, defs.T_TRAP_LAUNCHER)
+		or not stockHelpers(env, trapSource, {"getTrapMastery", "getDuration"}, defs.T_TRAP_MASTERY)
+		or not stockHelpers(env, trapSource, {"getTrapMastery"}, defs.T_TRAP_PRIMING) then return false end
+	local callbacks = {"short_info", "unlock_talent", "getDamage", "getPower", "getDuration", "getNb"}
+	local unlocked = game.state.unlocked_talents
+	for id in next, rawget(env, "trap_mastery_tids") do
+		local trap = rawget(defs, id)
+		if not trap or unlocked and type(rawget(unlocked, id)) == "function" then return false end
+		for _, key in ipairs(callbacks) do
+			local fn = rawget(trap, key)
+			if type(fn) == "function" and (not engineMethod(fn, trapSource) or getfenv(fn) ~= env) then return false end
+		end
+	end
+	return true
+end
+
+local function inspectedDescription(actor, item, anomalyBody)
+	local class = package.loaded["mod.class.Actor"]
+	local talents = package.loaded["engine.interface.ActorTalents"]
+	local full = class and rawget(class, "getTalentFullDescription")
+	if type(full) ~= "function" or actor.getTalentFullDescription ~= full then return end
+	local source = debug.getinfo(full, "S").source
+	if source ~= "@/mod/class/Actor.lua" and source ~= "@game/modules/tome/class/Actor.lua" then return end
+	local def = rawget(talents.talents_def, item.id)
+	if not def or not rawequal(def, item.talent) or rawget(def, "id") ~= item.id then return end
+	local group = rawget(rawget(def, "type"), 1)
+	if type(group) ~= "string" or def.is_object_use or def.is_pool or def.hide == true or def.hide == "always" then return end
+
+	-- Only accept the registration wrapper and a stock provider, optionally
+	-- wrapped by the reviewed translation helper. Never call arbitrary row data.
+	local info = rawget(def, "info")
+	-- The bundled translation adds a second wrapper just for Clarity.
+	-- Unwrap it without executing hook code, then check the normal chain.
+	local tail
+	if item.id == "T_CLARITY" and rawget(def, "__chn_clarity") then
+		local meta = debug.getinfo(info, "Su")
+		if meta.source ~= "@/hooks/chn-mod/load.lua" or meta.linedefined ~= 156 or meta.lastlinedefined ~= 162
+			or meta.nups ~= 2 or scriptDigest("/hooks/chn-mod/load.lua", 16384) ~= "7d10b95eba9dc00104d37fa2c62c465b" then return end
+		local key, inner = debug.getupvalue(info, 1)
+		local name, suffix = debug.getupvalue(info, 2)
+		if key ~= "info" or name ~= "tail" or suffix ~= " Exceptional focus on this talent can suppress your solipsism threshold." then return end
+		info, tail = inner, suffix
+	end
+	if not engineMethod(info, "/engine/interface/ActorTalents.lua") then return end
+	local key, provider = debug.getupvalue(info, 1)
+	if key ~= "info" or type(provider) ~= "function" then return end
+	local original = originalInfo(provider)
+	if not original or not stockTalentFunction(original) then return end
+	if getfenv(original) ~= talents.main_env then return end
+	if provider ~= original then
+		-- A lookalike closure can claim the helper's source and line range.
+		local helper = package.loaded["engine.i18nhelper"]
+		if not helper or not engineMethod(helper.replaceFormat, "/engine/i18nhelper.lua") then return end
+		local known = helper:replaceFormat(original)
+		if getfenv(known) ~= getfenv(provider) or string.dump(known) ~= string.dump(provider) then return end
+	end
+	-- The module creates a reverse-argument alias before registration.
+	local alias = rawget(def, "_info")
+	if not engineMethod(alias, "/data/talents.lua") then return end
+	local _, registered = debug.getupvalue(alias, 1)
+	if registered ~= original then return end
+	if tail and not engineMethod(original, "/data/talents/psionic/solipsism.lua") then return end
+
+	-- Only the installed slot contributes inscription parameters. Ignore
+	-- preview data, source objects, item names and all other slots.
+	local inscription
+	if item.is_inscription or def.is_inscription or group:match("^inscriptions/") then
+		if not def.is_inscription or not group:match("^inscriptions/") or not engineMethod(original, "/data/talents/misc/inscriptions.lua")
+			or not engineMethod(def.old_info, "/data/talents/misc/inscriptions.lua") then return end
+		local name = def.short_name
+		local slot = tonumber(name:match("_([1-6])$"))
+		if not slot or item.id ~= "T_"..name or rawget(actor.inscriptions, slot) ~= name then return end
+		inscription = rawget(actor.inscriptions_data, name)
+		if type(inscription) ~= "table" or rawget(inscription, "__id") ~= slot then return end
+	elseif group:match("/objects$") and not engineMethod(original, "/data/talents/misc/objects.lua") then
+		return
+	end
+
+	-- Only these registered stock descriptions need engine rolls. Keep
+	-- the rest of the sheet, including visibility and level fallback, guarded.
+	local trap = (item.id == "T_TRAP_MASTERY" or item.id == "T_TRAP_PRIMING")
+		and engineMethod(original, trapSource)
+	local anomaly = group == "chronomancy/anomalies" and engineMethod(original, anomalySource)
+	if anomalyBody and not anomaly then return end
+	if trap and not stockTrapList(talents) then return end
+	if anomaly then
+		if not stockHelpers(talents.main_env, anomalySource,
+			{"getAnomalyDuration", "getAnomalyEffectPower", "getAnomalyDamage", "getAnomalyRadius"})
+			or not stockHelpers(talents.main_env, "/data/talents/chronomancy/chronomancer.lua",
+				{"getParadoxModifier", "getParadoxSpellpower"}) then return end
+	end
+	local engineRng = (trap or anomaly) and rawget(_G, "rng")
+	local function describe(complete)
+		-- A failed builder may already have changed its working level or stacks.
+		local view = _M.sheetActorView(actor, false, class)
+		if inscription then
+			local data = {}
+			for k, v in next, inscription do
+				if type(v) == "number" or type(v) == "boolean" or k == "use_stat" and type(v) == "string" then
+					data[k] = v
+				elseif (k == "what" or k == "wards") and type(v) == "table" then
+					data[k] = {}
+					for id, value in next, v do
+						if type(value) == "number" or type(value) == "boolean" then data[k][id] = value end
+					end
+				end
+			end
+			view.inscriptions_data = {[def.short_name]=data}
+		end
+		view.getInven = equipmentReader(actor, class, item.id == "T_SKULLCRACKER"
+			and engineMethod(original, "/data/talents/techniques/thuggery.lua"))
+		local owner = rawget(actor, "summoner")
+		if owner then
+			view.combatSpellpowerRaw = function(_, add)
+				if actor.combatSpellpowerRaw ~= class.combatSpellpowerRaw then unavailableField() end
+				local proxy = setmetatable({summoner=spellpowerOwner(owner, class)}, {__index=view})
+				return class.combatSpellpowerRaw(proxy, add)
+			end
+		end
+		view.triggerHook = function() end
+		view.getReplacedSustains = function() return {} end
+		view.talents_add_levels_custom = {}
+		local t = sheetCopy(def, {})
+		for k, fn in pairs(t) do
+			if type(fn) == "function" and k ~= "info" then
+				t[k] = inspectionMethod(def, k, fn, talents.main_env)
+			end
+		end
+		if tail then
+			t.info = function(...)
+				local text = info(...)
+				if text:sub(-#tail) == tail then return text:sub(1, -#tail-1).._t(tail) end
+				return text
+			end
+		elseif item.id == "T_PSYCHOMETRY" and engineMethod(original, "/data/talents/psionic/mentalism.lua") then
+			local count = t.getPsychometryCount
+			if not engineMethod(count, "/data/talents/psionic/mentalism.lua") then return end
+			t.getPsychometryCount = function(self, talent)
+				return count(setmetatable({inven=wornSources(actor, class)}, {__index=self}), talent)
+			end
+		end
+		-- Dual Weapon Mastery's stock info assigns three module globals.
+		local env = talents.main_env
+		local mult, block, chance = rawget(env, "mult"), rawget(env, "block"), rawget(env, "chance")
+		-- Dragonsfire Trap's nested short_info writes dam in the talent environment.
+		local dam = rawget(env, "dam")
+		local state = trap and game.state
+		local unlocked = state and rawget(state, "unlocked_talents")
+		local result = withZeroRngCanSee(view, function()
+			if engineRng then rawset(_G, "rng", engineRng) end
+			if complete then return full(view, t):toString() end
+			return t.info(view, t)
+		end)
+		if trap then
+			rawset(env, "dam", dam)
+			-- GameState:unlockTalentCheck lazily creates this table.
+			rawset(state, "unlocked_talents", unlocked)
+		end
+		rawset(env, "mult", mult)
+		rawset(env, "block", block)
+		rawset(env, "chance", chance)
+		return result
+	end
+	if anomalyBody then return sheetCall(describe, false) end
+	local text = sheetCall(describe, true)
+	if type(text) == "string" and _M.stripColorCodes(text):find("%S") then return text end
+	return sheetCall(describe, false)
+end
+
 function _M.sheetTalentDetails(actor, item, trusted)
 	if trusted and item.talent then
 		local text = sheetCall(function()
@@ -518,6 +906,10 @@ function _M.sheetTalentDetails(actor, item, trusted)
 			if type(d) == "table" then return d:toString() end
 			return d
 		end)
+		if type(text) == "string" and _M.stripColorCodes(text):find("%S") then return text end
+	end
+	if not trusted and item.talent then
+		local text = safeCall(inspectedDescription, actor, item)
 		if type(text) == "string" and _M.stripColorCodes(text):find("%S") then return text end
 	end
 	local text = safeCall(levelDescription, item)
@@ -1019,8 +1411,418 @@ function _M.extractProtections(actor)
 	return res
 end
 
+-- Only registered module effects may supply callbacks to inspection views.
+-- The translation wraps long_desc, but not display_desc or charges.
+local effectHooks = {
+	["e96c0652ee96ce4eded78c7936fcb361"] = {line=124, digest="c6aa066a206a4b08dac2e79e791328c9"},
+	["2c20fb258b9101750e5204b0900b1260"] = {line=134, digest="7d10b95eba9dc00104d37fa2c62c465b"},
+}
+local effectFiles = {magical=true, physical=true, mental=true, other=true, floor=true}
+local function effectMethod(fn, registry, checks)
+	if type(fn) ~= "function" then return end
+	local meta = debug.getinfo(fn, "Su")
+	local original = fn
+	if meta.source == "@/engine/i18nhelper.lua" then
+		if meta.linedefined ~= 5 or meta.lastlinedefined ~= 23 or meta.nups ~= 1 then return end
+		local key, inner = debug.getupvalue(fn, 1)
+		if key ~= "func" or type(inner) ~= "function" then return end
+		if checks.translated == nil then
+			checks.hook = effectHooks[scriptDigest("/engine/i18nhelper.lua")]
+			checks.translated = checks.hook
+				and scriptDigest("/mod/addons/chn-mod/superload/engine/interface/ActorTemporaryEffects.lua") == "d06a18bfbab33365d92be1508df3985b"
+		end
+		if not checks.translated then return end
+		local helper = package.loaded["engine.i18nhelper"]
+		if not helper or not engineMethod(helper.replaceFormat, "/engine/i18nhelper.lua") then return end
+		if getfenv(helper.replaceFormat) ~= getfenv(fn) then return end
+		local known = helper:replaceFormat(inner)
+		if getfenv(known) ~= getfenv(fn) or string.dump(known) ~= string.dump(fn) then return end
+		original = inner
+		meta = debug.getinfo(original, "S")
+	end
+	local file = meta.source:match("^@/data/timed_effects/(%w+)%.lua$")
+	if not effectFiles[file] or not rawequal(rawget(getfenv(original), "TemporaryEffects"), registry) then return end
+	if engineMethod(registry.newEffect, "/data/timed_effects.lua") and getfenv(original) ~= getfenv(registry.newEffect) then return end
+	return fn
+end
+
+-- Copy flat numeric modifiers, never references to entities or equipment.
+local function effectNumbers(values)
+	if type(values) ~= "table" or rawget(values, "__CLASSNAME") then return end
+	local out = {}
+	for k, v in next, values do
+		if (type(k) == "number" or type(k) == "string") and (type(v) == "number" or type(v) == "boolean") then out[k] = v end
+	end
+	return out
+end
+
+local function effectAttr(self, key)
+	local v = rawget(self, key)
+	if v and v ~= 0 then return v end
+end
+
+local function effectName(self) return self.name end
+
+local function effectActor(actor, viewer, inspected)
+	local view = {name=_t"something", getName=effectName, attr=effectAttr}
+	if type(actor) ~= "table" then return view end
+	local class = rawget(actor, "__CLASSNAME")
+	if not inspected and class ~= "mod.class.Actor" and class ~= "mod.class.NPC" and class ~= "mod.class.Player" then return view end
+	-- An external source is not necessarily on the map or visible. Only
+	-- identify the inspected actor and viewer; never call a source's getName.
+	if inspected or rawequal(actor, viewer) then
+		local name = rawget(actor, "name")
+		if type(name) == "string" then view.name = _M.stripColorCodes(name) end
+	end
+	for _, key in ipairs{"level", "dazed", "stunned", "numbed", "generic_damage_penalty",
+		"invisible_damage_penalty", "invisible_damage_penalty_divisor"} do
+		local v = rawget(actor, key)
+		if type(v) == "number" or type(v) == "boolean" then view[key] = v end
+	end
+	local talents = package.loaded["engine.interface.ActorTalents"]
+	local combat = package.loaded["mod.class.interface.Combat"]
+	if talents and engineMethod(talents.damDesc, "/data/talents.lua") then view.damDesc = talents.damDesc end
+	if combat and type(combat.combatGetDamageIncrease) == "function"
+		and debug.getinfo(combat.combatGetDamageIncrease, "S").source == "@/mod/class/interface/Combat.lua" then
+		view.combatGetDamageIncrease = combat.combatGetDamageIncrease
+	end
+	view.inc_damage = effectNumbers(rawget(actor, "inc_damage"))
+	view.auto_highest_inc_damage = effectNumbers(rawget(actor, "auto_highest_inc_damage"))
+	view.inc_damage_level_penalty = effectNumbers(rawget(actor, "inc_damage_level_penalty"))
+	return view
+end
+
+-- The reviewed hook only localizes the leading "pinned" token. Verify the
+-- chain, then apply that substitution without running the addon's hook.
+local function bearTrapDescription(fn, registry, checks)
+	local meta = debug.getinfo(fn, "Su")
+	if meta.source ~= "@/hooks/chn-mod/load.lua" or meta.nups ~= 1 then return end
+	local key, inner = debug.getupvalue(fn, 1)
+	if key ~= "long_desc" or not engineMethod(inner, "/engine/i18nhelper.lua")
+		or not effectMethod(inner, registry, checks) then return end
+	local hook = checks.hook
+	if meta.linedefined ~= hook.line or meta.lastlinedefined ~= hook.line + 10
+		or scriptDigest("/hooks/chn-mod/load.lua", 16384) ~= hook.digest then return end
+	return function(actor, p)
+		local text = inner(actor, p)
+		local prefix, pinned = _t"Caught in a bear trap: ", _t"pinned##bear_trap"
+		if p.pinid and pinned ~= "pinned##bear_trap" and text:sub(1, #prefix+6) == prefix.."pinned" then
+			return prefix..pinned..text:sub(#prefix+7)
+		end
+		return text
+	end
+end
+
+-- Standalone views may lack a registry. Accept only literal string
+-- providers there, without executing even the original function.
+local function literalText(fn)
+	-- Web uses Lua 5.1. Without a registry or LuaJIT inspection, fail closed.
+	if type(fn) ~= "function" or not jit then return end
+	local j = require "jit.util"
+	local function literal() return "text" end
+	if j.funcbc(fn, 1) == j.funcbc(literal, 1) and j.funcbc(fn, 2) == j.funcbc(literal, 2)
+		and not j.funcbc(fn, 3) then
+		local value = j.funck(fn, -1)
+		if type(value) == "string" then return value end
+	end
+end
+
+-- Original Predator iterates every level entity, including unseen prey.
+-- Keep the registered numeric clause only. Never query the map or mark list.
+local function predatorDescription(def, registry, checks, view, params)
+	local fn = rawget(def, "long_desc")
+	if engineMethod(fn, "/hooks/chn-mod/creature_subtype.lua") then
+		local meta = debug.getinfo(fn, "Su")
+		local key, inner = debug.getupvalue(fn, 1)
+		if not rawget(def, "__chn_creature_subtype") or meta.linedefined ~= 32 or meta.lastlinedefined ~= 49
+			or meta.nups ~= 2 or key ~= "long_desc" or not engineMethod(inner, "/engine/i18nhelper.lua")
+			or scriptDigest("/hooks/chn-mod/creature_subtype.lua") ~= "bc077f32a6d0c63595ebcfe166699fb1" then return end
+		fn = inner
+	end
+	if type(params.power) ~= "number" or not effectMethod(fn, registry, checks) then return end
+	if engineMethod(fn, "/engine/i18nhelper.lua") then fn = select(2, debug.getupvalue(fn, 1)) end
+	if not engineMethod(fn, "/data/timed_effects/other.lua") or debug.getupvalue(fn, 1) then return end
+	-- Use the stock no-level branch without replacing the global game.
+	local describe = setfenv(assert(loadstring(string.dump(fn))), {game={}, _t=_t})
+	return describe(view, params)
+end
+
+-- Effect parameters contain plain lists and dictionaries as well as actors,
+-- inventory references, temporary-value handles and rendering objects.
+-- Copy ordinary values only. Never follow a live entity or its metatable.
+local privateEffectKeys = {
+	src=true, target=true, trgt=true, summoner=true, owner=true, actor=true, source=true,
+	object=true, item=true, inven=true, equipment=true, gem=true, effects=true, talents_cd=true,
+	particles=true, __tmpvals=true, __orig_params=true, name=true, dtype=true,
+}
+local function copyEffectData(input, depth, seen)
+	if type(input) ~= "table" or seen[input] or rawget(input, "__CLASSNAME") or getmetatable(input) then return end
+	seen[input] = true
+	local result = {}
+	for key, value in next, input do
+		if (type(key) == "string" or type(key) == "number") and not privateEffectKeys[key] then
+			local kind = type(value)
+			if kind == "string" or kind == "number" or kind == "boolean" then
+				result[key] = value
+			elseif kind == "table" and depth > 0 then
+				result[key] = copyEffectData(value, depth-1, seen)
+			end
+		end
+	end
+	seen[input] = nil
+	return result
+end
+
+local function effectParameters(id, params, actor, view, authorized)
+	local p = copyEffectData(params, 2, {})
+	if not p then return end
+	if id == "EFF_CHROMATIC_RESISTANCE" then
+		local dtype = rawget(params, "dtype")
+		if type(dtype) == "table" and DamageType and rawequal(dtype, rawget(DamageType.dam_def, p.type))
+			and type(rawget(dtype, "name")) == "string" then p.dtype = {name=rawget(dtype, "name")} end
+	elseif id == "EFF_WARD" then
+		local particles = rawget(params, "particles")
+		if type(particles) == "table" and not getmetatable(particles) and #particles <= 256 then
+			p.particles = {}
+			for i = 1, #particles do p.particles[i] = true end
+		end
+	elseif id == "EFF_CRYSTAL_BUFF" then
+		local name = rawget(params, "name")
+		p.name = authorized and type(name) == "string" and name or _t"something"
+	elseif id == "EFF_VULNERABILITY_POISON" then
+		local vals = rawget(params, "__tmpvals")
+		local slot = type(vals) == "table" and rawget(vals, 2)
+		local key = type(slot) == "table" and rawget(slot, 1) == "poison_immune" and rawget(slot, 2)
+		local values = rawget(actor, "compute_vals")
+		if type(key) == "number" and type(values) == "table" then
+			p.__tmpvals = {[2]={"poison_immune",key}}
+			local value = rawget(values, key)
+			if type(value) == "number" then view.compute_vals = {[key]=value} end
+		end
+		view.getTemporaryValue = function(self, k) return self.compute_vals and self.compute_vals[k] end
+	end
+	return p
+end
+
+-- Only these effects need class formulas beyond the plain effect fields.
+-- Resolve numeric inputs on a detached receiver. Never dispatch through
+-- the inspected actor, its talent overrides or its equipment.
+local combatEffects = {
+	EFF_THROWING_KNIVES=true, EFF_ELEMENTAL_HARMONY=true, EFF_GESTURE_OF_GUARDING=true,
+	EFF_CURSE_OF_NIGHTMARES=true, EFF_KINSPIKE_SHIELD=true, EFF_THERMSPIKE_SHIELD=true,
+	EFF_CHARGESPIKE_SHIELD=true, EFF_DEFENSIVE_GRAPPLING=true, EFF_STALKER=true, EFF_STALKED=true,
+}
+
+local function effectCombat(view, actor, id)
+	local talents = package.loaded["engine.interface.ActorTalents"]
+	local combat = package.loaded["mod.class.interface.Combat"]
+	local stats = package.loaded["engine.interface.ActorStats"]
+	local class = package.loaded["mod.class.Actor"]
+	for _, key in ipairs{"stats", "inc_stats", "talents", "talents_types_mastery", "talents_mastery_bonus",
+		"talents_add_levels", "combat"} do view[key] = effectNumbers(rawget(actor, key)) end
+	for _, key in ipairs{"combat_precomputed_accuracy", "combat_precomputed_physpower", "combat_precomputed_mindpower",
+		"combat_atk", "combat_apr", "combat_dam", "combat_physcrit", "combat_spellcrit", "combat_generic_crit",
+		"combat_mindpower", "combat_critical_power", "combat_generic_power", "psychometry_power", "scoured",
+		"blood_frenzy", "hit_penalty_2h", "use_psi_combat", "all_talents_bonus_level", "spells_bonus_level"} do
+		local value = rawget(actor, key)
+		if type(value) == "number" or type(value) == "boolean" then view[key] = value end
+	end
+	local active = rawget(actor, "sustain_talents")
+	view.sustain_talents = {}
+	for _, key in ipairs{"T_BLOOD_FRENZY","T_GESTURE_OF_PAIN"} do
+		if active and rawget(active, key) then view.sustain_talents[key] = true end
+	end
+	local hands = {}
+	local needsHands = id == "EFF_GESTURE_OF_GUARDING" or id == "EFF_DEFENSIVE_GRAPPLING"
+		or id == "EFF_THROWING_KNIVES" or id == "EFF_CURSE_OF_NIGHTMARES"
+	local inventory = needsHands and rawget(actor, "inven")
+	for _, hand in ipairs{"MAINHAND","OFFHAND"} do
+		local slot = class and class["INVEN_"..hand] or rawget(actor, "INVEN_"..hand)
+		local items = slot and inventory and rawget(inventory, slot)
+		if items then
+			local item = rawget(items, 1)
+			hands[hand] = {}
+			if item then
+				local held = {}
+				if type(item) == "table" and rawget(item, "subtype") == "mindstar" then
+					held.subtype = "mindstar"
+					held.combat = effectNumbers(rawget(item, "combat"))
+				end
+				hands[hand][1] = held
+			end
+		end
+	end
+	view.getInven = function(_, key)
+		if not inventory then unavailableField() end
+		return hands[key]
+	end
+	view.triggerHook = function() end
+	local callbacks = rawget(actor, "talents_on_combat_attack")
+	view.fireTalentCheck = function(_, event)
+		if event ~= "callbackOnCombatAttack" or callbacks and next(rawget(callbacks, "__priorities") or callbacks) then unavailableField() end
+	end
+	local copies = {}
+	view.getTalentFromId = function(_, tid)
+		if not tid then return end
+		if copies[tid] then return copies[tid] end
+		local def = rawget(talents.talents_def, tid)
+		if not def or rawget(def, "id") ~= tid then return end
+		local t = {id=tid, type={rawget(rawget(def, "type"), 1)}, is_spell=rawget(def, "is_spell") == true}
+		for key, fn in next, def do
+			if type(fn) == "function" and type(key) == "string" and (key:match("^get%u") or key=="range"
+				or key=="knivesInfo" or key=="bonus" or tid=="T_ELEMENTAL_HARMONY" and key:match("^[a-z]+%u")) then
+				t[key] = inspectionMethod(def, key, fn, talents.main_env)
+			end
+		end
+		copies[tid] = t
+		return t
+	end
+	view.callTalent = function(self, tid, key, ...)
+		local t = self:getTalentFromId(tid)
+		return t[key](self, t, ...)
+	end
+	setmetatable(view, {__index=function(_, key)
+		if type(key) ~= "string" then return end
+		if key:match("^T_") then return key end
+		if not (key:match("^get%u") or key:match("^combat%u") or key:match("^rescale%u")
+			or key == "knowTalent" or key == "alterTalentLevelRaw" or key == "isTalentActive" or key == "isUnarmed") then return end
+		if class and engineMethod(class[key], "/mod/class/Actor.lua") and
+			(key == "getTalentTypeMastery" or key == "alterTalentLevelRaw") then return class[key] end
+		if combat and engineMethod(combat[key], "/mod/class/interface/Combat.lua") then return combat[key] end
+		if stats and engineMethod(stats[key], "/engine/interface/ActorStats.lua") then return stats[key] end
+		if talents and engineMethod(talents[key], "/engine/interface/ActorTalents.lua") then return talents[key] end
+	end})
+end
+
+local function inspectionEffectValues(actor, viewer, id, def, params, checks, authorized, title_only)
+	local registry = package.loaded["engine.interface.ActorTemporaryEffects"]
+	if not registry or not rawequal(rawget(registry.tempeffect_def, id), def)
+		or rawget(def, "id") ~= id or id ~= "EFF_"..rawget(def, "name") then return end
+	local view = effectActor(actor, viewer, true)
+	for _, key in ipairs{"damage_shield_absorb", "damage_shield_reflect", "displacement_shield",
+		"kinspike_shield_absorb", "thermspike_shield_absorb", "chargespike_shield_absorb",
+		"resonance_field_absorb", "time_shield_absorb", "clear_mind_immune", "max_life",
+		"size_category", "brawler_block", "disarmed", "encased_in_ice", "spell_failure", "no_evasion", "x", "y"} do
+		local v = rawget(actor, key)
+		if type(v) == "number" or type(v) == "boolean" then view[key] = v end
+	end
+	local p = effectParameters(id, params, actor, view, authorized)
+	if not p then return end
+	for _, key in ipairs{"src", "target", "trgt"} do
+		local entity = rawget(params, key)
+		if entity then p[key] = rawequal(entity, actor) and view or effectActor(entity, viewer) end
+	end
+	if id == "EFF_PANICKED" and not p.src then p.src = effectActor(nil) end
+	if id == "EFF_ZONE_AURA_CHALLENGE" and authorized then
+		local quests = rawget(actor, "quests")
+		local q = quests and rawget(quests, p.id_challenge_quest)
+		if type(q) == "table" and type(rawget(q, "name")) == "string" then
+			view.quests = {[p.id_challenge_quest]={name=rawget(q, "name")}}
+			view.hasQuest = function(self, key) return self.quests[key] end
+		end
+	elseif id == "EFF_TIME_STOP" then
+		-- The stock counter calls removeEffect when exhausted. Give it the
+		-- energy value only and no route to resume animations.
+		view.energy = effectNumbers(rawget(actor, "energy"))
+		view.removeEffect = function() end
+	elseif id == "EFF_STALKER" or id == "EFF_STALKED" then
+		-- A remote stalker or prey is not necessarily visible. The stock
+		-- description has a short form when no linked effect is available.
+		local key = id == "EFF_STALKER" and "target" or "src"
+		local other = rawget(params, key)
+		local link = id == "EFF_STALKER" and "EFF_STALKED" or "EFF_STALKER"
+		local subject = p[key]
+		if subject and engineMethod(registry.hasEffect, "/engine/interface/ActorTemporaryEffects.lua") then
+			subject.hasEffect, subject.tmp, subject[link] = registry.hasEffect, {}, link
+			if rawequal(other, viewer) and type(other) == "table" and subject.damDesc then
+				subject.tmp[link] = effectNumbers(rawget(other.tmp, link))
+				if key == "src" then effectCombat(subject, other) end
+			end
+		end
+	elseif id == "EFF_STARLIGHT_FATIGUE" and p.src and type(rawget(params, "src")) == "table" then
+		p.src.summoner = effectActor(rawget(params.src, "summoner"), viewer)
+	elseif id == "EFF_SEAL_FATE" then
+		local spin = rawget(actor.tmp, "EFF_SPIN_FATE")
+		view.EFF_SPIN_FATE = "EFF_SPIN_FATE"
+		view.tmp = {EFF_SPIN_FATE=effectNumbers(spin)}
+		if engineMethod(registry.hasEffect, "/engine/interface/ActorTemporaryEffects.lua") then view.hasEffect = registry.hasEffect end
+	elseif id == "EFF_ELDRITCH_STONE" then
+		local res = package.loaded["engine.interface.ActorResource"]
+		local talents = package.loaded["engine.interface.ActorTalents"]
+		local eq, minimum = rawget(actor, "equilibrium"), rawget(actor, "min_equilibrium")
+		if type(eq) ~= "number" or type(minimum) ~= "number" then return end
+		view.equilibrium, view.min_equilibrium = eq, minimum
+		view.talents = effectNumbers(rawget(actor, "talents"))
+		for _, key in ipairs{"getEquilibrium", "getMinEquilibrium"} do
+			if res and engineMethod(res[key], "/engine/interface/ActorResource.lua") then view[key] = res[key] end
+		end
+		for _, key in ipairs{"knowTalent", "getTalentLevelRaw"} do
+			if talents and engineMethod(talents[key], "/engine/interface/ActorTalents.lua") then view[key] = talents[key] end
+		end
+	elseif id == "EFF_PARRY" or id == "EFF_DUAL_WEAPON_DEFENSE" or id == "EFF_COUNTER_ATTACKING"
+		or id == "EFF_DEFENSIVE_GRAPPLING" or id:match("^EFF_CURSE_OF_") then
+		local methods = setmetatable({}, {__index=function(_, key)
+			if key:match("^get%u") or key:match("chance$") then return effectMethod(rawget(def, key), registry, checks) end
+		end})
+		view[id] = id
+		view.tempeffect_def = {[id]=methods}
+		view.callEffect = function(self, which, key)
+			if which == id then return methods[key](self, p) end
+		end
+	end
+	if combatEffects[id] then effectCombat(view, actor, id) end
+	local function read(key)
+		local provider = rawget(def, key)
+		local fn = safeCall(effectMethod, provider, registry, checks)
+		if not fn and key == "long_desc" and id == "EFF_BEAR_TRAP" and rawget(def, "__chn_long_desc") then
+			fn = safeCall(bearTrapDescription, provider, registry, checks)
+		end
+		if fn and key == "long_desc" and id == "EFF_TWIST_FATE" then
+			-- Reuse the talent sheet's validated anomaly provider, not a
+			-- callback taken from the effect or the actor.
+			local talents = package.loaded["engine.interface.ActorTalents"]
+			local talent = type(p.talent) == "string" and rawget(talents.talents_def, p.talent)
+			if not talent then return end
+			local body = safeCall(inspectedDescription, actor, {id=p.talent, talent=talent}, true)
+			if type(body) ~= "string" then return end
+			view.getTalentFromId = function(_, tid)
+				if tid == p.talent then return {name=talent.name, info=function() return body end} end
+			end
+		end
+		if fn then return sheetCall(fn, view, p) end
+	end
+	local charges = read("charges")
+	local name = read("display_desc")
+	if title_only then return charges, name end
+	-- Predator scans live level entities, including unseen actors.
+	local desc
+	if id == "EFF_PREDATOR" then desc = sheetCall(predatorDescription, def, registry, checks, view, p)
+	else desc = read("long_desc") end
+	return charges, name, desc
+end
+
+local function effectText(eff_id, e, cv, raw_name, long_desc)
+	if eff_id == "EFF_TIME_STOP" and (type(cv) ~= "number" or cv <= 0) then cv = nil end
+	local charges
+	if type(cv) == "number" or type(cv) == "string" and cv ~= "" then charges = _M.stripColorCodes(tostring(cv)) end
+	if type(e.display_desc) == "string" then raw_name = e.display_desc end
+	if type(raw_name) ~= "string" or raw_name == "" then
+		raw_name = e.desc or e.name or tostring(eff_id)
+	end
+	local name = _M.stripColorCodes(tostring(raw_name))
+	return name, charges, type(long_desc) == "string" and safeMarkup(long_desc) or nil
+end
+
+-- The HUD owns the current player, but external effect sources may be hidden.
+function _M.playerEffectText(player, id, def, params, title_only)
+	if not player or player ~= game.player or not player.tmp or player.tmp[id] ~= params
+		or not player.tempeffect_def or player.tempeffect_def[id] ~= def then return end
+	return effectText(id, def, safeCall(inspectionEffectValues, player, player, id, def, params, {}, true, title_only))
+end
+
 --- Extract active effects & sustains following Actor.lua:2339-2353 duration rules (dur + 1 / decrease).
-function _M.extractEffects(actor, sheet, authorized)
+function _M.extractEffects(actor, sheet, authorized, source, viewer)
+	local checks = {}
 	local buffs = {}
 	local debuffs = {}
 	local sustains = {}
@@ -1064,24 +1866,24 @@ function _M.extractEffects(actor, sheet, authorized)
 			if type(e) == "table" and not e.hide and not e.no_display and not e.internal then
 				local dec = e.decrease
 				local dur = nil
-				if (dec == nil or dec > 0) and type(p) == "table" and type(p.dur) == "number" then
+				if (dec == nil or type(dec) == "number" and dec > 0) and type(p) == "table" and type(p.dur) == "number" then
 					dur = math.floor(p.dur) + 1
 				end
-				local charges = nil
-				if (not sheet or authorized) and type(e.charges) == "function" then
-					local cv = (sheet and sheetCall or safeCall)(e.charges, actor, p)
-					if cv ~= nil and tostring(cv) ~= "" then charges = _M.stripColorCodes(tostring(cv)) end
+				local cv, raw_name, long_desc
+				if not package.loaded["engine.interface.ActorTemporaryEffects"] then
+					if not sheet or authorized then
+						cv = safeCall(literalText, e.charges)
+						raw_name = safeCall(literalText, e.display_desc)
+						long_desc = safeCall(literalText, e.long_desc)
+					end
+				else
+					local owner = source or actor
+					local params = type(owner.tmp) == "table" and rawget(owner.tmp, eff_id)
+					local observer = viewer or (game and game.player)
+					local trusted = authorized or (not sheet and (eff_id == "EFF_CRYSTAL_BUFF" or eff_id == "EFF_ZONE_AURA_CHALLENGE") and sheetAccess(owner, observer))
+					cv, raw_name, long_desc = safeCall(inspectionEffectValues, owner, observer, eff_id, e, params, checks, trusted)
 				end
-				local raw_name = nil
-				if (not sheet or authorized) and type(e.display_desc) == "function" then
-					raw_name = (sheet and sheetCall or safeCall)(e.display_desc, actor, p)
-				elseif type(e.display_desc) == "string" then
-					raw_name = e.display_desc
-				end
-				if not raw_name or raw_name == "" then
-					raw_name = e.desc or e.name or tostring(eff_id)
-				end
-				local name = _M.stripColorCodes(tostring(raw_name))
+				local name, charges, desc = effectText(eff_id, e, cv, raw_name, long_desc)
 				local suffix = ""
 				if dur and charges then
 					suffix = ("(%d, %s)"):format(dur, charges)
@@ -1089,10 +1891,6 @@ function _M.extractEffects(actor, sheet, authorized)
 					suffix = ("(%d)"):format(dur)
 				elseif charges then
 					suffix = ("(%s)"):format(charges)
-				end
-				local long_desc = nil
-				if (not sheet or authorized) and type(e.long_desc) == "function" then
-					long_desc = (sheet and sheetCall or safeCall)(e.long_desc, actor, p)
 				end
 				local entry = {
 					id = eff_id,
@@ -1102,7 +1900,7 @@ function _M.extractEffects(actor, sheet, authorized)
 					eff_type = e.type or "other",
 					status = e.status or "beneficial",
 					label = name .. suffix,
-					desc = type(long_desc) == "string" and safeMarkup(long_desc) or long_desc,
+					desc = desc,
 				}
 				if e.status == "detrimental" then
 					entry.disease = type(e.subtype) == "table" and e.subtype.disease or false
@@ -2126,7 +2924,7 @@ function _M.buildModel(actor, opts)
 	end
 
 	local protections = _M.extractProtections(actor)
-	local effects = _M.extractEffects(actor, opts.sheet, opts.sheet and sheetAccess(source, viewer))
+	local effects = _M.extractEffects(actor, opts.sheet, opts.sheet and sheetAccess(source, viewer), source, viewer)
 	local resists = _M.extractResists(actor)
 	local offense = _M.extractOffense(actor)
 	local immunities = _M.extractImmunities(actor)

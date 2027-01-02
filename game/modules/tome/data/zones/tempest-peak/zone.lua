@@ -91,7 +91,7 @@ return {
 		if lev == 1 and not game.level.created_way_back and game.player:isQuestStatus("lightning-overload", engine.Quest.COMPLETED, "tempest-entrance") then
 			game.level.created_way_back = true
 			local g = game.zone:makeEntityByName(game.level, "terrain", "ROCKY_UP_WILDERNESS")
-			g.change_level_check = function() game.turn = game.turn + 5 * game.calendar.HOUR end -- Make it take time to travel
+			g.on_travel_arrival = function() game.turn = game.turn + 5 * game.calendar.HOUR end -- Make it take time to travel
 			game.zone:addEntity(game.level, g, "terrain", game.player.x, game.player.y)
 		end
 	end,

@@ -58,6 +58,13 @@ function _M:mobileHitTest(x, y, event)
 	return false
 end
 
+function _M:touchChoiceAt(x, y)
+	if x < 0 or x >= self.w or y < 0 or y >= self.h or not self:mobileHitTest(x, y) then return end
+	if self:_hasMobileListScroll() and x >= self.w - self.scrollbar.w then return end
+	local i = self.scroll + math.floor(y / self.fh)
+	return i, self.list[i]
+end
+
 -- Regeneration during layout must not notify the owner or change selection.
 function _M:resizeMobile(w, h, scrollbar)
 	if self.w == w and self.h == h and self.fh == self:mobileRowHeight()

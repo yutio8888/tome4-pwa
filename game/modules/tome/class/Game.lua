@@ -1426,6 +1426,12 @@ function _M:changeLevelReal(lev, zone, params)
 	-- Finish stuff registered for the previous level
 	self:onTickEndExecute()
 
+	-- The crypt escort can veto departure before temporary allies are removed.
+	if zone and not params.temporary_zone_shift and not params._debug_mode and self.zone and self.zone.check_escort_exit
+		and not self.zone.check_escort_exit() then return end
+
+	local arrived
+
 	if self.zone and self.level then self.party:leftLevel(params.temporary_zone_shift_back or (zone and zone == self.zone.short_name)) end
 
 	if self.player:isTalentActive(self.player.T_JUMPGATE) then
@@ -1471,6 +1477,7 @@ function _M:changeLevelReal(lev, zone, params)
 		if (not level or self.zone._level_generation_count > self.zone._max_level_generation_count) and not params._debug_mode then -- handle level generation failure
 			self:changeLevelFailure(lev, zone, params, level, oz, ol)
 		else
+			arrived = level
 			self.visited_zones[self.zone.short_name] = true
 			world:seenZone(self.zone.short_name)
 			self.zone.temp_shift_zone = oz
@@ -1516,6 +1523,10 @@ function _M:changeLevelReal(lev, zone, params)
 		if self.zone and self.zone.on_leave then
 			local nl, nz, stop = self.zone.on_leave(lev, old_lev, zone)
 			if stop then self.change_level_party = nil self.change_level_party_back = nil return end
+			-- A generation retry reuses params, even after an exit redirected us.
+			if (nl and nl ~= lev) or (nz and nz ~= zone) then
+				params.on_travel_arrival, params.on_travel_complete = nil, nil
+			end
 			if nl then lev = nl end
 			if nz then zone = nz end
 		end
@@ -1551,6 +1562,7 @@ function _M:changeLevelReal(lev, zone, params)
 			self.zone, self.level = oz, ol -- by default, stay on current zone/level
 			new_level = false
 		else
+			arrived = level
 			self.visited_zones[self.zone.short_name] = true
 			world:seenZone(self.zone.short_name)
 
@@ -1578,6 +1590,15 @@ function _M:changeLevelReal(lev, zone, params)
 
 	-- Check if we must do some special things on load of this level
 	self:onLevelLoadRun()
+
+	-- Request-local travel effects run only after successful generation, including
+	-- retries. Apply wilderness destinations after ordinary load callbacks and
+	-- before placing the player. No pending event survives a cancelled request.
+	if arrived and arrived == self.level and params.on_travel_arrival then
+		local arrive = params.on_travel_arrival
+		params.on_travel_arrival = nil
+		arrive(self.player)
+	end
 
 	-- Decay level ?
 	if self.level.last_turn and self.level.data.decay and self.level.last_turn + self.level.data.decay[1] * 10 < self.turn then
@@ -1817,6 +1838,12 @@ function _M:changeLevelReal(lev, zone, params)
 
 	self:triggerHook{"Game:changeLevel"}
 	self._diag_pending_first_frame = { zone = diag_cur_zone, level = diag_cur_lev }
+	if arrived and arrived == self.level and params.on_travel_complete then
+		-- Story scenes that move the player require the final map placement.
+		local complete = params.on_travel_complete
+		params.on_travel_complete = nil
+		complete(self.player)
+	end
 end
 
 function _M:dieClonesDie()
@@ -3107,7 +3134,7 @@ do return end
 					self:changeLevel(lev, e.change_zone, {
 						keep_old_lev=e.keep_old_lev, force_down=e.force_down, auto_zone_stair=e.change_zone_auto_stairs,
 						auto_level_stair=e.change_level_auto_stairs, temporary_zone_shift_back=e.change_level_shift_back,
-						point_zero_rift=rift,
+						point_zero_rift=rift, on_travel_arrival=e.on_travel_arrival,
 					})
 				end
 			else

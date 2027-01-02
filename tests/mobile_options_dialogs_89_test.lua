@@ -996,15 +996,15 @@ do
 	check(game.dialogs[#game.dialogs] == go and config.settings.mobile_hud_scale == 1.12,
 		"3-choice mobile_hud_scale toggles directly in 1 tap (no listPopup)")
 
-	-- 4-choice option (mobile_hotbar_layout) opens listPopup; Cancel leaves unchanged; Pick applies exact value
+	-- 6-choice option (mobile_hotbar_layout) opens listPopup; Cancel leaves unchanged; Pick applies exact value
 	local hl_idx = findMobileIdx("mobile_hotbar_layout")
 	go.c_list.scroll = hl_idx
 	saved_settings = {}
 	local rx_hl, ry_hl = treeRowCoords(go, go.c_list, hl_idx, "right")
 	clickDialog(go, rx_hl, ry_hl)
 	local lp = game.dialogs[#game.dialogs]
-	check(lp ~= go and lp.c_list ~= nil and #lp.c_list.list == 4,
-		"4-choice mobile_hotbar_layout opens Dialog:listPopup with 4 choices")
+	check(lp ~= go and lp.c_list ~= nil and #lp.c_list.list == 6,
+		"6-choice mobile_hotbar_layout opens Dialog:listPopup with 6 choices")
 	lp.key:triggerVirtual("EXIT") -- cancel
 	check(game.dialogs[#game.dialogs] == go and config.settings.mobile_hotbar_layout == "standard" and saved_settings.mobile_settings == nil,
 		"Cancelling mobile_hotbar_layout listPopup leaves setting untouched")
@@ -1162,6 +1162,121 @@ do
 	check(go_d.c_list.focused ~= true,
 		"R1-N3: Desktop GameOptions switchTo() preserves parent focus behavior")
 	game:unregisterDialog(go_d)
+end
+
+-- Hotbar presets are display preferences, independent of binding capacity.
+do
+	local function option(go, id)
+		for _, it in ipairs(go.list) do
+			if it.id == id then return it end
+		end
+		error("missing option "..id)
+	end
+	local function saved()
+		local settings = {}
+		setfenv(assert(loadstring(assert(saved_settings.mobile_settings))), settings)()
+		return settings
+	end
+	local function label(en, zh) return mock_zh and zh or en end
+	local keys = {"standard", "large", "xlarge", "max", "compact", "dense"}
+	local function picker(go, row)
+		row.fct(row, 1, "left")
+		local popup = game.dialogs[#game.dialogs]
+		assert(popup ~= go and popup.c_list)
+		return popup, popup.c_list.list
+	end
+	mock_mobile, mock_android, mock_offline = true, true, true
+	for _, zh in ipairs{false, true} do
+		mock_zh = zh
+		for _, sidebar in ipairs{false, true} do
+			resetSettings()
+			resetGame(800, 440, 1)
+			local hand = sidebar and "left" or "right"
+			local pages = zh and 10 or 8
+			config.settings.mobile_hud_handedness = hand
+			config.settings.mobile_hotkey_pages = pages
+			game.uiset.layout.is_sidebar = sidebar
+			local go = GameOptions.new("mobile")
+			game:registerDialog(go)
+			local row = option(go, "mobile_hotbar_layout")
+			local popup, items = picker(go, row)
+			local names = {label("Standard", "标准"), label("Large", "大格数"), label("XL", "超大"),
+				label("Grid 24", "24 格"), label("Compact", "紧凑"), label("Dense", "密集")}
+			local grids = sidebar and {"3x4","4x4","4x5","4x6","5x6","6x6"} or {"2x6","2x8","3x6","3x8","3x10","3x12"}
+			local counts = {12, 16, sidebar and 20 or 18, 24, 30, 36}
+			for i, key in ipairs(keys) do
+				local it = items[i]
+				check(it and it.value == key and it.name:find(names[i], 1, true)
+					and it.name:find(grids[i], 1, true) and it.name:find(tostring(counts[i]), 1, true),
+					"Localized hotbar choice, grid and count: "..key)
+			end
+			popup.key:triggerVirtual("EXIT")
+			check(row.zone.text:toString():find(label("smaller", "更小"), 1, true), "Smaller touch targets explained")
+			for i = 2, 7 do
+				row.fct(row)
+				local expected = keys[i] or "standard"
+				check(config.settings.mobile_hotbar_layout == expected and saved().mobile_hotbar_layout == expected,
+					"Legacy hotbar cycle and persistence: "..expected)
+			end
+			for i = 5, 6 do
+				local key = keys[i]
+				local before, resized = layout_refresh_calls, hotkeys_resize_calls
+				popup = picker(go, row)
+				popup.c_list.sel = i
+				popup.key:triggerVirtual("ACCEPT")
+				check(config.settings.mobile_hotbar_layout == key and saved().mobile_hotbar_layout == key
+					and layout_refresh_calls == before + 1 and hotkeys_resize_calls == resized + 1,
+					"Direct selection saves and refreshes "..key)
+				local hk = {preset=key, rows=4, cols=6}
+				game.uiset.layout.hotkeys = hk
+				check(row.status() == counts[i].."→24", "Show requested and effective slots for "..key)
+				hk.preset = "max"
+				check(row.status() == names[i].." "..counts[i], "Ignore stale geometry for "..key)
+				hk.preset, hk.rows, hk.cols = key, 3, counts[i]/3
+				check(row.status() == names[i].." "..counts[i], "Full-size status for "..key)
+				local scale = option(go, "mobile_hud_scale")
+				scale.fct(scale)
+				local restored = saved()
+				check(restored.mobile_hotbar_layout == key and restored.mobile_hotkey_pages == pages
+					and restored.mobile_hud_handedness == hand, "Independent HUD setting preserves hotbar, pages and side")
+				game:unregisterDialog(go)
+				resetSettings()
+				for k, v in pairs(restored) do config.settings[k] = v end
+				resetGame(800, 440, 1)
+				game.uiset.layout.is_sidebar = sidebar
+				go = GameOptions.new("mobile")
+				game:registerDialog(go)
+				row = option(go, "mobile_hotbar_layout")
+				popup, items = picker(go, row)
+				check(items[i] and items[i].name:find(label("(Current)", "（当前）"), 1, true), "Restored current choice "..key)
+				popup.key:triggerVirtual("EXIT")
+				check(config.settings.mobile_hotbar_layout == key and not saved_settings.mobile_settings,
+					"Cancel preserves restored choice "..key)
+			end
+			local reset = option(go, "mobile_reset_defaults")
+			reset.fct(reset)
+			game.dialogs[#game.dialogs].uis[3].ui.fct()
+			check(config.settings.mobile_hotbar_layout == "dense" and not saved_settings.mobile_settings, "Cancel reset")
+			reset.fct(reset)
+			game.dialogs[#game.dialogs].uis[2].ui.fct()
+			check(saved().mobile_hotbar_layout == "standard" and saved().mobile_hotkey_pages == 7
+				and config.settings.mobile_hotbar_layout == "standard", "Default hotbar and page count restored")
+			config.settings.mobile_hotbar_layout = "unknown"
+			local scale = option(go, "mobile_hud_scale")
+			scale.fct(scale)
+			check(saved().mobile_hotbar_layout == "standard", "Unknown layout safely serializes as standard")
+			game:unregisterDialog(go)
+		end
+	end
+	mock_zh, mock_mobile, mock_android, mock_offline = false, false, false, false
+	resetSettings()
+	config.settings.mobile_hotbar_layout = "dense"
+	resetGame(1280, 800, 1)
+	local desktop = GameOptions.new()
+	desktop:switchTo("mobile")
+	check(desktop.current_tab == "ui" and not desktop._mobile_list_picker_enabled
+		and config.settings.mobile_hotbar_layout == "dense" and not saved_settings.mobile_settings,
+		"Desktop ignores mobile hotbar options without overwriting them")
 end
 
 -- =========================================================================

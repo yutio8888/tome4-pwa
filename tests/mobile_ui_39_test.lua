@@ -513,9 +513,11 @@ run_scenario("3. Mobile sidebar gamelog expands to fill free space + compact fon
 
 	-- Real LogDisplay:resize clears cache on width change and preserves on height-only change
 	local ld = LogDisplay.new(0, 0, 200, 100, nil, nil, 16)
-	ld.cache["k1"] = { dummy = true }
+	-- Cache values are weak. Keep the entry alive so this tests resize, not GC.
+	local entry = { dummy = true }
+	ld.cache["k1"] = entry
 	ld:resize(0, 0, 200, 180)
-	assert_true(ld.cache["k1"] ~= nil, "LogDisplay:resize height-only preserves cache")
+	assert_eq(ld.cache["k1"], entry, "LogDisplay:resize height-only preserves cache")
 	ld:resize(0, 0, 260, 180)
 	assert_eq(ld.cache["k1"], nil, "LogDisplay:resize width change resets cache")
 

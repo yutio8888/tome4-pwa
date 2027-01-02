@@ -700,7 +700,7 @@ function _M:hideMobileTooltip()
 	end
 end
 
-function _M:showMobileTooltip(text)
+function _M:showMobileTooltip(text, detail_title)
 	if not self:isMobileInspectedActorValid() then return self:invalidateLostMobileActor() end
 	if not text then return end
 	local str = MobileMonsterInfo.sanitizeMarkup(text)
@@ -712,19 +712,49 @@ function _M:showMobileTooltip(text)
 	local dp_fn = (util and util.dp) or function(v) return v end
 	local dw = math.min(math.floor(sw - 32), math.max(280, math.floor(dp_fn(340))))
 	local dh = math.min(math.floor(sh * 0.62), math.max(160, math.floor(dp_fn(220))))
-	local d = Dialog.new(mtr("Details", "详情"), dw, dh)
+	local web_detail = detail_title and util.isBrowser()
+	local title, font = mtr("Details", "详情")
+	if web_detail then
+		title = MobileMonsterInfo.stripColorCodes(detail_title)
+		local face, size = FontPackage:getFont("default")
+		font = {face, math.ceil(size * 1.1)}
+		dw = Dialog.webDetailWidth(sw)
+		dh = math.floor(math.min(sh * 0.86, dp_fn(560)))
+	end
+	local d = Dialog.new(title, dw, dh)
 	d.__showup = false
 	d.key:addBind("EXIT", function() self:hideMobileTooltip() end)
 	if d.resize then d:resize(d.w, d.h, true, true) end
+	local height = math.max(60, (d.ih or (dh - 48)) - 12)
 	local tz = Textzone.new{
 		width = math.max(120, (d.iw or (dw - 10)) - 12),
-		height = math.max(60, (d.ih or (dh - 48)) - 12),
+		height = height,
+		auto_height = web_detail,
+		max_height = web_detail and height or nil,
+		font = font,
 		scrollbar = true,
 		text = str,
 		no_color_bleed = true,
 		can_focus = true,
 	}
-	d:loadUI{{left = 6, top = 6, ui = tz}}
+	-- Fit a short spill on one line without changing the font or scrollbar gutter.
+	if tz.max == 2 and not str:find("[#\r\n\t]") and d.w < sw - 32 then
+		local lines = tz.list
+		local width = math.max(tz.font:size(str) or 0, (lines[1].realw or 0) + (lines[2].realw or 0))
+		local extra = width - (tz.w - tz.scrollbar.w)
+		if extra > 0 and extra <= tz.font_h and d.w + extra <= d:getMobileOutsideCloseSize(sw - 32) then
+			d:resize(d.w + extra, d.h, true)
+			tz.w = d.iw - 12
+			tz:generate()
+		end
+	end
+	local pad = 6
+	if web_detail then
+		-- Give one-line effects some breathing room without losing a row in long text.
+		pad = tz.max == 1 and math.min(math.floor((d.ih - tz.h) / 2), math.ceil(tz.font_h / 2)) or 6
+		d:resize(d.w, d.h - d.ih + tz.h + 2 * pad, true)
+	end
+	d:loadUI{{left = 6, top = pad, ui = tz}}
 	d:setupUI(false, false)
 	if d.mouse and d.mouse.getZone then
 		local bg = d.mouse:getZone("dialog_bg")
@@ -924,7 +954,7 @@ function _M:updateMobileTalentDesc(row)
 	local body = MobileMonsterInfo.sheetTalentDetails(self.actor, it, trusted)
 	local full = header
 	if #meta > 0 then full = full .. "\n" .. table.concat(meta, " · ") end
-	self:showMobileTooltip(full .. "\n\n" .. body)
+	self:showMobileTooltip(full .. "\n\n" .. body, mtr("Details", "详情"))
 end
 
 -- EquipDoll reserves 2.6 slot widths beyond its last anchor. Include
@@ -1205,13 +1235,13 @@ function _M:mouseZones(t, no_new)
 	self.c_desc.can_focus = true
 end
 
-function _M:mouseTooltip(text, _, _, _, w, h, x, y)
+function _M:mouseTooltip(text, _, _, _, w, h, x, y, detail_title)
 	if self.is_mobile then
 		self:mouseZones({
 			{ x=x, y=y, w=w, h=h, fct=function(button, _, _, _, _, _, _, event)
 				if button == "left" and event == "button" then
 					if not self:isMobileInspectedActorValid() then self:invalidateLostMobileActor() return end
-					self:showMobileTooltip(text)
+					self:showMobileTooltip(text, detail_title)
 				end
 			end},
 		}, true)
@@ -1410,7 +1440,7 @@ local function wrapSheetRows(rows, width, font)
 				for tag in line:gmatch("#[^#]+#") do
 					color = tag == "#LAST#" and "" or tag
 				end
-				lines[#lines + 1] = {text = line, tooltip = row.tooltip, action = row.action}
+				lines[#lines + 1] = {text = line, tooltip = row.tooltip, action = row.action, detail_title = row.detail_title}
 				line = color
 			end
 			for space, word in row.text:gmatch("(%s*)(%S+)") do
@@ -1497,15 +1527,15 @@ function _M:drawMobileDialog(kind, actor_to_compare)
 	player = MobileMonsterInfo.sheetActorView(player)
 	local cols = { {}, {}, {}, {} }
 	local first_weapon_end
-	local function addCol(idx, text, tt, action)
+	local function addCol(idx, text, tt, action, detail_title)
 		local col = cols[idx]
 		local clean = MobileMonsterInfo.sanitizeMarkup(text)
-		col[#col + 1] = { text = clean, tooltip = tt, action = action }
+		col[#col + 1] = { text = clean, tooltip = tt, action = action, detail_title = detail_title }
 	end
 	local function add1(text, tt, action) addCol(1, text, tt, action) end
 	local function add2(text, tt) addCol(2, text, tt) end
-	local function add3(text, tt) addCol(3, text, tt) end
-	local function add4(text, tt) addCol(4, text, tt) end
+	local function add3(text, tt, action) addCol(3, text, tt, action) end
+	local function add4(text, tt, title) addCol(4, text, tt, nil, title) end
 
 	local function safeNum(fn, ...)
 		if type(fn) ~= "function" then return nil end
@@ -1695,30 +1725,55 @@ function _M:drawMobileDialog(kind, actor_to_compare)
 			else
 				add1("#GREY#" .. mtr("No active shields", "无生效护盾") .. "#LAST#")
 			end
+			-- Keep descriptions lazy and tied to the application shown on this row.
+			local target = self.actor
+			local tlist = model and model.talents and model.talents.list or {}
+			local function statusAction(entry, sustain)
+				local key = sustain and "sustain_talents" or "tmp"
+				local id = entry.id
+				local instance = target[key] and target[key][id]
+				return function()
+					if not self:isMobileInspectedActorValid() then return self:invalidateLostMobileActor() end
+					if self.actor ~= target or self._mobile_model ~= model or not instance
+						or not target[key] or target[key][id] ~= instance then return end
+					if not sustain then return self:showMobileTooltip(entry.desc or entry.label, entry.desc and entry.label) end
+					local t = entry.talent
+					if not t or t.hide == true or t.hide == "always" or t.mode ~= "sustained" then return end
+					if target.talents_def and target.talents_def[id] ~= t then return end
+					local item = {id=id, talent=t}
+					for _, it in ipairs(tlist) do
+						if it.id == id and it.talent == t then
+							item.raw_level, item.eff_level = it.raw_level, it.level
+							break
+						end
+					end
+					self:showMobileTooltip(MobileMonsterInfo.sheetTalentDetails(target, item, false), entry.label or entry.name)
+				end
+			end
 			local effs = model and model.effects
 			if effs and #effs.buffs > 0 then
 				add1("#LIGHT_GREEN#" .. mtr("Buffs & Sustains", "增益与持续") .. "#LAST#")
 				for _, b in ipairs(effs.buffs) do
 					local col = b.is_sustain and "#GOLD#" or "#LIGHT_GREEN#"
-					add1(col .. "• " .. b.label .. "#LAST#", b.desc or b.label)
+					add1(col .. "• " .. b.label .. "#LAST#", nil, statusAction(b, b.is_sustain))
 				end
 			end
 			if effs and #effs.debuffs > 0 then
 				add1("#LIGHT_RED#" .. mtr("Debuffs", "负面状态") .. "#LAST#")
 				for _, d in ipairs(effs.debuffs) do
-					add1("#LIGHT_RED#• " .. d.label .. "#LAST#", d.desc or d.label)
+					add1("#LIGHT_RED#• " .. d.label .. "#LAST#", nil, statusAction(d, false))
 				end
 			end
 
 			-- Col 3: Key Threat Talents (zero enemy CD leak + authorization gate!)
 			add3("#GOLD#" .. mtr("Key Talents", "核心技能") .. "#LAST#")
-			local tlist = model and model.talents and model.talents.list or {}
 			if #tlist > 0 then
 				local limit = math.min(8, #tlist)
 				for i = 1, limit do
 					local t = tlist[i]
 					local mark = t.is_active and mtr(" [ON]", " [开]") or ""
-					add3(("%s• %s (%d)%s#LAST#"):format(t.tier_color or "#WHITE#", t.name, t.raw_level, mark), t.name)
+					add3(("%s• %s (%d)%s#LAST#"):format(t.tier_color or "#WHITE#", t.name, t.raw_level, mark), t.name,
+						t.is_active and t.mode == "sustained" and statusAction(t, true) or nil)
 				end
 				if #tlist > limit then
 					add3(("#GREY#(+%d %s)#LAST#"):format(#tlist - limit, mtr("in Talents tab", "项见技能页")))
@@ -1983,11 +2038,11 @@ function _M:drawMobileDialog(kind, actor_to_compare)
 			if effs and (#effs.buffs > 0 or #effs.debuffs > 0) then
 				add4("#LIGHT_BLUE#" .. mtr("Active Effects", "当前状态") .. "#LAST#")
 				for _, d in ipairs(effs.debuffs) do
-					add4("#LIGHT_RED#• " .. d.label .. "#LAST#", d.desc or d.label)
+					add4("#LIGHT_RED#• " .. d.label .. "#LAST#", d.desc or d.label, d.desc and d.label)
 				end
 				for _, b in ipairs(effs.buffs) do
 					local tip = b.is_sustain and sheetTalentDescription(player, b.talent or player:getTalentFromId(b.id))
-					add4("#LIGHT_GREEN#• " .. b.label .. "#LAST#", tip or b.desc or b.label)
+					add4("#LIGHT_GREEN#• " .. b.label .. "#LAST#", tip or b.desc or b.label, (tip or b.desc) and b.label)
 				end
 			end
 
@@ -2533,7 +2588,7 @@ function _M:drawMobileDialog(kind, actor_to_compare)
 					self:mouseClick(row.action, nil, r1, r2, r3, math.min(max_px, tw or max_px), th or fh, dx or cx, dy or cy)
 				elseif row.tooltip then
 					local hit_w = math.min(max_px, tw or max_px)
-					self:mouseTooltip(row.tooltip, r1, r2, r3, hit_w, th or fh, dx or cx, dy or cy)
+					self:mouseTooltip(row.tooltip, r1, r2, r3, hit_w, th or fh, dx or cx, dy or cy, row.detail_title)
 				end
 			end
 			cy = cy + fh

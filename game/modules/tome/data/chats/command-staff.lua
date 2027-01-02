@@ -25,10 +25,8 @@ local src = game.player
 -- If staff does not provide a portrait, use the talent
 if not npc.has_command_staff_portrait then cur_chat.npc_force_display_entity = src:getTalentFromId(src.T_COMMAND_STAFF) end
 
-if o.factory_settings then
-	print("Just started the chat, and we apparently have o.factory_settings.")
-else
-	print("Just started the chat, and there's no o.factory_settings")
+local function prepare_properties()
+	if o.factory_settings then return end
 	o.factory_settings = o.wielder
 	o.unused_stats = 0
 	o.factory_settings.mins = {
@@ -106,7 +104,8 @@ local function is_sentient()
 end
 
 local function set_element(element, new_flavor, player)
-	state.set_element = true
+	if o.no_command or state.committed then return end
+	if o.combat.element == element and o.flavor_name == new_flavor then return end
 	local old_reset = player.no_power_reset_on_wear
 	player.no_power_reset_on_wear = true
 	local prev_name = o:getName{no_count=true, force_id=true, no_add_name=true}
@@ -126,14 +125,11 @@ local function set_element(element, new_flavor, player)
 
 	if inven_id then player:onWear(o, inven_id, true) end
 	player.no_power_reset_on_wear = old_reset
-	print("(in chat's set_element) state.set_element is ", state.set_element)
-
-	coroutine.resume(co, true)
-
+	state.committed = true
 end
 
 local DamageType = require "engine.DamageType"
-local flavors = o:getStaffFlavorList()
+local flavors = not o.no_command and o:getStaffFlavorList() or {}
 local flavor_list = table.keys(flavors)
 table.sort(flavor_list)
 
@@ -162,10 +158,13 @@ if is_sentient() then
 		{_t"I'd like you to bring forth a different aspect.", cond = function() return is_sentient() and not o.no_command end, jump="which_aspect"},
 		{_t"I'd like to alter your basic properties.", cond = function() return is_sentient() and not o.no_command end, 
 			action = function()
-				coroutine.resume(co, true)
+				if o.no_command or state.committed then return end
+				prepare_properties()
 				local SentientWeapon = require "mod.dialogs.SentientWeapon"
 				local ds = SentientWeapon.new({actor=game.player, o=o})
 				game:registerDialog(ds)
+				-- Opening the editor is the command. Its adjustments apply live.
+				state.committed = true
 			end,
 		},
 	}

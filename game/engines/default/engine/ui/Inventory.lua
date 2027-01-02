@@ -863,7 +863,8 @@ function _M:toggleMobileMultiSelect(force_state)
 	end
 end
 
-function _M:findTouchTarget(lx, ly)
+-- A reflow can move the bag before display refreshes its cached origin.
+function _M:findTouchTarget(lx, ly, screen_x, screen_y)
 	if not self.uis then return nil end
 	for i = 1, #self.uis do
 		local entry = self.uis[i]
@@ -883,8 +884,8 @@ function _M:findTouchTarget(lx, ly)
 					owner = self,
 					mouse = w.mouse,
 					to_local = function(gx, gy)
-						local ox = (self._last_ox or 0) + ex
-						local oy = (self._last_oy or 0) + ey
+						local ox = (screen_x or self._last_ox or 0) + ex
+						local oy = (screen_y or self._last_oy or 0) + ey
 						return gx - ox, gy - oy
 					end,
 					capture_key = w,

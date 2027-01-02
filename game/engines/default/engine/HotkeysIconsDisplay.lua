@@ -432,8 +432,11 @@ function _M:display()
 
 			local gtxt = nil
 			if txt then
-				gtxt = cachedTextDraw(self, self.fontbig, "normal", txt, w, colors.WHITE.r, colors.WHITE.g, colors.WHITE.b)
-				gtxt.fw, gtxt.fh = self.fontbig:size(txt)
+				-- A mobile line is clipped at rasterization, before the destination fit.
+				local tw, th = self.fontbig:size(txt)
+				gtxt = cachedTextDraw(self, self.fontbig, "normal", txt, is_mobile and tw or w, colors.WHITE.r, colors.WHITE.g, colors.WHITE.b)
+				gtxt.fw, gtxt.fh = tw, th
+				if is_mobile and #txt <= 3 and txt:match("^%d+$") then gtxt.digits = txt end
 			end
 
 			self.items[#self.items+1] = {
@@ -447,6 +450,7 @@ function _M:display()
 					and display_entity.image:match("^talents/possession_talent_[1-8]%.png$"),
 				badge_auto=badge_auto, badge_confirm=badge_confirm, badge_br=badge_br,
 				badge_br_txt=mobile_br_txt,
+				badge_digits=mobile_br_txt and mobile_br_txt:match(is_inventory and "^x(%d+)$" or "^%d+$"),
 				is_inventory=is_inventory, sub_entity=sub_entity,
 				frame=frame, pagesel=lpage==spage,
 			}
@@ -488,24 +492,85 @@ function _M:display()
 	end end
 end
 
-local function drawBadgeFit(shadow, tex, bx, by, max_w, max_h, bg_r, bg_g, bg_b)
-	if not (tex and tex._tex) then return end
-	local dw, dh, tw, th = tex.w, tex.h, tex._tex_w, tex._tex_h
-	if max_w > 0 and dw > max_w then
-		local s = max_w / dw
-		dw, dh, tw, th = dw * s, dh * s, tw * s, th * s
+-- Tiny labels use whole 3x5 strokes instead of undersampling a font.
+local strokes = {
+	[48] = {0,0,3,1, 0,1,1,3, 2,1,1,3, 0,4,3,1}, -- 0
+	[49] = {1,0,1,4, 0,1,1,1, 0,4,3,1}, -- 1
+	[50] = {0,0,3,1, 2,1,1,1, 0,2,3,1, 0,3,1,1, 0,4,3,1}, -- 2
+	[51] = {0,0,2,1, 2,0,1,5, 0,2,2,1, 0,4,2,1}, -- 3
+	[52] = {0,0,1,2, 0,2,2,1, 2,0,1,5}, -- 4
+	[53] = {0,0,3,1, 0,1,1,1, 0,2,3,1, 2,3,1,1, 0,4,3,1}, -- 5
+	[54] = {0,0,1,5, 1,0,2,1, 1,2,2,1, 2,3,1,1, 1,4,2,1}, -- 6
+	[55] = {0,0,2,1, 2,0,1,2, 1,2,1,3}, -- 7
+	[56] = {0,0,1,5, 2,0,1,5, 1,0,1,1, 1,2,1,1, 1,4,1,1}, -- 8
+	[57] = {0,0,2,1, 2,0,1,5, 0,1,1,1, 0,2,2,1, 0,4,2,1}, -- 9
+	[65] = {1,0,1,1, 0,1,1,4, 2,1,1,4, 1,2,1,1}, -- A
+	[63] = {0,0,3,1, 2,1,1,1, 1,2,2,1, 1,4,1,1}, -- ?
+}
+
+local function drawStrokes(quad, x, y, digits, r, g, b)
+	for i = 1, #digits do
+		local glyph = strokes[digits:byte(i)]
+		for j = 1, #glyph, 4 do
+			quad(x + glyph[j], y + glyph[j+1],
+				glyph[j+2], glyph[j+3], r, g, b, 255)
+		end
+		x = x + 4
 	end
-	if max_h > 0 and dh > max_h then
-		local s = max_h / dh
-		dw, dh, tw, th = dw * s, dh * s, tw * s, th * s
+end
+
+local function fitText(tex, w, h)
+	local scale = math.min(1, w / tex.w, h / tex.h)
+	return math.max(1, math.floor(tex.w * scale + 0.5)), math.max(1, math.floor(tex.h * scale + 0.5))
+end
+
+local function drawText(shadow, tex, x, y, w, h)
+	-- Native toScreenFull truncates the destination before computing UVs.
+	local tw, th = tex._tex_w * w / tex.w, tex._tex_h * h / tex.h
+	if shadow then tex._tex:toScreenFull(x+1, y+1, w, h, tw, th, 0, 0, 0, shadow) end
+	tex._tex:toScreenFull(x, y, w, h, tw, th)
+end
+
+-- Anchor the plate at its outer edge and return its occupied height.
+local function drawMark(shadow, tex, label, x, y, right, bottom, mw, mh, r, g, b)
+	if not tex._tex then return 0 end
+	local quad = core.display.drawQuad
+	local w, h = fitText(tex, mw-2, mh-2)
+	local tiny = quad and label and (h < 9 or w < 5 * #label) and #label*4-1 <= mw and mh >= 5
+	if tiny then w, h = #label*4-1, 5 end
+	local pw, ph = math.min(mw,w+2), math.min(mh,h+2)
+	if right then x = x - pw end
+	if bottom then y = y - ph end
+	if quad then quad(x, y, pw, ph, r, g, b, tiny and 230 or 190) end
+	x, y = x + math.floor((pw-w)/2), y + math.floor((ph-h)/2)
+	if tiny then
+		if label == "A" then drawStrokes(quad, x, y, label, 115, 240, 255)
+		elseif label == "?" then drawStrokes(quad, x, y, label, 255, 210, 80)
+		else drawStrokes(quad, x, y, label, 255, 248, 220) end
+	else
+		drawText(shadow, tex, x, y, w, h)
 	end
-	if bg_r and core.display and core.display.drawQuad then
-		core.display.drawQuad(bx - 1, by - 1, math.ceil(dw) + 2, math.ceil(dh) + 2, bg_r, bg_g, bg_b, 190)
+	return ph
+end
+
+local function drawCooldown(self, tex, x, y, top, bottom)
+	if not tex._tex then return end
+	local quad, digits = core.display.drawQuad, tex.digits
+	local width, height = self.frames.w-4, bottom-top
+	local shadow = self.shadow and 1 or 0
+	local w, h = fitText(tex, math.min(width-shadow, math.max(10,self.icon_w-4)),
+		math.min(height-shadow, math.max(10,self.icon_h-4)))
+	if quad and digits and (h < 12 or w < #digits*6) and width >= #digits*4-1 and height >= 5 then
+		local dw = #digits*4-1
+		local pw, ph = math.min(width,dw+2), math.min(height,7)
+		local bx, by = x + math.floor((self.frames.w-pw)/2), top + math.floor((height-ph)/2)
+		quad(bx, by, pw, ph, 6, 24, 38, 200)
+		drawStrokes(quad, bx+math.floor((pw-dw)/2), by+math.floor((ph-5)/2), digits, 103, 232, 255)
+	else
+		local cx = x + math.floor((self.frames.w-w)/2)
+		local cy = math.max(top, math.min(y + math.floor((self.frames.h-h)/2), bottom-h-shadow))
+		drawText(self.shadow, tex, cx, cy, w, h)
 	end
-	if shadow then
-		tex._tex:toScreenFull(bx + 1, by + 1, dw, dh, tw, th, 0, 0, 0, shadow)
-	end
-	tex._tex:toScreenFull(bx, by, dw, dh, tw, th)
 end
 
 --- Our toScreen override
@@ -553,8 +618,8 @@ function _M:toScreen()
 			local gtxt = item.gtxt
 			local frame = frames_colors[item.frame]
 			local pagesel = item.pagesel and 1 or 0.5
-			local ix0 = self.display_x + item.x + self.frames.fx
-			local iy0 = self.display_y + item.y + self.frames.fy
+			local fx, fy = self.display_x + item.x, self.display_y + item.y
+			local ix0, iy0 = fx + self.frames.fx, fy + self.frames.fy
 
 			if not batch_frames then
 				if item.e then item.e:toScreen(self.tiles, ix0, iy0, self.icon_w, self.icon_h) end
@@ -565,7 +630,6 @@ function _M:toScreen()
 
 				-- Entity and badge callbacks may draw outside their cells. Keep their
 				-- ordering and only skip clipping on the individual square frame.
-				local fx, fy = self.display_x + item.x, self.display_y + item.y
 				if not (is_mobile and UI.tryDrawFrameGrid and self.frames.w == self.frames.h
 					and not self.cur_sel and not (game.mouse and game.mouse.drag)
 					and UI:tryDrawFrameGrid(self.frames.base, fx, fy, self.frames.w, 1, 1, 0, frame, 1)) then
@@ -573,7 +637,7 @@ function _M:toScreen()
 				end
 			end
 
-			if gtxt and item.numbered_mask then
+			if not is_mobile and gtxt and item.numbered_mask then
 				-- The B 1.7 number ends at row 27/64. Leave the upper 45%
 				-- clear, including at fractional scales. Keep the key at right.
 				local scale = math.min(1, self.icon_w * 0.56 / math.max(1, gtxt.fw), self.icon_h * 0.40 / math.max(1, gtxt.fh))
@@ -604,11 +668,22 @@ function _M:toScreen()
 						core.display.drawQuad(fx0 + fw0 - bw, fy0, bw, fh0, 245, 145, 38, alpha)
 					end
 				end
-				-- Allow for the two-pixel inset and one-pixel badge shadow.
-				local corner_w = item.numbered_mask and math.max(6, math.floor(self.icon_w * 0.25) - 3)
-					or math.max(8, math.floor(self.icon_w * 0.44))
-				local corner_h = math.max(8, math.floor(self.icon_h * 0.36))
-				local sub_reserve_w = 0
+				local fw, fh = self.frames.w, self.frames.h
+				local pad = math.max(0, math.min(4, math.floor((math.min(fw,fh)-16)/4)))
+				local top, bottom = fy+pad, fy+fh-pad
+				local left, right = fx+pad+1, fx+fw-pad-1
+				local corner_w = math.min(math.floor((right-left)/2), math.max(8, math.floor(self.icon_w*0.44))+2)
+				local corner_h = math.max(8, math.floor(self.icon_h*0.36))+2
+				-- Keep the carved number between the two top badges, including the shadow.
+				if item.numbered_mask then
+					local margin = math.floor(self.icon_w * 0.25)
+					corner_w = math.min(corner_w, math.max(3, math.min(ix0-left, right-ix0-self.icon_w)+margin-1))
+				end
+				local marks = item.badge_auto or item.badge_confirm
+				-- On tiny cells share the available height between the top
+				-- and bottom plates, leaving five rows for a cooling talent.
+				local rows = marks and item.badge_br and 2 or 1
+				corner_h = math.min(corner_h, math.floor((bottom-top-(gtxt and 5 or 0))/rows))
 				if item.sub_entity and type(item.sub_entity.toScreen) == "function" and self.icon_w >= 24 and self.icon_h >= 24 then
 					local scale_ratio = (self.icon_w < 30 or self.icon_h < 30) and 0.40 or 0.44
 					local min_sub = (self.icon_w < 30 or self.icon_h < 30) and 10 or 12
@@ -625,53 +700,38 @@ function _M:toScreen()
 					end
 					local inner_s = math.max(8, sub_s - 2)
 					pcall(item.sub_entity.toScreen, item.sub_entity, self.tiles, bx + 1, by + 1, inner_s, inner_s)
-					sub_reserve_w = sub_s + 2
+					left, bottom = bx+sub_s, by
 				elseif item.is_inventory then
 					local dot = math.max(4, math.floor(self.icon_w * 0.14))
-					local dx = ix0 + 2
-					local dy = iy0 + self.icon_h - dot - 2
-					if core.display and core.display.drawQuad then
-						core.display.drawQuad(dx - 1, dy - 1, dot + 2, dot + 2, 12, 16, 24, 225)
+					if fw < 24 then dot = 2 end
+					local dx, dy = left+1, bottom-dot-2
+					if core.display.drawQuad then
+						core.display.drawQuad(dx-1, dy-1, dot+2, dot+2, 12, 16, 24, 225)
 						core.display.drawQuad(dx, dy, dot, dot, 235, 185, 70, 240)
 					end
-					sub_reserve_w = dot + 4
+					left, bottom = dx+dot+1, dy-1
 				end
-				if item.badge_auto then
-					drawBadgeFit(self.shadow, item.badge_auto, ix0 + 2, iy0 + 1, corner_w, corner_h, 10, 42, 54)
-				end
-				if item.badge_confirm then
-					local cw = math.min(item.badge_confirm.w, corner_w)
-					drawBadgeFit(self.shadow, item.badge_confirm, ix0 + self.icon_w - cw - 2, iy0 + 1, corner_w, corner_h, 62, 44, 10)
+				if marks then
+					local ah, ch = 0, 0
+					if item.badge_auto then
+						ah = drawMark(self.shadow, item.badge_auto, "A", left, top, false, false, corner_w, corner_h, 10, 42, 54)
+					end
+					if item.badge_confirm then
+						ch = drawMark(self.shadow, item.badge_confirm, "?", right, top, true, false, corner_w, corner_h, 62, 44, 10)
+					end
+					top = top + math.max(ah,ch)
 				end
 				if item.badge_br then
-					local br_max_w = math.max(6, math.min(self.icon_w - 4, self.icon_w - sub_reserve_w - 4))
-					local dw = math.min(item.badge_br.w, br_max_w)
-					local dh = item.badge_br.h
-					if item.badge_br.w > br_max_w then dh = dh * (br_max_w / item.badge_br.w) end
-					if dh > corner_h then
-						dw = dw * (corner_h / dh)
-						dh = corner_h
-					end
-					drawBadgeFit(self.shadow, item.badge_br, ix0 + self.icon_w - dw - 2, iy0 + self.icon_h - dh - 1, br_max_w, corner_h, 14, 18, 28)
+					local edge = fy+fh-pad
+					local occupied = drawMark(self.shadow, item.badge_br, item.badge_digits, right, edge, true, true,
+						right-left, corner_h, 14, 18, 28)
+					bottom = math.min(bottom, edge-occupied)
 				end
 				if gtxt then
-					local max_cd_w = math.max(10, self.icon_w - 4)
-					local max_cd_h = math.max(10, self.icon_h - 4)
-					local fw, fh = gtxt.fw or gtxt.w, gtxt.fh or gtxt.h
-					local dw, dh, tw, th = gtxt.w, gtxt.h, gtxt._tex_w, gtxt._tex_h
-					local scale = 1
-					if fw > max_cd_w then scale = math.min(scale, max_cd_w / fw) end
-					if fh > max_cd_h then scale = math.min(scale, max_cd_h / fh) end
-					if scale < 1 then
-						fw, fh = fw * scale, fh * scale
-						dw, dh, tw, th = dw * scale, dh * scale, tw * scale, th * scale
-					end
-					local cx = ix0 + (self.icon_w - fw) / 2
-					local cy = iy0 + (self.icon_h - fh) / 2
-					if self.shadow then
-						gtxt._tex:toScreenFull(cx + 1, cy + 1, dw, dh, tw, th, 0, 0, 0, self.shadow)
-					end
-					gtxt._tex:toScreenFull(cx, cy, dw, dh, tw, th)
+					-- Keep the same clear brow as on desktop, using the tiny digit
+					-- strokes if a dense slot has only five rows left.
+					if item.numbered_mask then top = math.max(top, math.min(bottom-5, iy0+math.ceil(self.icon_h*0.45))) end
+					drawCooldown(self, gtxt, fx, fy, top, bottom)
 				end
 			else
 				if self.shadow then

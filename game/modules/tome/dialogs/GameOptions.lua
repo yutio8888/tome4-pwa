@@ -124,6 +124,14 @@ local function joystickRepeatMs()
 	return (ms == 110 or ms == 95) and ms or 145
 end
 
+local HOTBAR_LAYOUT_STEPS = { "standard", "large", "xlarge", "max", "compact", "dense" }
+local function hotbarLayoutIndex(value)
+	for i, key in ipairs(HOTBAR_LAYOUT_STEPS) do
+		if key == value then return i end
+	end
+	return 1
+end
+
 local function saveMobileSettings()
 	local s = config.settings
 	local hud_scale = (type(s.mobile_hud_scale) == "number" and math.abs(s.mobile_hud_scale) < math.huge) and s.mobile_hud_scale or 1.0
@@ -145,7 +153,7 @@ local function saveMobileSettings()
 	end
 	local density = (s.mobile_list_density == "compact" or s.mobile_list_density == "comfortable") and s.mobile_list_density or "standard"
 	local haptics = (s.mobile_haptics == true)
-	local hotbar_layout = (s.mobile_hotbar_layout == "large" or s.mobile_hotbar_layout == "xlarge" or s.mobile_hotbar_layout == "max") and s.mobile_hotbar_layout or "standard"
+	local hotbar_layout = HOTBAR_LAYOUT_STEPS[hotbarLayoutIndex(s.mobile_hotbar_layout)]
 	local raw_hk_pages = tonumber(s.mobile_hotkey_pages)
 	local hotkey_pages = (raw_hk_pages == 8 or raw_hk_pages == 10) and raw_hk_pages or 7
 	local raw_mq = (type(s.tome) == "table" and s.tome.mobile_map_quality) or s.mobile_map_quality
@@ -1657,7 +1665,7 @@ end
 
 function _M:generateListMobile()
 	local list = {}
-	local zra_item
+	local zra_item, hotbar_layout_item
 	local function refreshMobileLayout()
 		if game and game.uiset and type(game.uiset.applyMobileLayout) == "function" then
 			local previous = game.uiset.effective_zra_anchor
@@ -1665,6 +1673,9 @@ function _M:generateListMobile()
 			if zra_item and previous ~= game.uiset.effective_zra_anchor and self.c_list and self.c_list.drawItem then
 				self.c_list:drawItem(zra_item)
 			end
+		end
+		if hotbar_layout_item and self.c_list and self.c_list.drawItem then
+			self.c_list:drawItem(hotbar_layout_item)
 		end
 	end
 	local function refreshScreenZoomDesc()
@@ -1747,7 +1758,6 @@ function _M:generateListMobile()
 	list[#list+1] = minimap_item
 
 	-- 2a2. Hotbar Grid Size (Batch 78)
-	local HOTBAR_LAYOUT_STEPS = { "standard", "large", "xlarge", "max" }
 	local function formatHotbarLayoutLabel(key)
 		local is_sb = false
 		if game and game.uiset and game.uiset.layout and game.uiset.layout.is_sidebar ~= nil then
@@ -1760,20 +1770,32 @@ function _M:generateListMobile()
 		elseif key == "xlarge" then
 			return is_sb and mtr("XL 4x5 (20)", "超大 4x5 (20)") or mtr("XL 3x6 (18)", "超大 3x6 (18)")
 		elseif key == "max" then
-			return is_sb and mtr("Max 4x6 (24)", "最大 4x6 (24)") or mtr("Max 3x8 (24)", "最大 3x8 (24)")
+			return is_sb and mtr("Grid 24 (4x6)", "24 格 (4x6)") or mtr("Grid 24 (3x8)", "24 格 (3x8)")
+		elseif key == "compact" then
+			return is_sb and mtr("Compact 30 (5x6)", "紧凑 30 (5x6)") or mtr("Compact 30 (3x10)", "紧凑 30 (3x10)")
+		elseif key == "dense" then
+			return is_sb and mtr("Dense 36 (6x6)", "密集 36 (6x6)") or mtr("Dense 36 (3x12)", "密集 36 (3x12)")
 		end
 		return is_sb and mtr("Standard 3x4 (12)", "标准 3x4 (12)") or mtr("Standard 2x6 (12)", "标准 2x6 (12)")
 	end
 	local function formatHotbarLayoutStatus()
-		local raw = config.settings.mobile_hotbar_layout
-		local key = (raw == "large" or raw == "xlarge" or raw == "max") and raw or "standard"
-		return formatHotbarLayoutLabel(key)
+		local key = HOTBAR_LAYOUT_STEPS[hotbarLayoutIndex(config.settings.mobile_hotbar_layout)]
+		if key ~= "compact" and key ~= "dense" then return formatHotbarLayoutLabel(key) end
+		local count = key == "compact" and 30 or 36
+		local layout = game and game.uiset and game.uiset.layout
+		local hk = layout and layout.hotkeys
+		-- Avoid reporting an old layout while the HUD is being rebuilt.
+		if hk and hk.preset == key and hk.cols and hk.rows then
+			local visible = hk.cols * hk.rows
+			if visible > 0 and visible < count then return ("%d→%d"):format(count, visible) end
+		end
+		return key == "compact" and mtr("Compact 30", "紧凑 30") or mtr("Dense 36", "密集 36")
 	end
 	zone = Textzone.new{width=self.c_desc.w, height=self.c_desc.h, text=mtr(
-		"Choose how many skill slots appear on the mobile hotbar at once: Standard (2x6 / 3x4 = 12), Large (2x8 / 4x4 = 16), XL (3x6 / 4x5 = 18-20), or Max (3x8 / 4x6 = 24). Automatically steps down on very small screens to prevent overlap.",
-		"选择移动端快捷栏同时显示的技能格数：标准（2x6 / 3x4 = 12格）、大格数（2x8 / 4x4 = 16格）、超大（3x6 / 4x5 = 18-20格）、最大（3x8 / 4x6 = 24格）。极小屏幕会自动降级以避免遮挡。"
+		"Choose how many skills to show at once. Compact (30) and Dense (36) use smaller icons and touch targets. If space is limited, fewer slots fit (target → visible). Total slots stay the same.",
+		"选择同屏显示的技能格数。紧凑（30 格）和密集（36 格）的图标和触控区域更小。空间不足时自动退档（目标格数→实际格数），总槽位不变。"
 	):toTString()}
-	local hotbar_layout_item = { id="mobile_hotbar_layout", zone=zone, name=("#GOLD##{bold}#"..mtr("Hotbar Grid Size", "快捷栏格数").."#WHITE##{normal}#"):toTString(), status=formatHotbarLayoutStatus, fct=function(item, sel, button)
+	hotbar_layout_item = { id="mobile_hotbar_layout", zone=zone, name=("#GOLD##{bold}#"..mtr("Hotbar Grid Size", "快捷栏格数").."#WHITE##{normal}#"):toTString(), status=formatHotbarLayoutStatus, fct=function(item, sel, button)
 		local function applyHotbarLayout(val)
 			config.settings.mobile_hotbar_layout = val
 			saveMobileSettings()
@@ -1781,10 +1803,9 @@ function _M:generateListMobile()
 			if game and game.uiset and type(game.uiset.resizeIconsHotkeysToolbar) == "function" then
 				game.uiset:resizeIconsHotkeysToolbar()
 			end
-			if self.c_list and self.c_list.drawItem then self.c_list:drawItem(item) end
 		end
-		local raw = config.settings.mobile_hotbar_layout
-		local cur = (raw == "large" or raw == "xlarge" or raw == "max") and raw or "standard"
+		local idx = hotbarLayoutIndex(config.settings.mobile_hotbar_layout)
+		local cur = HOTBAR_LAYOUT_STEPS[idx]
 		if self._mobile_list_picker_enabled and (sel ~= nil or button ~= nil) then
 			local choices = {}
 			for i = 1, #HOTBAR_LAYOUT_STEPS do
@@ -1799,10 +1820,6 @@ function _M:generateListMobile()
 				applyHotbarLayout
 			)
 			return
-		end
-		local idx = 1
-		for i = 1, #HOTBAR_LAYOUT_STEPS do
-			if cur == HOTBAR_LAYOUT_STEPS[i] then idx = i break end
 		end
 		applyHotbarLayout(HOTBAR_LAYOUT_STEPS[(idx % #HOTBAR_LAYOUT_STEPS) + 1])
 	end}
@@ -2003,9 +2020,6 @@ function _M:generateListMobile()
 		end
 		if config.settings.mobile_show_minimap == nil and minimap_item and self.c_list and self.c_list.drawItem then
 			self.c_list:drawItem(minimap_item)
-		end
-		if hotbar_layout_item and self.c_list and self.c_list.drawItem then
-			self.c_list:drawItem(hotbar_layout_item)
 		end
 		refreshScreenZoomDesc()
 		self.c_list:drawItem(item)

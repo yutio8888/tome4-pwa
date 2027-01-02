@@ -25,6 +25,14 @@ local Slider = require "engine.ui.Slider"
 --- A talent trees display
 module(..., package.seeall, class.inherit(Base, Focusable))
 
+local function gridChoiceAt(self, x, y)
+	for index, zone in ipairs(self.mousezones) do
+		if x >= zone.x1 and x <= zone.x2 and y >= zone.y1 and y <= zone.y2 then
+			return index, zone.item
+		end
+	end
+end
+
 function _M:init(t)
 	self.tiles = assert(t.tiles, "no Tiles class")
 	self.grid = t.grid or {}
@@ -35,6 +43,10 @@ function _M:init(t)
 	self.on_use = assert(t.on_use, "no on_use")
 	self.on_expand = t.on_expand
 	self.click_select = t.click_select and true or false
+	if self.click_select then
+		-- TouchManager checks the backing list and the hit item across a tap.
+		self.list, self.touchChoiceAt = self.grid, gridChoiceAt
+	end
 	self.on_select_cb = t.on_select
 	self.prevclick_item = nil
 	self.prevclick_ref = nil

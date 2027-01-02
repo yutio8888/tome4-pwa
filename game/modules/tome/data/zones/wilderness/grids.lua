@@ -720,7 +720,7 @@ newEntity{ base="ZONE_PLAINS", define_as = "TEMPEST_PEAK",
 	color=colors.WHITE,
 	add_displays={mod.class.Grid.new{image="terrain/road_upwards_01.png", display_h=2, display_y=-1}},
 	change_level=1, change_zone="tempest-peak",
-	change_level_check = function()
+	on_travel_arrival = function()
 		game.turn = game.turn + 5 * game.calendar.HOUR
 		if not game.player:hasQuest("lightning-overload").walked then
 			require("engine.ui.Dialog"):simpleLongPopup(_t"Danger...", _t[[After walking many hours, you finally reach the end of the way. You are nearly on top of one of the highest peaks you can see.

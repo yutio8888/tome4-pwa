@@ -32,16 +32,14 @@ quickEntity('>', {
 		local p = game.party:findMember{main=true}
 		-- Only yeeks can pass
 		if p.descriptor and p.descriptor.race and p.descriptor.race == "Yeek" then
-			game:onLevelLoad("wilderness-1", function(zone, level)
-				local p = game:getPlayer(true)
-				local spot = level:pickSpot{type="zone-pop", subtype="rel-tunnel"}
-				p.wild_x = spot.x
-				p.wild_y = spot.y
-			end)
 			return
 		end
 		require("engine.ui.Dialog"):simplePopup(_t"Long tunnel", _t"As you enter the tunnel you feel a strange compulsion to go backward.")
 		return true
+	end,
+	on_travel_arrival = function(player)
+		local spot = game.level:pickSpot{type="zone-pop", subtype="rel-tunnel"}
+		player.wild_x, player.wild_y = spot.x, spot.y
 	end,
 	notice = true,
 	change_level=1,

@@ -1,5 +1,5 @@
 -- Regression test suite for Batch 78:
---   1. Configurable mobile hotbar grid size presets ("standard" 12, "large" 16, "xlarge" 18-20, "max" 24)
+--   1. Configurable mobile hotbar grid size presets ("standard" 12, "large" 16, "xlarge" 18-20, "max" 24, "compact" 30, "dense" 36)
 --      across both floating and sidebar layouts and a full multi-resolution x dp x hud_scale matrix.
 --   2. Configurable mobile max hotkey pages (7 = 84, 8 = 96, 10 = 120 slots), non-destructive shrinking,
 --      real HotkeysIconsDisplay:display() + onMouse() + PlayerHotkeys parity across pages 8..10,
@@ -291,7 +291,7 @@ end
 -- SECTION 1: Full Multi-Resolution x DP x Scale x Preset x Mode Matrix
 -- =========================================================================
 do
-	local presets = { "standard", "large", "xlarge", "max" }
+	local presets = { "standard", "large", "xlarge", "max", "compact", "dense" }
 	local sizes = {
 		{ name = "320x240",  w = 320,  h = 240 },
 		{ name = "640x360",  w = 640,  h = 360 },
@@ -344,7 +344,32 @@ do
 			end
 		end
 	end
-	check(checked_cases == 504, "Matrix: verified all 504 preset x mode x res x dp x scale combos")
+	check(checked_cases == 756, "Matrix: verified all 756 preset x mode x res x dp x scale combos")
+
+	-- Compare capacities in the same safe area, including high-density fallback.
+	for _, size in ipairs({{1920,864}, {1280,800}, {1280,720}, {720,360}, {320,240}}) do
+		local safe = {x=32, y=8, w=size[1]-48, h=size[2]-16}
+		for _, mode in ipairs({"auto", "sidebar", "floating"}) do
+			for _, hand in ipairs({"left", "right"}) do
+				for _, scale in ipairs({1, 2, 2.5, 3}) do
+					local opts = {hud_layout=mode, handedness=hand, dpad_visible=true,
+						dp=function(v) return math.floor(v * scale + 0.5) end}
+					local last = 0
+					for _, key in ipairs({"max", "compact", "dense"}) do
+						opts.hotbar_layout = key
+						local hk = Mobile.computeLayout(safe, opts).hotkeys
+						local count = hk.cols * hk.rows
+						assert(count >= last and rectInside(hk, safe), key .. " capacity and insets")
+						if count > 24 then assert(hk.slot_s >= opts.dp(24)) end
+						if size[1] >= 1280 and scale == 1 then
+							assert(count == ({max=24, compact=30, dense=36})[key])
+						end
+						last = count
+					end
+				end
+			end
+		end
+	end
 
 	-- Verify exact preset dimensions realized on spacious floating & sidebar screens
 	mock_dp_scale = 1.0
@@ -353,6 +378,8 @@ do
 		large    = { 8, 2 },
 		xlarge   = { 6, 3 },
 		max      = { 8, 3 },
+		compact  = { 10, 3 },
+		dense    = { 12, 3 },
 	}
 	for pkey, dim in pairs(fl_expect) do
 		local L = Mobile.computeLayout({ x = 0, y = 0, w = 1280, h = 800 }, { hud_layout = "floating", hotbar_layout = pkey })
@@ -364,6 +391,8 @@ do
 		large    = { 4, 4 },
 		xlarge   = { 4, 5 },
 		max      = { 4, 6 },
+		compact  = { 5, 6 },
+		dense    = { 6, 6 },
 	}
 	for pkey, dim in pairs(sb_expect) do
 		local L = Mobile.computeLayout({ x = 0, y = 0, w = 1280, h = 720 }, { hud_layout = "sidebar", hotbar_layout = pkey })
@@ -463,7 +492,37 @@ do
 		config.settings.mobile_show_minimap = nil
 	end
 
-	-- Test per_view = 12, 16, 18, 20, 24 x pages = 7, 8, 10
+	-- Narrow fallback still needs the full two rows, including the last column.
+	for _, preset in ipairs({"compact", "dense"}) do
+		for _, width in ipairs({290, 296, 303, 310, 317, 320}) do
+			resetGame(width, 240)
+			config.settings.mobile_hud_layout = "floating"
+			config.settings.mobile_hotbar_layout = preset
+			game.player = makeTestPlayer(7)
+			local ui = Mobile.new()
+			ui:activate()
+			local hk, hd = ui.layout.hotkeys, ui.hotkeys_display_icons
+			hd:display()
+			check(hd.frames.w == hk.slot_s and hd.frames.h == hk.slot_s
+				and hd.max_cols == hk.cols and hd.max_rows == hk.rows and #hd.items == hk.cols * hk.rows,
+				preset .. " fallback icon stride matches touch grid at " .. width)
+			local seen = {}
+			for step = 1, 14 do
+				hd:display()
+				for _, item in ipairs(hd.items) do
+					local x = hk.x + item.x + math.floor(hk.slot_s / 2)
+					local y = hk.y + item.y + math.floor(hk.slot_s / 2)
+					assert(Mobile.resolveHotkeySlotAt(x, y, hk, game.player.hotkey_page,
+						ui:_getCurrentHotbarOffset(), {deadzone=true, max_slot=84}) == item.i)
+					seen[item.i] = true
+				end
+				ui:nextHotkeyPage(game.player)
+			end
+			for slot = 1, 84 do assert(seen[slot], preset .. " missing fallback slot " .. slot) end
+		end
+	end
+
+	-- Test per_view = 12, 16, 18, 20, 24, 30, 36 x pages = 7, 8, 10
 	local configs = {
 		{ mode = "floating", w = 1280, h = 800, preset = "standard", expect_pv = 12 },
 		{ mode = "floating", w = 1280, h = 800, preset = "large",    expect_pv = 16 },
@@ -471,9 +530,17 @@ do
 		{ mode = "sidebar",  w = 1280, h = 720, preset = "xlarge",   expect_pv = 20 },
 		{ mode = "floating", w = 1280, h = 800, preset = "max",      expect_pv = 24 },
 	}
+	for _, mode in ipairs({"floating", "sidebar"}) do
+		for _, hand in ipairs({"left", "right"}) do
+			for preset, count in pairs({compact=30, dense=36}) do
+				configs[#configs+1] = {mode=mode, w=1280, h=720, preset=preset, hand=hand, expect_pv=count}
+			end
+		end
+	end
 	for _, cfg in ipairs(configs) do
 		for _, pages in ipairs({ 7, 8, 10 }) do
 			resetGame(cfg.w, cfg.h)
+			config.settings.mobile_hud_handedness = cfg.hand
 			config.settings.mobile_hud_layout = cfg.mode
 			config.settings.mobile_hotbar_layout = cfg.preset
 			config.settings.mobile_hotkey_pages = pages
@@ -490,6 +557,15 @@ do
 			check(pv == cfg.expect_pv, "Parity (" .. tag .. "): per_view matches expected " .. cfg.expect_pv)
 			check(ui:getHotkeyPageLabel(p) == ("1/" .. total_views),
 				"Parity (" .. tag .. "): initial label is 1/" .. total_views .. " (got " .. ui:getHotkeyPageLabel(p) .. ")")
+
+			local mouse, hd = game.mouse, ui.hotkeys_display_icons
+			if cfg.hand then
+				game.uiset = ui
+				mouse:setCurrent()
+				mouse:registerZone(hk.x, hk.y, hk.w, hk.h, function() end, nil, "hotkeys")
+				ui:displayHotkeys(1, hk.x, hk.y)
+				ui:syncMobileZones(mouse, true)
+			end
 
 			-- Walk every view via nextHotkeyPage and verify HotkeysIconsDisplay:display() + onMouse() + resolveHotkeySlotAt parity
 			for v = 1, total_views do
@@ -510,6 +586,24 @@ do
 					string.format("Parity (%s v%d): flat slot span [%d..%d] matches [%d..%d]",
 						tag, v, ui.hotkeys_display_icons.items[1].i, ui.hotkeys_display_icons.items[expect_count].i,
 						start_slot, end_slot))
+
+				if cfg.hand then
+					for i = 0, pv - 1 do
+						local id, item = start_slot + i, hd.items[i + 1]
+						local x, y = (i % hk.cols) * hk.slot_s, math.floor(i / hk.cols) * hk.slot_s
+						local gx, gy = hk.x + x + math.floor(hk.slot_s / 2), hk.y + y + math.floor(hk.slot_s / 2)
+						local before, t = #p._activated, id * 500
+						mouse:receiveTouch(1, gx, gy, 0, 0, 1, false, false, 1, t)
+						mouse:receiveTouch(1, gx, gy, 0, 0, 0, true, false, 1, t + 40)
+						local drag = hd.dragclics[id]
+						if id <= total_slots then
+							assert(item.i == id and item.x == x and item.y == y and drag[1] == x and drag[2] == y)
+							assert(#p._activated == before + 1 and p._activated[before+1] == id, tag .. " touch " .. id)
+						else
+							assert(not item and not drag and #p._activated == before, tag .. " hole " .. id)
+						end
+					end
+				end
 
 				-- Verify click on first and last valid slot matches resolveHotkeySlotAt and activates identical slot
 				local off = ui:_getCurrentHotbarOffset()
@@ -547,6 +641,14 @@ do
 					check(#p._activated == before_ph, "Parity (" .. tag .. " v" .. v .. "): trailing phantom cell does not activate")
 				end
 
+				if cfg.hand and v == total_views then
+					local src, dst = p.hotkey[start_slot], p.hotkey[end_slot]
+					Mouse.dragged = {payload={kind="talent", id=src[2], source_hotkey_slot=start_slot}}
+					hd:onMouse("drag-end", last_gx, last_gy, true)
+					check(Mouse.dragged.used and p.hotkey[end_slot][2] == src[2] and p.hotkey[start_slot] == dst,
+						tag .. " drag swaps absolute slots on last view")
+					Mouse.dragged = nil
+				end
 				ui:nextHotkeyPage(p)
 			end
 			-- Wrapped back to view 1; prev wraps to total_views
@@ -563,8 +665,15 @@ do
 			pdlg._page_buttons[2].fct()
 			check(ui:getHotkeyPageLabel(p) == ("2/" .. total_views),
 				"Parity (" .. tag .. "): page picker jumps directly to view 2")
+			if cfg.hand then
+				ui:openHotkeyPagePicker(p)._page_buttons[total_views].fct()
+				hd:display()
+				assert(hd.items[#hd.items].i == total_slots and ui:getHotkeyPageLabel(p) == total_views .. "/" .. total_views)
+			end
 		end
 	end
+
+	config.settings.mobile_hud_handedness = nil
 
 	-- Verify real PlayerHotkeys:bindAllHotkeys & hotkeyAutoTalents with nb_hotkey_pages = 10
 	local ph_actor = setmetatable({
@@ -616,6 +725,22 @@ do
 	ui10:onHotkeysLongPress(gx119, gy119)
 	last_list_popup.fct(last_list_popup.items[1]) -- unbind
 	check(p10.hotkey[119] == nil, "Page 10: unbinding slot 119 succeeds")
+	for _, preset in ipairs({"compact", "dense"}) do
+		config.settings.mobile_hotbar_layout = preset
+		ui10:applyMobileLayout(true)
+		ui10:_setHotbarView(p10, ui10:_getHotbarViewInfo(p10).total_views)
+		local hk = ui10.layout.hotkeys
+		local idx = 118 % (hk.cols * hk.rows)
+		local x = hk.x + (idx % hk.cols + 0.5) * hk.slot_s
+		local y = hk.y + (math.floor(idx / hk.cols) + 0.5) * hk.slot_s
+		for _, bind in ipairs({true, false}) do
+			last_list_popup = nil
+			assert(ui10:onHotkeysLongPress(x, y) and last_list_popup)
+			last_list_popup.fct(last_list_popup.items[1])
+			check(bind and p10.hotkey[119] and p10.hotkey[119][2] == "T_FLAME" or not bind and not p10.hotkey[119],
+				preset .. " long press toggles slot 119")
+		end
+	end
 	Dialog.init = orig_dlg_init
 	restoreListPopup()
 end
@@ -712,14 +837,44 @@ do
 	-- openHotbarConfigPicker: English uses ASCII '*' (zero U+2605 star!) and applies grid + pages cleanly
 	captureListPopup()
 	ui:openHotbarConfigPicker()
-	check(last_list_popup ~= nil and #last_list_popup.items == 7,
-		"openHotbarConfigPicker lists 4 grid presets + 3 page counts")
+	check(last_list_popup ~= nil and #last_list_popup.items == 9,
+		"openHotbarConfigPicker lists 6 grid presets + 3 page counts")
 	for _, it in ipairs(last_list_popup.items) do
 		check(it.name:find("★", 1, true) == nil,
 			"openHotbarConfigPicker (en_US) uses ASCII '*' with zero U+2605 star: " .. tostring(it.name))
 	end
-	check(last_list_popup.items[1].name:find("*", 1, true) ~= nil and last_list_popup.items[5].name:find("*", 1, true) ~= nil,
+	check(last_list_popup.items[1].name:find("*", 1, true) ~= nil and last_list_popup.items[7].name:find("*", 1, true) ~= nil,
 		"openHotbarConfigPicker marks active Standard grid & 7 pages with ASCII '*'")
+
+	for i, key in ipairs({"standard", "large", "xlarge", "max", "compact", "dense"}) do
+		local item = last_list_popup.items[i]
+		check(item.hotbar_layout == key and Mobile.normalizeHotbarLayout(key) == key, "Grid choice " .. key)
+	end
+	for i, pages in ipairs({7, 8, 10}) do
+		check(last_list_popup.items[i+6].hotkey_pages == pages, "Logical pages " .. pages)
+	end
+	check(Mobile.normalizeHotbarLayout(nil) == "standard" and Mobile.normalizeHotbarLayout("unknown") == "standard",
+		"Missing and unknown grid settings retain the default")
+
+	ui:_setHotbarView(p, 6)
+	for i, key in ipairs({"compact", "dense"}) do
+		local count = i == 1 and 30 or 36
+		local en = last_list_popup
+		assert(en.items[i+4].name:find(tostring(count)) and not en.items[4].name:find("Max"))
+		config.settings.locale = "zh_hans"
+		ui:openHotbarConfigPicker()
+		local it = last_list_popup.items[i+4]
+		assert(it.name ~= en.items[i+4].name and it.name:find(tostring(count)) and en.desc ~= last_list_popup.desc)
+		local anchor = (p.hotkey_page - 1) * 12 + ui:_getCurrentHotbarOffset()
+		saved_settings = {}
+		last_list_popup.fct(it)
+		local first = (p.hotkey_page - 1) * 12 + ui:_getCurrentHotbarOffset()
+		check(ui.layout.hotkeys.preset == key and saved_settings.mobile_settings:find('mobile_hotbar_layout = "' .. key .. '"', 1, true)
+			and first <= anchor and anchor < first + ui:_getHotbarViewInfo(p).per_view, key .. " persists and retains anchor")
+		config.settings.locale = "en_US"
+		ui:openHotbarConfigPicker()
+		assert(last_list_popup.items[i+4].name:find("*", 1, true))
+	end
 
 	-- Select Large (16) -> persists and updates layout immediately
 	saved_settings = {}
@@ -734,7 +889,7 @@ do
 	-- Select Pages: 10 (120) -> updates player.nb_hotkey_pages & persists
 	ui:openHotbarConfigPicker()
 	saved_settings = {}
-	last_list_popup.fct(last_list_popup.items[7])
+	last_list_popup.fct(last_list_popup.items[9])
 	check(config.settings.mobile_hotkey_pages == 10 and p.nb_hotkey_pages == 10,
 		"openHotbarConfigPicker sets mobile_hotkey_pages = 10 and applies to player")
 	check(type(saved_settings["mobile_settings"]) == "string"
@@ -782,7 +937,7 @@ do
 	game.uiset = nil
 	saved_settings = {}
 	last_list_popup.fct(last_list_popup.items[1]) -- grid standard
-	last_list_popup.fct(last_list_popup.items[5]) -- pages 7
+	last_list_popup.fct(last_list_popup.items[7]) -- pages 7
 	check(config.settings.mobile_hotbar_layout == "large"
 		and config.settings.mobile_hotkey_pages == 10
 		and p.nb_hotkey_pages == pages_before
@@ -997,7 +1152,7 @@ end
 
 -- =========================================================================
 -- 13. Batch 78r (R1-M4 + R2-N1 + R2-N2): Exhaustive real syncMobileZones()
---     active-touch-zone overlap audit across 4,032 matrix configurations
+--     active-touch-zone overlap audit across 6,048 matrix configurations
 -- =========================================================================
 do
 	local function zoneOverlap(a, b)
@@ -1010,7 +1165,7 @@ do
 	local dps = { 1.0, 1.5, 2.0 }
 	local hss = { 0.85, 1.0, 1.12 }
 	local modes = { "floating", "sidebar" }
-	local presets = { "standard", "large", "xlarge", "max" }
+	local presets = { "standard", "large", "xlarge", "max", "compact", "dense" }
 
 	local zone_overlap_count = 0
 	local rect_overlap_count = 0
@@ -1081,13 +1236,13 @@ do
 			end
 		end
 	end
-	check(cases == 4032, "R1-M4: Audited all 4,032 full-matrix syncMobileZones configurations (got " .. cases .. ")")
+	check(cases == 6048, "R1-M4: Audited all 6,048 full-matrix syncMobileZones configurations (got " .. cases .. ")")
 	check(portrait_overflow_count == 0,
 		"R1-M4: L.portrait enclosed inside L.tl_rect across all configurations (overflows=" .. portrait_overflow_count .. ")")
 	check(rect_overlap_count == 0,
 		"R1-M4/R2-N1/R2-N2: Floating targeting block_rect & info_rect disjoint from tl/portrait/tr/bl (overlaps=" .. rect_overlap_count .. ")")
 	check(zone_overlap_count == 0,
-		"R1-M4/R2-N1/R2-N2: Zero functional active touch-zone overlaps across all 4,032 normal+targeting configs (overlaps=" .. zone_overlap_count .. ")")
+		"R1-M4/R2-N1/R2-N2: Zero functional active touch-zone overlaps across all 6,048 normal+targeting configs (overlaps=" .. zone_overlap_count .. ")")
 end
 
 -- =========================================================================

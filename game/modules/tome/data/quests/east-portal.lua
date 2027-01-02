@@ -159,8 +159,10 @@ tannen_exit = function(self, player)
 end
 
 back_to_last_hope = function(self)
-	-- TP last hope
-	game:changeLevel(1, "town-last-hope", {direct_switch=true})
+	game:changeLevel(1, "town-last-hope", {direct_switch=true, on_travel_complete=self.arrive_last_hope})
+end
+
+arrive_last_hope = function(who)
 	-- Move to the portal spot
 	local spot = game.level:pickSpot{type="pop-quest", subtype="farportal-player"}
 	game.player:move(spot.x, spot.y, true)

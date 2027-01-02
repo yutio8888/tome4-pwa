@@ -450,7 +450,21 @@ for _, lookup in ipairs{function() return false end, function() error("party una
 end
 game.party.hasMember = function(_, a) return a == ally and {} end
 tips = {}
-local inspected = draw(enemy, "general")
+-- Use a registered effect as in game. Lua 5.1 cannot inspect the bytecode of
+-- an unregistered callback, and must not run it to find out what it returns.
+local inspected
+do
+	local old = package.loaded["engine.interface.ActorTemporaryEffects"]
+	local effects = {tempeffect_def=ally.tempeffect_def}
+	local burn = effects.tempeffect_def.EFF_BURNING
+	local original = burn.long_desc
+	burn.name, burn.id = "BURNING", "EFF_BURNING"
+	burn.long_desc = setfenv(assert(loadstring('return "Burns for 40 fire damage."', "@/data/timed_effects/physical.lua")), {TemporaryEffects=effects})
+	package.loaded["engine.interface.ActorTemporaryEffects"] = effects
+	inspected = draw(enemy, "general")
+	package.loaded["engine.interface.ActorTemporaryEffects"] = old
+	burn.name, burn.id, burn.long_desc = nil, nil, original
+end
 checkAll(inspected, {"48/52", "88/789", "wardward"})
 for _, key in ipairs{"private","deaths","livesleft","adventurestats","gold:","exp:"} do assert(not inspected:find(key)) end
 for _, id in ipairs{"T_RUNE_1","T_RUNE_2","T_BONE_SHIELD"} do
